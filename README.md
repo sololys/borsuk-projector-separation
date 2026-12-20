@@ -33,12 +33,14 @@ Alle kjørbare bevis, trykte artikler og kilde-filer ligger side om side i topp-
 | [`BorsukObliqueProjectionBarrier.lean`](BorsukObliqueProjectionBarrier.lean) | Universelt `Lean 4.37.1` bevis for alle skrå `8D` hyperplan-projeksjoner av `Peres` |
 | [`BorsukDualCapsAndWalshSlice.lean`](BorsukDualCapsAndWalshSlice.lean) | `Lean 4.37.1` bevis for 5 lineære halvromskapper, alle 9 `8D` koordinatsnitt og 9-delt kontinuerlig Segre-Walsh-dekke (`48/25 < 2`) |
 | [`BorsukLorentzAndCliffordClosure.lean`](BorsukLorentzAndCliffordClosure.lean) | Universelt `Lean 4.37.1` bevis for `Pi_4^B`, `Clifford` 9-sektor, `Pell` forskjøvet isotrop, `Lorentz (3,1,0)` og degenerert `(2,1,1)` |
+| [`BorsukGrunbaumMemoryAndSkew.lean`](BorsukGrunbaumMemoryAndSkew.lean) | `Lean 4.37.1` bevis for `3D` `Grunbaum` i `Z[sqrt(3)]`, `9D` `Hodge`-minnetrapp og `8D` skjev `H_kappa`-barriere |
 | [`borsuk_projector_separation_verify.py`](borsuk_projector_separation_verify.py) | Ren `Python` sjekk for `5D`, `8D`, `9D` og fire skille-vitner uten flyttall |
 | [`borsuk_projector_verify.py`](borsuk_projector_verify.py) | Uavhengig `Python` sjekk for `Peres` stigen `5`, `8` og `9` |
 | [`verify_8d_projection_level_sets.py`](verify_8d_projection_level_sets.py) | Kontroll av alle 276 `Peres` par, nivå-mengde-lov og 26 689 skrå `8D` normaler uten flyttall |
 | [`verify_peres_ladder.c`](verify_peres_ladder.c) | Kjørbar `ISO C11`-sjekk uten flyttall og uten deling |
 | [`borsuk_z9_dual_coords_verify.c`](borsuk_z9_dual_coords_verify.c) | `ISO C11`-sjekk (`0 float`, `0 div`/`idiv`) for `Walsh`-tetraeder, 5 halvromskapper, dødsone-stråle, alle 9 `8D`-snitt og `Segre`-gitter |
 | [`borsuk_8d_slice_closure_verify.c`](borsuk_8d_slice_closure_verify.c) | `ISO C11`-sjekk uten flyttall og deling for `Pi_4^B`, 209 628 `Clifford`-par, `Pell` og `Lorentz`-kjegler |
+| [`borsuk_memory_skew_verify.c`](borsuk_memory_skew_verify.c) | `ISO C11`-sjekk uten flyttall og deling for `3D` `Cramer`-bevis, `9D` minnetrapp og `8D` `H_4`-vitne |
 | [`TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.pdf`](TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.pdf) | Engelsk sær-artikkel om skille mellom fortegnstap og spenning |
 | [`TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.tex`](TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.tex) | `LaTeX`-kilde til den engelske sær-artikkelen |
 | [`PERES_LADDER_5_8_9_EN.pdf`](PERES_LADDER_5_8_9_EN.pdf) | Engelsk utgave av `Peres`-stigen `5`, `8` og `9` på `Zenodo` |
@@ -47,7 +49,7 @@ Alle kjørbare bevis, trykte artikler og kilde-filer ligger side om side i topp-
 | [`PERES_LADDER_5_8_9_NO.tex`](PERES_LADDER_5_8_9_NO.tex) | `LaTeX`-kilde til den norske `Peres`-utgaven |
 | [`lean-toolchain`](lean-toolchain) | Låst `Lean 4.37.1`-versjon for frakoblet `lake build` |
 | [`lakefile.lean`](lakefile.lean) | Enkel pakke-definisjon uten eksterne avhengigheter |
-| [`SHA256SUMS.txt`](SHA256SUMS.txt) | `SHA-256` kontrollsummer over alle 23 filene i mappen |
+| [`SHA256SUMS.txt`](SHA256SUMS.txt) | `SHA-256` kontrollsummer over alle 25 filene i mappen |
 
 ## Matematisk rekkevidde i `9D`, `8D` og `5D`
 
@@ -56,6 +58,7 @@ Alle kjørbare bevis, trykte artikler og kilde-filer ligger side om side i topp-
 * **Endelig kjerne-sertifikat mot universell ulikhet:** Teoremet `dodecahedron_5d_exact_cover` kontrollerer det endelige `Z[phi]` polyedret i `Lean 4.37.1`, mens overgangen til den kontinuerlige enhets-sfæren `S^2` bevises analytisk i teorem 1 i sær-artikkelen. I [`BorsukObliqueProjectionBarrier.lean`](BorsukObliqueProjectionBarrier.lean) er den skrå `8D` sperren `144 > 120` og `256 > 216` bevist universelt for alle heltalls-normaler `m` i `Z^9` med `dotG9 m m > 0`, mens den frosne filen [`BorsukProjectorSeparation.lean`](BorsukProjectorSeparation.lean) står helt urørt.
 * **Halvromskapper, alle 9 `8D`-snitt og kontinuerlig `Walsh`-kjegle:** [`BorsukDualCapsAndWalshSlice.lean`](BorsukDualCapsAndWalshSlice.lean) og [`borsuk_z9_dual_coords_verify.c`](borsuk_z9_dual_coords_verify.c) skiller alle 24 `Peres`-strålene bijektivt med 5 lineære halvrom i `(Z^9, G_9)` (kontinuerlig diameter `16/9`, `96/49` og skjerpet `187/98 < 2`, med dødsone-stråle `(2, 2, -2, -1)` på `[22, -74, -55, 66, 9]`), klassifiserer samtlige 9 koordinatsnitt `z_k = 0` i `8D` (3 `Walsh`-snitt med 16 stråler, 56 kanter, `ker = 4`, `chi = 4` og 6 kryss-snitt med 14 stråler, 39 kanter, `ker = 2`, `alpha = chi = 4`), og beviser at det kontinuerlige sentrale `8D` `Walsh`-snittet `h_1 = 0` dekkes av 9 lukkede `Segre`-sektorer uten ortogonale par (`48/25 < 2` over `Z`, og `15/8 < 2` med heksagonale `60`-graders buer).
 * **Type B, `Clifford` 9-sektor og `Lorentz`-lukking i `8D`:** [`BorsukLorentzAndCliffordClosure.lean`](BorsukLorentzAndCliffordClosure.lean) og [`borsuk_8d_slice_closure_verify.c`](borsuk_8d_slice_closure_verify.c) beviser at de 40 kanoniske strålene i `Pi_4^B` deler seg i 24 `Peres`-stråler og 16 norm-3-stråler med felles skala `L = 12`. De antipode-invariante `Clifford`-kartene lukker sentrale isotrope snitt med 9 pytagoreiske sektorer og forskjøvne isotrope snitt over `|c| >= 3/17` med 4 kvadranter via `Pell`-gapet `50 > 49`. Kjegler med signatur `(3,1,0)` dekkes av 8 oktanter og degenererte `(2,1,1)`-kjegler dekkes av 1 polkalott pluss 8 oktanter, mens rang-2 ubestemte snitt `(1,1,2)` og anisotrope `(2,2,0)`-snitt fortsatt står åpne sammen med `CP^2` i `R^8`.
+* **Komplett stige fra `3D` til `9D`, minnetrapp og skjev `H_4`-barriere:** [`BorsukGrunbaumMemoryAndSkew.lean`](BorsukGrunbaumMemoryAndSkew.lean) og [`borsuk_memory_skew_verify.c`](borsuk_memory_skew_verify.c) forankrer `3D`-trinnet over `Z[sqrt(3)]` med `Grunbaum`-oktaederet `Omega_1` på 15 hjørner, naiv sperre `196 > 192` og fullstendig 4-biters lukking ved skala 60 med marginene `4 800 < 5 041` og `75 < 121`. I `9D` samler `W = 2` de 108 `Peres`-kantene i 90 ulike plan og 45 antipodale par med fargetall 2, full rang 9 og forfallsloven `79 * p^2 < q^2`. På skjeve `8D`-snitt krysser `Clifford`-vinkelen 120 grader eksakt ved `kappa = 3`, med konkret heltallsvitne på `H_4`.
 
 ## Kjør og etterprøv lokalt
 
@@ -68,7 +71,7 @@ make
 # Kjør Python, ISO C11 (-mgeneral-regs-only) og SHA-256-kontroll:
 make verify
 
-# Kjør full Lean 4.37.1 kjernekontroll av alle 16 teoremene:
+# Kjør full Lean 4.37.1 kjernekontroll av alle 21 teoremene:
 make verify-lean
 ```
 
