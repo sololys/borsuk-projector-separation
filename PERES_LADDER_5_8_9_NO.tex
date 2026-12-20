@@ -1,0 +1,521 @@
+\documentclass[10pt,a4paper,oneside]{article}
+
+\usepackage[left=22mm,right=22mm,top=21mm,bottom=21mm,headheight=18pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}[Scale=0.92]
+\setsansfont{DejaVu Sans}[Scale=0.90]
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{hyperref}
+
+% Dempet Morandi / Bell-Labs fargepalett
+\definecolor{inkblack}{RGB}{22,26,31}
+\definecolor{slate}{RGB}{75,85,99}
+\definecolor{sandbg}{RGB}{245,242,235}
+\definecolor{sandline}{RGB}{204,196,180}
+\definecolor{cOne}{RGB}{43,76,111}
+\definecolor{cTwo}{RGB}{154,107,47}
+\definecolor{cThree}{RGB}{140,59,43}
+\definecolor{cFour}{RGB}{66,107,84}
+\definecolor{cFive}{RGB}{107,86,120}
+\definecolor{softgray}{RGB}{228,224,215}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=cOne,
+  urlcolor=cOne,
+  citecolor=cOne,
+  pdftitle={Likevektsspenning, sporløse rang-én-projektorer og fargetall i dimensjon 5, 8 og 9},
+  pdfauthor={Marius Egerhei Torjusen (ORCID 0009-0006-0431-6637)},
+  pdfsubject={Kombinatorisk og diskret geometri; flyttallsfri heltallsverifikasjon},
+  pdfkeywords={Borsuks problem, rang-én-projektorer, Peres-konstellasjonen, likevektsspenning, rigiditetsmatrise, heltallsverifikasjon}
+}
+
+\color{inkblack}
+\linespread{1.26}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.20}
+\renewcommand{\figurename}{Figur}
+\renewcommand{\tablename}{Tabell}
+\renewcommand{\refname}{Referanser}
+\renewcommand{\abstractname}{Sammendrag}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}
+  {\large\bfseries\sffamily\color{inkblack}}
+  {\thesection.}{0.55em}{}[\vspace{2pt}\color{sandline}\titlerule]
+\titlespacing*{\section}{0pt}{14pt plus 2pt minus 1pt}{6pt plus 1pt}
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\sffamily\color{cOne}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 1pt}{3pt plus 1pt}
+
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{theorem}[lemma]{Teorem}
+\newtheorem{proposition}[lemma]{Proposisjon}
+\newtheorem{corollary}[lemma]{Korollar}
+\theoremstyle{definition}
+\newtheorem{remark}[lemma]{Merknad}
+
+% Oval nøkkelboks (nøkkel før formler)
+\newcommand{\keybox}[1]{%
+  \vspace{2pt}
+  \noindent\fcolorbox{sandline}{sandbg}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \vspace{2pt}\small\sffamily\textcolor{cOne}{\textbf{Nøkkel:}}\enspace\rmfamily\color{inkblack}#1\vspace{2pt}
+    \end{minipage}%
+  }\par\vspace{5pt}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sandline}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\scriptsize\sffamily\textcolor{slate}{PROJEKTORSTIGEN $d \in \{5, 8, 9\}$ \quad $\cdot$ \quad EKSAKT HELTALLSVERIFIKASJON}}
+\fancyhead[R]{\scriptsize\sffamily\textcolor{slate}{v1.0 $\cdot$ 2026-12-19}}
+\fancyfoot[L]{\scriptsize\sffamily\textcolor{slate}{Marius Egerhei Torjusen $\cdot$ ORCID 0009-0006-0431-6637 $\cdot$ Risør, Norge}}
+\fancyfoot[R]{\scriptsize\sffamily\textcolor{slate}{\thepage}}
+
+\begin{document}
+
+% ----------------------------- Tittelblokk --------------------------------
+\begin{center}
+  {\LARGE\bfseries\sffamily Likevektsspenning, sporløse rang-én-projektorer\\[0.18em]
+  og fargetall på stigen i dimensjon 5, 8 og 9}\\[0.9em]
+  {\large Marius Egerhei Torjusen}\\[0.22em]
+  {\small Uavhengig forsker, Risør, Norge \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0006-0431-6637}{\texttt{0009-0006-0431-6637}}}\\[0.2em]
+  {\small 19.\ desember 2026 \quad $\cdot$ \quad Versjon 1.0 (Flyttallsfri preprint)}
+\end{center}
+
+\vspace{4pt}
+\noindent\color{sandline}\rule{\textwidth}{0.8pt}\color{inkblack}
+
+\begin{abstract}
+\noindent Når jeg sender stråler $u \in \mathbb{R}^m$ over til sporløse rang-én-projektorer $\Pi_u = uu^T / \|u\|^2 - \frac{1}{m} I_m$, lander konstellasjonen i dimensjon $d(m) = \frac{m(m+1)}{2} - 1$ langs stigen $d \in \{2, 5, 9, 14, \dots\}$. Kartet sletter fortegnet på hver stråle og gjør vinkelrette par om til lengste korder. Et naturlig spørsmål i diskret geometri er om fortegnstap og høy indre spenning sammen presser fargetallet forbi Borsuks grense på $d + 1$.
+
+Med ren heltallsregning uten flyttall slår jeg fast tre eksakte resultater. For det første viser jeg i dimensjon $9$ at de $24$ Peres-strålene gir $108$ diameter-kanter og et spenningsrom av dimensjon $9$, men at fargetallet bare er $5$, altså halvparten av grensen $10$. For det andre viser jeg over $\mathbb{Z}[\phi]$ i dimensjon $5$ at de $6$ aksene i et regelrett dodekaeder har kvadrert avstand $8/5$, klart under ortogonalitet via heltallsgapet $72 < 80 < 90$. For det tredje bruker jeg hyperplansnittet $h_1 = 0$ inn i dimensjon $8$ og retter en tidligere feiltelling fra $48$ til $56$ kanter, med $16$ stråler, $4$ spenningssykluser og en kontrollert $4$-farging.
+\end{abstract}
+
+\noindent{\small\sffamily\textcolor{slate}{\textbf{MSC 2020:}} 52C10, 05C15, 52C25, 05B25 \quad $\cdot$ \quad \textbf{Stikkord:} Borsuks problem, rang-én-projektorer, Peres, likevektsspenning, rigiditetsmatrise.}
+
+\vspace{6pt}
+\keybox{Hvert eneste tall i denne artikkelen regnes eksakt i $\mathbb{Z}$, $\mathbb{Q}$ eller $\mathbb{Z}[\phi]$ uten flyttall. Alle resultatene er kontrollert av både \texttt{borsuk\_projector\_verify.py} og \texttt{verify\_peres\_ladder.c} uten flyttall eller deling i portene.}
+
+% ----------------------------- Seksjon 1 ----------------------------------
+\section{Innledning og projektorstigen}
+
+\keybox{Rang-én-projektoren sletter fortegnet på hver stråle og legger strålene ut langs en stige på $2, 5, 9$ og $14$ dimensjoner. Jeg prøver om fortegnstap og indre spenning alene tvinger fargetallet forbi $d + 1$.}
+
+Borsuks problem spør om enhver avgrenset mengde $X \subset \mathbb{R}^d$ med diameter $D > 0$ kan deles i høyst $d + 1$ biter med strengt mindre diameter. Klassiske bevis dekker dimensjon opp til $3$, mens moteksempler av Bondarenko~\cite{bondarenko2014} og Jenrich og Brouwer~\cite{jenrich2014} bryter grensen fra dimensjon $64$ og oppover. Dimensjonene fra $4$ til $9$ står dermed som det skarpeste prøvefeltet for endelige konstellasjoner.
+
+En stråle $u \in \mathbb{R}^m \setminus \{0\}$ går inn i rommet $\operatorname{Sym}_0(\mathbb{R}^m)$ av symmetriske matriser med spor null gjennom
+\begin{equation}
+  \Pi_u = \frac{uu^T}{\|u\|^2} - \frac{1}{m} I_m
+  \label{eq:no_proj}
+\end{equation}
+i dimensjon
+\begin{equation}
+  d(m) = \frac{m(m+1)}{2} - 1 \in \{2,\, 5,\, 9,\, 14,\, \dots\}.
+  \label{eq:no_ladder}
+\end{equation}
+Projektoren gir $\Pi_{-u} = \Pi_u$ og sletter dermed fortegnet. Avstanden i kvadrat følger bare vinkelen mellom strålene:
+\begin{equation}
+  \|\Pi_u - \Pi_v\|_F^2 = 2 - \frac{2(u \cdot v)^2}{\|u\|^2 \|v\|^2} \le 2.
+  \label{eq:no_dist}
+\end{equation}
+Full diameter $2$ nås bare når $u \cdot v = 0$. Derfor faller diametergrafen i projektorrommet helt sammen med ortogonalitets-grafen mellom strålene.
+
+Arbeidet mitt står helt innenfor diskret geometri uten påstander om Hodge-formodningen eller algebraisk geometri. Her samler jeg tre eksakte funn:
+\begin{enumerate}
+  \item \textbf{Skille i dimensjon 9 i Teorem~\ref{thm:no_9d}:} De $24$ Peres-strålene~\cite{peres1991} spenner hele $\mathbb{R}^9$ med $108$ kanter og $9$ uavhengige spenningssykluser, men fargetallet stopper på $5$.
+  \item \textbf{Gap i dimensjon 5 i Proposisjon~\ref{prop:no_5d}:} De $6$ aksene i et dodekaeder ligger i et regelrett $5$-simpleks med kvadrert kantlengde $8/5$, klart under $2$ gjennom heltallsrekken $72 < 80 < 90$.
+  \item \textbf{Snitt i dimensjon 8 i Proposisjon~\ref{prop:no_8d}:} Hyperplanet $h_1 = 0$ skjærer ut $16$ stråler, $56$ kanter, $4$ spenningssykluser og en kontrollert $4$-farging, og retter samtidig en feil fra første utkast.
+\end{enumerate}
+
+% Figur 1: Dimensjonsstige og 5D-gap
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+  \draw[line width=0.9pt, slate, -{Stealth[length=5pt]}] (0,0) -- (12.2,0) node[right, slate]{$d$};
+  \foreach \x/\d/\m/\col in {1.3/2/m=2/cOne, 4.1/5/m=3/cTwo, 8.7/9/m=4/cThree, 11.4/14/m=5/slate}{
+    \draw[line width=1.1pt, \col] (\x,-0.16) -- (\x,0.16);
+    \node[circle, fill=\col, inner sep=2.8pt] at (\x,0) {};
+    \node[above=6pt, \col, font=\sffamily\small\bfseries] at (\x,0) {$d = \d$};
+    \node[below=6pt, slate] at (\x,0) {$\m$};
+  }
+  \node[circle, draw=cThree, dashed, line width=0.9pt, fill=sandbg, inner sep=3.4pt] at (7.3,0) {};
+  \node[above=6pt, cThree, font=\sffamily\scriptsize\bfseries] at (7.3,0) {$d = 8$ (hoppet over)};
+  \draw[->, cThree, line width=0.8pt, bend left=28] (8.55,0.45) to node[above, font=\sffamily\scriptsize]{snitt $H, c$} (7.42,0.45);
+
+  \begin{scope}[yshift=-2.05cm]
+    \node[anchor=west, font=\sffamily\footnotesize\bfseries, inkblack] at (0,0.55) {Eksakt heltallsgap i 5D med felles nevner $45$:};
+    \draw[line width=1.0pt, sandline] (0.5,0) -- (11.5,0);
+    \draw[line width=2.4pt, cTwo] (1.6,0) -- (6.0,0);
+    \draw[line width=2.4pt, cThree] (6.0,0) -- (10.4,0);
+    \node[circle, fill=cTwo, inner sep=2.8pt] at (1.6,0) {};
+    \node[circle, fill=slate, inner sep=2.4pt] at (6.0,0) {};
+    \node[circle, fill=cThree, inner sep=2.8pt] at (10.4,0) {};
+    \node[below=5pt, cTwo, font=\sffamily\footnotesize\bfseries] at (1.6,0) {$72/45 = 8/5$ ($D_6$)};
+    \node[below=5pt, slate, font=\sffamily\footnotesize\bfseries] at (6.0,0) {$80/45 = 16/9$};
+    \node[below=5pt, cThree, font=\sffamily\footnotesize\bfseries] at (10.4,0) {$90/45 = 2$ ($u \cdot v = 0$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Projektorstigen hopper over dimensjon $8$, så dit går veien bare gjennom et hyperplansnitt fra $m = 4$. Nederst viser heltallsgapet $72 < 80 < 90$ avstanden fra dodekaeder-simplekset $D_6$ opp til ortogonalitet.}
+\label{fig:no_ladder}
+\end{figure}
+
+% ----------------------------- Seksjon 2 ----------------------------------
+\section{Heltallsregning uten kvadratrøtter}
+
+\keybox{Ved å skalere projektoren med et felles multiplum av $\|v\|^2$ forsvinner alle røtter. I fire dimensjoner legger Walsh-koordinatene alle $24$ strålene rett inn i $\mathbb{Z}^9$ under heltallsmetrikken $G_9$.}
+
+\begin{lemma}[Skalert heltallsmetrikk]
+\label{lem:no_scaled}
+La $m \ge 2$ og la $L \in \mathbb{Z}_{>0}$ være delelig med $\|v\|^2$ for hver stråle $v$ i en endelig mengde $V \subset \mathbb{Z}^m \setminus \{0\}$. Definer
+\begin{equation}
+  Q_L(v) = \frac{mL}{\|v\|^2} vv^T - L I_m \in M_m(\mathbb{Z}).
+  \label{eq:no_ql}
+\end{equation}
+Da er $\operatorname{Tr}(Q_L(v)) = 0$, $Q_L(v) = mL\,\Pi_v$, og for alle par $u, v \in V$ gjelder
+\begin{equation}
+  \operatorname{Tr}(Q_L(u)Q_L(v)) = \frac{m^2 L^2 (u \cdot v)^2}{\|u\|^2 \|v\|^2} - mL^2 \in \mathbb{Z}.
+  \label{eq:no_ql_inner}
+\end{equation}
+Største kvadrerte avstand $2m^2 L^2$ nås bare når $u \cdot v = 0$.
+\end{lemma}
+
+\begin{proof}
+Fordi $\|v\|^2$ deler $L$, blir $s(v) = L / \|v\|^2$ et rent heltall. Dermed består hele matrisen $Q_L(v)$ av heltall, sporet blir null, og produktet følger direkte av $\operatorname{Tr}((uu^T)(vv^T)) = (u \cdot v)^2$.
+\end{proof}
+
+For de $24$ Peres-strålene i $\{-1,0,1\}^4$ ligger $\|v\|^2$ alltid i $\{1, 2, 4\}$, som deler $4$. Jeg setter derfor $Q(v) = \frac{4}{\|v\|^2} vv^T - I_4$ og innfører de tre Walsh-koordinatene
+\begin{equation}
+  h_1 = \frac{Q_{11} + Q_{22} - Q_{33} - Q_{44}}{2}, \quad
+  h_2 = \frac{Q_{11} - Q_{22} + Q_{33} - Q_{44}}{2}, \quad
+  h_3 = \frac{Q_{11} - Q_{22} - Q_{33} + Q_{44}}{2}.
+  \label{eq:no_walsh}
+\end{equation}
+Samlet med de seks tallene over diagonalen får jeg vektoren
+\begin{equation}
+  z(v) = (h_1, h_2, h_3, Q_{12}, Q_{13}, Q_{14}, Q_{23}, Q_{24}, Q_{34}) \in \mathbb{Z}^9.
+  \label{eq:no_z9}
+\end{equation}
+Under diagonalmetrikken $G_9 = \operatorname{diag}(1,1,1,2,2,2,2,2,2)$ gjelder alltid
+\begin{equation}
+  \langle z(u), z(v) \rangle_{G_9} = \operatorname{Tr}(Q(u)Q(v)) \in \{-4, 0, 4, 12\}.
+  \label{eq:no_g9}
+\end{equation}
+Hvert punkt ligger på $8$-sfæren med $\langle z, z \rangle_{G_9} = 12$, og største avstand i kvadrat blir $32$.
+
+% ----------------------------- Seksjon 3 ----------------------------------
+\section{Spenning og fargetall i dimensjon 9}
+
+\keybox{Peres-konstellasjonen i ni dimensjoner bærer fullt spenn på $9$ uavhengige sykluser over $108$ kanter, men lar seg likevel farge med bare $5$ farger under grensen på $10$.}
+
+Jeg deler de $24$ strålene i seks atskilte ortogonale tetrader: $A$ med basisstrålene, $B_e$ med like mange minustegn, $B_o$ med odde mange minustegn, samt diagonal-gruppene $C_1, C_2$ og $C_3$. En likevektsspenning $\omega \in \ker R^T$ gir null netto kraft i hvert hjørne~\cite{connelly1996}.
+
+\begin{theorem}[Eksakt skille i dimensjon 9]
+\label{thm:no_9d}
+Heltallskonstellasjonen $Z_{24} \subset (\mathbb{Z}^9, G_9)$ oppfyller:
+\begin{enumerate}
+  \item[(a)] \textbf{Full utspenning:} $\operatorname{rank}_{\mathbb{Q}}(Z_{24}) = 9$, alle normer i kvadrat er $12$, grafen har $24$ hjørner og $108$ kanter av grad $9$, samt $24$ ortogonale $4$-klikker.
+  \item[(b)] \textbf{Full spenning i skjelettet:} Rigiditetsmatrisen $R$ på $108 \times 216$ har rang $99$ over $\mathbb{Q}$, slik at $\dim \ker R^T = 9$, utspent av de ni eksplisitte syklusene $\omega^{(1)}$ til $\omega^{(9)}$ i Tillegg~\ref{app:no_9d}.
+  \item[(c)] \textbf{Lavt fargetall:} $\alpha(G) = 5$ og $\chi(G) = 5 < 10$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Hvert ortogonalt firkløver $T = \{u_1, u_2, u_3, u_4\}$ summerer seg til $\sum_{r=1}^4 z(u_r) = 0$. Legger jeg trekk $+1$ på alle seks kantene i $T$, får hjørnet $u_1$ kraften
+\begin{equation}
+  \sum_{r=2}^4 \bigl(z(u_1) - z(u_r)\bigr) = 4z(u_1).
+  \label{eq:no_tetrad}
+\end{equation}
+Siden denne kraften bare avhenger av hjørnet $u_1$, gir enhver bytte-syklus mellom to kryss-tetrader og to grunn-tetrader eksakt null kraft overalt. Eksakt eliminasjon over $\mathbb{Q}$ i verifikatorene bekrefter $\operatorname{rank}_{\mathbb{Q}}(R) = 99$ og ni uavhengige sykluser. Videre utelukker et fullstendig søk over alle $4^4 = 256$ valg fra $A \times C_1 \times C_2 \times C_3$ enhver uavhengig mengde av størrelse $6$, mens $\{a_1, d_1, d_5, d_9, b_1\}$ har størrelse $5$. Tabell~\ref{tab:no_peres24} gir en gyldig $5$-farging med klassene $(5,5,5,5,4)$ uten én eneste feil kant.
+\end{proof}
+
+% Figur 2: 24-noder Peres-ring på norsk
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.0, font=\sffamily\scriptsize]
+  \draw[sandline, line width=0.6pt] (0,0) circle (3.35cm);
+
+  \node[font=\sffamily\scriptsize\bfseries, slate] at (90:4.08) {Ramme $A$ ($a_1$--$a_4$)};
+  \node[font=\sffamily\scriptsize\bfseries, slate] at (30:4.25) {$B_e$ ($b_1$--$b_4$)};
+  \node[font=\sffamily\scriptsize\bfseries, slate] at (-30:4.25) {$B_o$ ($b_5$--$b_8$)};
+  \node[font=\sffamily\scriptsize\bfseries, slate] at (-90:4.08) {$C_1$ ($d_1$--$d_4$)};
+  \node[font=\sffamily\scriptsize\bfseries, slate] at (-150:4.25) {$C_2$ ($d_5$--$d_8$)};
+  \node[font=\sffamily\scriptsize\bfseries, slate] at (150:4.25) {$C_3$ ($d_9$--$d_{12}$)};
+
+  \coordinate (a1) at (110:3.35); \coordinate (a2) at (97:3.35);
+  \coordinate (a3) at (83:3.35);  \coordinate (a4) at (70:3.35);
+  \coordinate (b1) at (50:3.35);  \coordinate (b2) at (37:3.35);
+  \coordinate (b3) at (23:3.35);  \coordinate (b4) at (10:3.35);
+  \coordinate (b5) at (-10:3.35); \coordinate (b6) at (-23:3.35);
+  \coordinate (b7) at (-37:3.35); \coordinate (b8) at (-50:3.35);
+  \coordinate (d1) at (-70:3.35); \coordinate (d2) at (-83:3.35);
+  \coordinate (d3) at (-97:3.35); \coordinate (d4) at (-110:3.35);
+  \coordinate (d5) at (-130:3.35);\coordinate (d6) at (-143:3.35);
+  \coordinate (d7) at (-157:3.35);\coordinate (d8) at (-170:3.35);
+  \coordinate (d9) at (170:3.35); \coordinate (d10) at (157:3.35);
+  \coordinate (d11) at (143:3.35);\coordinate (d12) at (130:3.35);
+
+  \foreach \u/\v in {a1/a3,a1/a4,a2/a3,a2/a4,d1/d3,d1/d4,d2/d3,d2/d4}{
+    \draw[cThree, dashed, line width=0.95pt, opacity=0.80] (\u) -- (\v);
+  }
+  \foreach \u/\v in {a1/d3,a1/d4,a2/d3,a2/d4,a3/d1,a3/d2,a4/d1,a4/d2}{
+    \draw[cOne, line width=1.05pt, opacity=0.85] (\u) -- (\v);
+  }
+  \foreach \u/\v in {a1/a2,a3/a4,d1/d2,d3/d4}{
+    \draw[sandline, line width=0.7pt] (\u) -- (\v);
+  }
+  \foreach \u/\v in {b1/b2,b2/b3,b3/b4,b5/b6,b6/b7,b7/b8,d5/d6,d6/d7,d7/d8,d9/d10,d10/d11,d11/d12}{
+    \draw[softgray, line width=0.8pt] (\u) -- (\v);
+  }
+
+  \foreach \nm/\ang/\col in {%
+    a1/110/cOne,a2/97/cTwo,a3/83/cThree,a4/70/cFour,%
+    b1/50/cOne,b2/37/cFour,b3/23/cTwo,b4/10/cThree,%
+    b5/-10/cFour,b6/-23/cOne,b7/-37/cFive,b8/-50/cTwo,%
+    d1/-70/cOne,d2/-83/cTwo,d3/-97/cFive,d4/-110/cThree,%
+    d5/-130/cFive,d6/-143/cThree,d7/-157/cTwo,d8/-170/cFour,%
+    d9/170/cOne,d10/157/cFour,d11/143/cThree,d12/130/cFive}{%
+    \node[circle, fill=\col, draw=white, line width=0.7pt, minimum size=13pt, inner sep=0pt, text=white, font=\sffamily\tiny\bfseries] at (\ang:3.35) {\nm};
+  }
+
+  \node[align=center, font=\sffamily\scriptsize, inkblack] at (0,0.45)
+    {\textbf{Spenningssyklus $\omega^{(1)}$}\\[2pt]
+     \textcolor{cOne}{\rule{14pt}{1.1pt}}\; $+1$ kryss-tetrader\\
+     \textcolor{cThree}{\textbf{-- --}}\; $-1$ grunnrammer $A, C_1$};
+
+  \node[align=center, font=\sffamily\scriptsize, slate] at (0,-0.65)
+    {\textbf{Bekreftet 5-farging}\\[3pt]
+     \textcolor{cOne}{$\bullet$} $C_1$ (5)\quad
+     \textcolor{cTwo}{$\bullet$} $C_2$ (5)\quad
+     \textcolor{cThree}{$\bullet$} $C_3$ (5)\\
+     \textcolor{cFour}{$\bullet$} $C_4$ (5)\quad
+     \textcolor{cFive}{$\bullet$} $C_5$ (4)};
+\end{tikzpicture}
+\caption{Konstellasjonen av de $24$ Peres-strålene fordelt på sine seks klikker. Fargene følger den bekreftede $5$-fargingen i Tabell~\ref{tab:no_peres24}. Linjene inne i $A \cup C_1$ viser syklusen $\omega^{(1)}$, der åtte $+1$-kanter balanserer åtte $-1$-kanter i hvert eneste hjørne.}
+\label{fig:no_peres_ring}
+\end{figure}
+
+% ----------------------------- Seksjon 4 ----------------------------------
+\section{Trinnet i dimensjon 5 og dodekaeder-gapet}
+
+\keybox{På trinnet i dimensjon $5$ unngår de $6$ aksene i et dodekaeder ortogonalitet helt. I eksakt $\mathbb{Z}[\phi]$-regning holder kvadrert avstand seg på $8/5$, klart under $2$ gjennom tallrekken $72 < 80 < 90$.}
+
+\begin{proposition}[Avstandsgap i 5D]
+\label{prop:no_5d}
+De $6$ motstående flate-normalene i et regelrett dodekaeder skrives eksakt over $\mathbb{Z}[\phi]$ med $\phi^2 = \phi + 1$ som
+\begin{equation}
+  u_1=(0,1,\phi),\; u_2=(0,1,-\phi),\; u_3=(1,\phi,0),\; u_4=(1,-\phi,0),\; u_5=(\phi,0,1),\; u_6=(-\phi,0,1).
+  \label{eq:no_d6}
+\end{equation}
+For alle ulike par $i \neq j$ gjelder $(u_i \cdot u_j)^2 / (\|u_i\|^2\|u_j\|^2) = 1/5$ og $\|\Pi_{u_i} - \Pi_{u_j}\|_F^2 = 8/5 < 16/9 < 2$, tilsvarende heltallsgapet $72 < 80 < 90$.
+\end{proposition}
+
+\begin{proof}
+Med $\phi^2 = \phi + 1$ gir hver akse $\|u_i\|^2 = 2 + \phi$, slik at $\|u_i\|^2\|u_j\|^2 = 5 + 5\phi$. For alle $15$ ulike par blir $(u_i \cdot u_j)^2 = 1 + \phi$. Dermed holder $5(u_i \cdot u_j)^2 = 5 + 5\phi = \|u_i\|^2\|u_j\|^2$ uten avrunding. Innsatt i \eqref{eq:no_dist} følger $8/5$, og med nevner $45$ står $72 < 80 < 90$.
+\end{proof}
+
+% ----------------------------- Seksjon 5 ----------------------------------
+\section{Snittet inn i dimensjon 8 med eksakt rettelse}
+
+\keybox{Siden projektorstigen hopper over dimensjon $8$, skjærer jeg meg ned dit med et hyperplan. Kontrollkjøringen avslørte at første utkast skrev $48$ kanter og ga en ugyldig $4$-farging, mens riktig tall er $56$ kanter, $4$ spenningssykluser og en ren $4$-farging.}
+
+\begin{proposition}[Snitt i dimensjon 8]
+\label{prop:no_8d}
+La $H \in \operatorname{Sym}_0(\mathbb{R}^4) \setminus \{0\}$ og $c \in \mathbb{R}$. Projektoren $\Pi_u$ ligger i hyperplanet $\operatorname{Tr}(HX) = c$ bare når $u^T(H - cI_4)u = 0$. For $H = \operatorname{diag}(1, 1, -1, -1)$ og $c = 0$ svarer dette til $h_1 = 0$, som velger ut de $16$ strålene i $U_{16} = B_e \cup B_o \cup C_2 \cup C_3$ med:
+\begin{itemize}
+  \item lineær og affin rang lik $8$ inne i $\mathbb{R}^8$;
+  \item $56$ diameter-kanter med jevn grad $7$ og $12$ ortogonale $K_4$-klikker;
+  \item rigiditetsrang $52$ og spenningsrom $4$, utspent av $\omega^{(5)}, \omega^{(6)}, \omega^{(8)}$ og $\omega^{(9)}$;
+  \item eksakt $4$-farging uten feil kanter: $\{b_1, b_5, d_5, d_{11}\}$, $\{b_2, b_6, d_6, d_{12}\}$, $\{b_3, b_8, d_7, d_{10}\}$ og $\{b_4, b_7, d_8, d_9\}$, slik at $\alpha = \chi = 4 < 10$.
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+Fordi $\operatorname{Tr}(H) = 0$, får jeg $\operatorname{Tr}(H\Pi_u) = u^T H u / \|u\|^2 = c$, som gir $u^T(H - cI_4)u = 0$. Med $H = \operatorname{diag}(1,1,-1,-1)$ og $c = 0$ faller $A$ og $C_1$ bort. Heltalls-verifikatorene bekrefter grad $7$ på alle $16$ hjørnene, $16 \cdot 7 / 2 = 56$ kanter, $12$ firkløvere, rang $52$ i rigiditetsmatrisen og null feil kanter i alle fire fargeklassene.
+\end{proof}
+
+% Figur 3: 8D snittskjema på norsk
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+  \draw[cOne, line width=1.0pt, fill=sandbg] (0,0) ellipse (3.1cm and 2.15cm);
+  \node[cOne, font=\sffamily\scriptsize\bfseries] at (0,2.45) {$8$-sfæren $\langle z, z \rangle_{G_9} = 12$ i $\mathbb{R}^9$ ($24$ stråler, $108$ kanter, $\chi = 5$)};
+
+  \draw[cThree, line width=1.2pt, fill=white, fill opacity=0.72] (-3.55,-0.55) -- (2.95,-0.55) -- (3.55,0.55) -- (-2.95,0.55) -- cycle;
+  \node[cThree, font=\sffamily\scriptsize\bfseries, anchor=east] at (-3.15,0.72) {$H_{H,0} \cong \mathbb{R}^8$ ($h_1 = 0$)};
+
+  \foreach \x/\lab in {-1.2/a_1, -0.4/a_2, 0.4/a_3, 1.2/a_4}{
+    \node[circle, fill=softgray, draw=slate, inner sep=2pt] at (\x,1.42) {};
+    \node[above=2pt, slate, font=\sffamily\tiny] at (\x,1.42) {$\lab$};
+  }
+  \foreach \x/\lab in {-1.2/d_1, -0.4/d_2, 0.4/d_3, 1.2/d_4}{
+    \node[circle, fill=softgray, draw=slate, inner sep=2pt] at (\x,-1.42) {};
+    \node[below=2pt, slate, font=\sffamily\tiny] at (\x,-1.42) {$\lab$};
+  }
+  \node[slate, font=\sffamily\scriptsize, anchor=west] at (1.55,1.42) {skåret bort ($h_1 = +2$)};
+  \node[slate, font=\sffamily\scriptsize, anchor=west] at (1.55,-1.42) {skåret bort ($h_1 = -2$)};
+
+  \foreach \x/\col in {-2.35/cOne,-1.95/cOne,-1.55/cOne,-1.15/cOne}{
+    \node[circle, fill=\col, inner sep=2.2pt] at (\x,0.0) {};
+  }
+  \foreach \x/\col in {-0.60/cTwo,-0.20/cTwo,0.20/cTwo,0.60/cTwo}{
+    \node[circle, fill=\col, inner sep=2.2pt] at (\x,0.0) {};
+  }
+  \foreach \x/\col in {1.15/cThree,1.55/cThree,1.95/cThree,2.35/cThree}{
+    \node[circle, fill=\col, inner sep=2.2pt] at (\x,0.0) {};
+  }
+  \foreach \x/\col in {-0.60/cFour,-0.20/cFour,0.20/cFour,0.60/cFour}{
+    \node[circle, fill=\col, inner sep=2.2pt] at (\x,-0.32) {};
+  }
+
+  \node[draw=sandline, fill=sandbg, rounded corners=2pt, align=left, font=\sffamily\scriptsize, inner sep=6pt, anchor=west] at (4.1,0) {
+    \textbf{Snitt $U_{16} = B_e \cup B_o \cup C_2 \cup C_3$}\\[2pt]
+    Stråler: $16$ ($h_1 = 0$)\\
+    Kanter: $56$ (grad $7$)\\
+    Klikker: $12$ ortogonale $K_4$\\
+    Rang: $\operatorname{rank}_{\mathbb{Q}}(R_{8\mathrm{D}}) = 52$\\
+    Spenning: $4$ ($\omega^{(5,6,8,9)}$)\\
+    Farging: $\chi = 4 < 10$
+  };
+\end{tikzpicture}
+\caption{Hyperplanet $h_1 = 0$ skjærer gjennom $9$D-sfæren og legger igjen de $16$ strålene i $U_{16}$ med $56$ kanter, $4$ spenningssykluser og en kontrollert $4$-farging.}
+\label{fig:no_slice8d}
+\end{figure}
+
+% ----------------------------- Seksjon 6 ----------------------------------
+\section{Bevisgrense og ikke-låne-matrise}
+
+\keybox{Programvaren beviser bare de endelige heltalls-påstandene her. Algebra, kjørbare prøver, litteratur og åpne formodninger holdes helt adskilt.}
+
+\begin{table}[H]
+\centering
+\caption{Ikke-låne-matrise som skiller beviste tall fra åpne spørsmål.}
+\label{tab:no_epistemic}
+\small
+\begin{tabularx}{\textwidth}{l Y Y}
+\toprule
+\textbf{Nivå} & \textbf{Hva jeg påstår} & \textbf{Hva jeg holder utenfor} \\
+\midrule
+\texttt{L0} Algebra & Eksakte identiteter i $\mathbb{Z}$, $\mathbb{Q}$ og $\mathbb{Z}[\phi]$ for Peres i 9D, gapet $72 < 80 < 90$ i 5D og snittet i 8D. & Ingen påstand om Borsuk i $4$ til $8$ dimensjoner, Kalais formodning eller Hodge-formodningen. \\
+\texttt{L1} Kode & \texttt{borsuk\_projector\_verify.py} og \texttt{verify\_peres\_ladder.c} med null flyttall, null SIMD og null deling i portene. & Lokal kode erstatter ikke ekstern fagfellevurdering eller fysisk måleutstyr. \\
+\texttt{INSPIRED\_BY} & Borsuk, Peres~\cite{peres1991}, Connelly og Whiteley~\cite{connelly1996}, Bondarenko~\cite{bondarenko2014} samt Jenrich og Brouwer~\cite{jenrich2014}. & Litteraturen gir ramme og problemstilling, ikke lån av bevis. \\
+\texttt{HOLD} & Kontinuerlig dekning av $\mathbb{R}P^2$ i 5D og søk etter 8D-snitt med fargetall minst $10$. & Åpne mål som hviler til egne sertifikater foreligger. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ----------------------------- Tillegg ------------------------------------
+\appendix
+
+\section{Eksakt 9D-sertifikat for Peres-konstellasjonen}
+\label{app:no_9d}
+
+Tabell~\ref{tab:no_peres24} gir alle $24$ strålene, heltallskoordinatene $z(v) \in \mathbb{Z}^9$ og den bekreftede $5$-fargingen $(5,5,5,5,4)$ uten én eneste monokromatisk kant.
+
+\begin{table}[H]
+\centering
+\caption{Eksakt $\mathbb{Z}^9$-innleiring og bekreftet $5$-farging ($\chi = 5$) for de $24$ Peres-strålene under $G_9$. Hver rad har $\langle z, z \rangle_{G_9} = 12$.}
+\label{tab:no_peres24}
+\footnotesize
+\begin{tabular}{@{}l r r r c@{}}
+\toprule
+\textbf{ID} & \textbf{Stråle $v \in \mathbb{Z}^4$} & \textbf{$(h_1, h_2, h_3)$} & \textbf{$(Q_{12}, Q_{13}, Q_{14}, Q_{23}, Q_{24}, Q_{34})$} & \textbf{Farge $c(v)$} \\
+\midrule
+$a_1$ & $(1,0,0,0)$ & $(2,2,2)$ & $(0,0,0,0,0,0)$ & 1 \\
+$a_2$ & $(0,1,0,0)$ & $(2,-2,-2)$ & $(0,0,0,0,0,0)$ & 2 \\
+$a_3$ & $(0,0,1,0)$ & $(-2,2,-2)$ & $(0,0,0,0,0,0)$ & 3 \\
+$a_4$ & $(0,0,0,1)$ & $(-2,-2,2)$ & $(0,0,0,0,0,0)$ & 4 \\
+\midrule
+$b_1$ & $(1,1,1,1)$ & $(0,0,0)$ & $(1,1,1,1,1,1)$ & 1 \\
+$b_2$ & $(1,1,-1,-1)$ & $(0,0,0)$ & $(1,-1,-1,-1,-1,1)$ & 4 \\
+$b_3$ & $(1,-1,1,-1)$ & $(0,0,0)$ & $(-1,1,-1,-1,1,-1)$ & 2 \\
+$b_4$ & $(1,-1,-1,1)$ & $(0,0,0)$ & $(-1,-1,1,1,-1,-1)$ & 3 \\
+$b_5$ & $(1,1,1,-1)$ & $(0,0,0)$ & $(1,1,-1,1,-1,-1)$ & 4 \\
+$b_6$ & $(1,1,-1,1)$ & $(0,0,0)$ & $(1,-1,1,-1,1,-1)$ & 1 \\
+$b_7$ & $(1,-1,1,1)$ & $(0,0,0)$ & $(-1,1,1,-1,-1,1)$ & 5 \\
+$b_8$ & $(1,-1,-1,-1)$ & $(0,0,0)$ & $(-1,-1,-1,1,1,1)$ & 2 \\
+\midrule
+$d_1$ & $(1,1,0,0)$ & $(2,0,0)$ & $(2,0,0,0,0,0)$ & 1 \\
+$d_2$ & $(1,-1,0,0)$ & $(2,0,0)$ & $(-2,0,0,0,0,0)$ & 2 \\
+$d_3$ & $(0,0,1,1)$ & $(-2,0,0)$ & $(0,0,0,0,0,2)$ & 5 \\
+$d_4$ & $(0,0,1,-1)$ & $(-2,0,0)$ & $(0,0,0,0,0,-2)$ & 3 \\
+$d_5$ & $(1,0,1,0)$ & $(0,2,0)$ & $(0,2,0,0,0,0)$ & 5 \\
+$d_6$ & $(1,0,-1,0)$ & $(0,2,0)$ & $(0,-2,0,0,0,0)$ & 3 \\
+$d_7$ & $(0,1,0,1)$ & $(0,-2,0)$ & $(0,0,0,0,2,0)$ & 2 \\
+$d_8$ & $(0,1,0,-1)$ & $(0,-2,0)$ & $(0,0,0,0,-2,0)$ & 4 \\
+$d_9$ & $(1,0,0,1)$ & $(0,0,2)$ & $(0,0,2,0,0,0)$ & 1 \\
+$d_{10}$ & $(1,0,0,-1)$ & $(0,0,2)$ & $(0,0,-2,0,0,0)$ & 4 \\
+$d_{11}$ & $(0,1,1,0)$ & $(0,0,-2)$ & $(0,0,0,2,0,0)$ & 3 \\
+$d_{12}$ & $(0,1,-1,0)$ & $(0,0,-2)$ & $(0,0,0,-2,0,0)$ & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+De ni basisvektorene i $\ker R^T$ (der $\omega^{(5)}, \omega^{(6)}, \omega^{(8)}$ og $\omega^{(9)}$ også bærer snittet i $8$D) er:
+\begin{align*}
+  \omega^{(1)} &= \mathbf{1}_{\{a_1,a_2,d_3,d_4\}} + \mathbf{1}_{\{a_3,a_4,d_1,d_2\}} - \mathbf{1}_A - \mathbf{1}_{C_1}, \\
+  \omega^{(2)} &= \mathbf{1}_{\{a_1,a_3,d_7,d_8\}} + \mathbf{1}_{\{a_2,a_4,d_5,d_6\}} - \mathbf{1}_A - \mathbf{1}_{C_2}, \\
+  \omega^{(3)} &= \mathbf{1}_{\{a_1,a_4,d_{11},d_{12}\}} + \mathbf{1}_{\{a_2,a_3,d_9,d_{10}\}} - \mathbf{1}_A - \mathbf{1}_{C_3}, \\
+  \omega^{(4)} &= \mathbf{1}_{\{d_1,d_3,b_3,b_4\}} + \mathbf{1}_{\{d_2,d_4,b_1,b_2\}} - \mathbf{1}_{B_e} - \mathbf{1}_{C_1}, \\
+  \omega^{(5)} &= \mathbf{1}_{\{d_5,d_7,b_2,b_4\}} + \mathbf{1}_{\{d_6,d_8,b_1,b_3\}} - \mathbf{1}_{B_e} - \mathbf{1}_{C_2}, \\
+  \omega^{(6)} &= \mathbf{1}_{\{d_9,d_{11},b_2,b_3\}} + \mathbf{1}_{\{d_{10},d_{12},b_1,b_4\}} - \mathbf{1}_{B_e} - \mathbf{1}_{C_3}, \\
+  \omega^{(7)} &= \mathbf{1}_{\{d_1,d_4,b_7,b_8\}} + \mathbf{1}_{\{d_2,d_3,b_5,b_6\}} - \mathbf{1}_{B_o} - \mathbf{1}_{C_1}, \\
+  \omega^{(8)} &= \mathbf{1}_{\{d_5,d_8,b_6,b_8\}} + \mathbf{1}_{\{d_6,d_7,b_5,b_7\}} - \mathbf{1}_{B_o} - \mathbf{1}_{C_2}, \\
+  \omega^{(9)} &= \mathbf{1}_{\{d_9,d_{12},b_5,b_8\}} + \mathbf{1}_{\{d_{10},d_{11},b_6,b_7\}} - \mathbf{1}_{B_o} - \mathbf{1}_{C_3}.
+\end{align*}
+
+\section{Eksakt \texorpdfstring{$\mathbb{Z}[\phi]$}{Z[phi]}-sertifikat i 5D}
+
+\begin{table}[H]
+\centering
+\caption{Gram-sertifikat i eksakt $\mathbb{Z}[\phi]$-regning for de $6$ dodekaeder-aksene $D_6$.}
+\label{tab:no_d6}
+\small
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+\textbf{Aksepar $(i, j)$} & \textbf{$u_i \cdot u_j$} & \textbf{$(u_i \cdot u_j)^2 \in \mathbb{Z}[\phi]$} & \textbf{$\|u_i\|^2\|u_j\|^2 \in \mathbb{Z}[\phi]$} & \textbf{$\|\Pi_{u_i}-\Pi_{u_j}\|_F^2 \in \mathbb{Q}$} \\
+\midrule
+Diagonal ($i = j$, $6$ par) & $2 + \phi$ & $5 + 5\phi$ & $5 + 5\phi$ & $0$ \\
+Plane par $(1,2),(3,4),(5,6)$ & $-\phi$ & $1 + \phi$ & $5 + 5\phi$ & $8/5$ \\
+Sykliske krysspar ($12$ par) & $\pm\phi$ & $1 + \phi$ & $5 + 5\phi$ & $8/5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Kommandoer for etterkontroll}
+
+\begin{verbatim}
+python3 borsuk_projector_verify.py
+gcc -std=c11 -O2 -Wall -Wextra -Werror -pedantic -mgeneral-regs-only \
+    -DPERES_NO_MAIN -c verify_peres_ladder.c -o /tmp/verify_peres_ladder.o
+gcc -std=c11 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined,address \
+    verify_peres_ladder.c -o /tmp/verify_peres_ladder_san
+/tmp/verify_peres_ladder_san
+\end{verbatim}
+
+\begin{thebibliography}{9}
+\bibitem{bondarenko2014} A.~Bondarenko, \emph{On Borsuk's conjecture for two-distance sets}, Discrete Comput.\ Geom.\ \textbf{51} (2014), no.~3, 509--515.
+\bibitem{connelly1996} R.~Connelly and W.~Whiteley, \emph{Second-order rigidity and prestress stability for tensegrity frameworks}, SIAM J.\ Discrete Math.\ \textbf{9} (1996), no.~3, 453--491.
+\bibitem{jenrich2014} T.~Jenrich and A.~E.~Brouwer, \emph{A 64-dimensional counterexample to Borsuk's conjecture}, Electron.\ J.\ Combin.\ \textbf{21} (2014), no.~4, Paper 4.29, 3 pp.
+\bibitem{peres1991} A.~Peres, \emph{Two simple proofs of the Kochen--Specker theorem}, J.\ Phys.\ A: Math.\ Gen.\ \textbf{24} (1991), no.~4, L175--L178.
+\end{thebibliography}
+
+\end{document}

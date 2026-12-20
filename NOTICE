@@ -1,0 +1,16 @@
+NOTICE — BORSUK PROJECTOR SEPARATION (CC-BY-4.0)
+
+Copyright (c) 2026 Marius Egerhei Torjusen
+Independent Researcher, Risor, Norway
+ORCID: 0009-0006-0431-6637
+Zenodo DOI: 10.5281/zenodo.25427606
+
+Epistemic & Scope Boundary:
+- INSPIRED_BY != IMPLEMENTS != PROVES.
+- Evidence Level: L0 discrete algebra / combinatorial geometry and L1 locally
+  verified deterministic software (0.00 V DC, PHYSICAL_AUTHORITY = NONE).
+- Explicit non-claim: No claim is made toward settling Borsuk's problem in the
+  open dimensions 4 <= d <= 8, nor toward proving physical or complexity-class
+  theorems outside the stated finite combinatorial certificates.
+- No patent, trademark, or physical hardware synthesis rights are granted by
+  this repository.

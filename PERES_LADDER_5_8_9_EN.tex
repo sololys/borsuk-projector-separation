@@ -1,0 +1,578 @@
+\documentclass[10pt,a4paper,oneside]{article}
+
+\usepackage[left=22mm,right=22mm,top=21mm,bottom=21mm,headheight=18pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}[Scale=0.92]
+\setsansfont{DejaVu Sans}[Scale=0.90]
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{hyperref}
+
+% Muted Morandi / Bell-Labs palette
+\definecolor{inkblack}{RGB}{22,26,31}
+\definecolor{slate}{RGB}{75,85,99}
+\definecolor{sandbg}{RGB}{245,242,235}
+\definecolor{sandline}{RGB}{204,196,180}
+\definecolor{cOne}{RGB}{43,76,111}     % muted slate blue
+\definecolor{cTwo}{RGB}{154,107,47}    % warm ochre
+\definecolor{cThree}{RGB}{140,59,43}   % muted rust
+\definecolor{cFour}{RGB}{66,107,84}    % sage green
+\definecolor{cFive}{RGB}{107,86,120}   % muted plum
+\definecolor{softgray}{RGB}{228,224,215}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=cOne,
+  urlcolor=cOne,
+  citecolor=cOne,
+  pdftitle={Equilibrium Stress, Traceless Rank-One Projectors, and Chromatic Bounds Across Dimensions 5, 8, and 9},
+  pdfauthor={Marius Egerhei Torjusen (ORCID 0009-0006-0431-6637)},
+  pdfsubject={Combinatorial and Discrete Geometry; Zero-Float Integer Verification},
+  pdfkeywords={Borsuk problem, traceless rank-one projectors, Peres configuration, equilibrium stress, rigidity matrix, exact integer verification}
+}
+
+\color{inkblack}
+\linespread{1.22}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}
+  {\large\bfseries\sffamily\color{inkblack}}
+  {\thesection.}{0.55em}{}[\vspace{2pt}\color{sandline}\titlerule]
+\titlespacing*{\section}{0pt}{14pt plus 2pt minus 1pt}{6pt plus 1pt}
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\sffamily\color{cOne}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 1pt}{3pt plus 1pt}
+
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[lemma]{Remark}
+
+% Oval key box (key before formulas)
+\newcommand{\keybox}[1]{%
+  \vspace{2pt}
+  \noindent\fcolorbox{sandline}{sandbg}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \vspace{2pt}\small\sffamily\textcolor{cOne}{\textbf{Key:}}\enspace\rmfamily\color{inkblack}#1\vspace{2pt}
+    \end{minipage}%
+  }\par\vspace{5pt}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sandline}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\scriptsize\sffamily\textcolor{slate}{PROJECTOR LADDER $d \in \{5, 8, 9\}$ \quad $\cdot$ \quad EXACT INTEGER VERIFICATION}}
+\fancyhead[R]{\scriptsize\sffamily\textcolor{slate}{v1.0 $\cdot$ 2026-12-19}}
+\fancyfoot[L]{\scriptsize\sffamily\textcolor{slate}{Marius Egerhei Torjusen $\cdot$ ORCID 0009-0006-0431-6637 $\cdot$ Risør, Norway}}
+\fancyfoot[R]{\scriptsize\sffamily\textcolor{slate}{\thepage}}
+
+\begin{document}
+
+% ----------------------------- Title block --------------------------------
+\begin{center}
+  {\LARGE\bfseries\sffamily Equilibrium Stress, Traceless Rank-One Projectors,\\[0.18em]
+  and Chromatic Bounds Across Dimensions 5, 8, and 9}\\[0.9em]
+  {\large Marius Egerhei Torjusen}\\[0.22em]
+  {\small Independent Researcher, Risør, Norway \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0006-0431-6637}{\texttt{0009-0006-0431-6637}}}\\[0.2em]
+  {\small December 19, 2026 \quad $\cdot$ \quad Version 1.0 (Exact Zero-Float Preprint)}
+\end{center}
+
+\vspace{4pt}
+\noindent\color{sandline}\rule{\textwidth}{0.8pt}\color{inkblack}
+
+\begin{abstract}
+\noindent Maps sending nonzero rays $u \in \mathbb{R}^m$ to traceless rank-one projectors $\Pi_u = uu^T / \|u\|^2 - \frac{1}{m} I_m$ embed projective configurations into Euclidean dimension $d(m) = \frac{m(m+1)}{2} - 1$, producing the ladder $d \in \{2, 5, 9, 14, \dots\}$. Along this ladder, antipodal sign cancellation turns orthogonal ray pairs into maximum-diameter chords. A natural question in discrete geometry is whether sign erasure combined with high equilibrium stress forces chromatic numbers above the Borsuk bound $d + 1$.
+
+Using strictly floating-point-free integer and rational arithmetic, I establish three exact results across dimensions $5$, $8$, and $9$. First, in dimension $d(4) = 9$, I prove an exact separation theorem for the $24$-ray Peres configuration in $\mathbb{R}^4$: its $108$-edge diameter graph on the $8$-sphere carries a $9$-dimensional equilibrium stress space ($\operatorname{rank}_{\mathbb{Q}}(R) = 99$, $\dim \ker R^T = 9$, spanned by nine signed tetrad-exchange cycles), yet its exact chromatic number is $\chi(G) = 5 < 10$. Second, on the $5$-dimensional rung $d(3) = 5$, I verify over $\mathbb{Z}[\phi]$ that all $15$ distinct pairs among the $6$ dodecahedral face-normal axes satisfy $(u \cdot v)^2 / (\|u\|^2\|v\|^2) = 1/5$, keeping their squared projector distance strictly below orthogonality via the cross-multiplied integer gap $72 < 80 < 90$ ($8/5 < 16/9 < 2$). Third, because the ladder skips dimension $8$, I characterize $8$-dimensional projector slices as homogeneous quadrics $u^T(H - cI_4)u = 0$ and verify a corrected exact certificate for the Peres slice $H = \operatorname{diag}(1,1,-1,-1)$, $c = 0$: $16$ rays, $56$ diameter edges ($7$-regular), $12$ orthogonal tetrads, linear and affine rank $8$, rigidity rank $52$ ($\dim \ker R_{8\mathrm{D}}^T = 4$), and an explicit valid $4$-coloring ($\chi = 4 < 10$). Complete integer certificates and standalone Python and ISO~C11 verifiers accompany this preprint.
+\end{abstract}
+
+\noindent{\small\sffamily\textcolor{slate}{\textbf{MSC 2020:}} 52C10, 05C15, 52C25, 05B25 \quad $\cdot$ \quad \textbf{Keywords:} Borsuk's problem, traceless rank-one projectors, Peres configuration, equilibrium stress, rigidity matrix, exact integer verification.}
+
+\vspace{6pt}
+\keybox{Every number in this paper lives in $\mathbb{Z}$, $\mathbb{Q}$, or $\mathbb{Z}[\phi]$ with zero floating-point rounding. All theorems are independently checked by \texttt{borsuk\_projector\_verify.py} and \texttt{verify\_peres\_ladder.c} (ISO~C11, zero SIMD/FP/division).}
+
+% ----------------------------- Section 1 ----------------------------------
+\section{Introduction and the Projector Ladder}
+
+\keybox{Rank-one projectors erase the sign of every ray and place projective constellations onto a discrete dimension ladder $d(m) = 2, 5, 9, 14, \dots$, skipping dimension $8$. I test whether sign erasure and equilibrium stress together force chromatic numbers past $d + 1$.}
+
+Borsuk's problem asks whether every bounded subset $X \subset \mathbb{R}^d$ of diameter $D > 0$ can be partitioned into at most $d + 1$ subsets of strictly smaller diameter. Affirmative proofs settle $d \le 3$, while two-distance spherical codes disprove the conjecture in higher dimensions, including the classical thresholds $d \ge 64$ established by Bondarenko~\cite{bondarenko2014} and Jenrich and Brouwer~\cite{jenrich2014}. Dimensions $4 \le d \le 9$ remain the sharpest arena for exact finite constellations.
+
+Given a nonzero vector $u \in \mathbb{R}^m$, the normalized traceless rank-one projector
+\begin{equation}
+  \Pi_u = \frac{uu^T}{\|u\|^2} - \frac{1}{m} I_m
+  \label{eq:proj}
+\end{equation}
+maps into the Euclidean space $\operatorname{Sym}_0(\mathbb{R}^m)$ of symmetric $m \times m$ matrices of trace zero, equipped with the Frobenius inner product $\langle X, Y \rangle_F = \operatorname{Tr}(XY)$. Its dimension follows the ladder
+\begin{equation}
+  d(m) = \frac{m(m+1)}{2} - 1 \in \{2,\, 5,\, 9,\, 14,\, \dots\}.
+  \label{eq:ladder}
+\end{equation}
+Because $\Pi_{-u} = \Pi_u$, antipodal vectors collapse to a single point. The squared Frobenius distance depends solely on the squared cosine between rays:
+\begin{equation}
+  \|\Pi_u - \Pi_v\|_F^2 = 2 - \frac{2(u \cdot v)^2}{\|u\|^2 \|v\|^2} \le 2.
+  \label{eq:dist}
+\end{equation}
+Equality $\|\Pi_u - \Pi_v\|_F^2 = 2$ holds if and only if $u \cdot v = 0$. Whenever a finite ray family $U \subset \mathbb{R}P^{m-1}$ contains at least one orthogonal pair, the maximum-diameter graph of its projector image coincides identically with the orthogonality graph of $U$ in $\mathbb{R}^m$.
+
+In this work I keep the scope strictly inside combinatorial and discrete geometry (with zero claims about algebraic geometry or the Hodge conjecture). I establish three exact findings:
+\begin{enumerate}
+  \item \textbf{9D separation (Theorem~\ref{thm:9d}):} The $24$-ray Peres configuration~\cite{peres1991} spans $\mathbb{R}^9$ with $108$ diameter edges and a $9$-dimensional equilibrium stress space ($\dim \ker R^T = 9$), yet has $\alpha(G) = 5$ and $\chi(G) = 5$, half the Borsuk threshold $10$.
+  \item \textbf{5D dodecahedral gap (Proposition~\ref{prop:5d}):} The $6$ antipodal face-normal axes of the regular dodecahedron form a regular $5$-simplex in $\mathbb{R}^5$ with squared edge length $8/5 < 16/9 < 2$, verified over $\mathbb{Z}[\phi]$ as $72 < 80 < 90$.
+  \item \textbf{8D hyperplane slice and correction (Proposition~\ref{prop:8d}):} Slices of $\operatorname{Sym}_0(\mathbb{R}^4)$ are homogeneous quadrics $u^T(H - cI_4)u = 0$. Running my exact verifier caught and corrected an earlier draft's edge count ($48 \to 56$) and $4$-coloring for $H = \operatorname{diag}(1,1,-1,-1)$, $c = 0$, confirming $\dim \ker R_{8\mathrm{D}}^T = 4$ and $\chi = 4 < 10$.
+\end{enumerate}
+
+% Figure 1: Dimension ladder + 5D integer gap
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+  % Ladder baseline
+  \draw[line width=0.9pt, slate, -{Stealth[length=5pt]}] (0,0) -- (12.2,0) node[right, slate]{$d$};
+  % Rungs
+  \foreach \x/\d/\m/\col in {1.3/2/m=2/cOne, 4.1/5/m=3/cTwo, 8.7/9/m=4/cThree, 11.4/14/m=5/slate}{
+    \draw[line width=1.1pt, \col] (\x,-0.16) -- (\x,0.16);
+    \node[circle, fill=\col, inner sep=2.8pt] at (\x,0) {};
+    \node[above=6pt, \col, font=\sffamily\small\bfseries] at (\x,0) {$d = \d$};
+    \node[below=6pt, slate] at (\x,0) {$\m$};
+  }
+  % Skipped d=8 slot
+  \node[circle, draw=cThree, dashed, line width=0.9pt, fill=sandbg, inner sep=3.4pt] at (7.3,0) {};
+  \node[above=6pt, cThree, font=\sffamily\scriptsize\bfseries] at (7.3,0) {$d = 8$ (skipped)};
+  \draw[->, cThree, line width=0.8pt, bend left=28] (8.55,0.45) to node[above, font=\sffamily\scriptsize]{slice $H, c$} (7.42,0.45);
+
+  % 5D exact integer gap bar below
+  \begin{scope}[yshift=-2.05cm]
+    \node[anchor=west, font=\sffamily\footnotesize\bfseries, inkblack] at (0,0.55) {Exact 5D dodecahedral gap (common denominator $45$):};
+    \draw[line width=1.0pt, sandline] (0.5,0) -- (11.5,0);
+    \draw[line width=2.4pt, cTwo] (1.6,0) -- (6.0,0);
+    \draw[line width=2.4pt, cThree] (6.0,0) -- (10.4,0);
+    \node[circle, fill=cTwo, inner sep=2.8pt] at (1.6,0) {};
+    \node[circle, fill=slate, inner sep=2.4pt] at (6.0,0) {};
+    \node[circle, fill=cThree, inner sep=2.8pt] at (10.4,0) {};
+    \node[below=5pt, cTwo, font=\sffamily\footnotesize\bfseries] at (1.6,0) {$72/45 = 8/5$ ($D_6$)};
+    \node[below=5pt, slate, font=\sffamily\footnotesize\bfseries] at (6.0,0) {$80/45 = 16/9$};
+    \node[below=5pt, cThree, font=\sffamily\footnotesize\bfseries] at (10.4,0) {$90/45 = 2$ ($u \cdot v = 0$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{The traceless rank-one projector ladder $d(m) = m(m+1)/2 - 1$ skips dimension $8$, requiring a hyperplane slice from $m = 4$. Below, the cross-multiplied integer gap $72 < 80 < 90$ separates the $5$D dodecahedral simplex $D_6$ strictly from orthogonality.}
+\label{fig:ladder}
+\end{figure}
+
+% ----------------------------- Section 2 ----------------------------------
+\section{Integer Projector Arithmetic Without Radicals}
+
+\keybox{Scaling each projector by a common multiple of $\|v\|^2$ eliminates all square roots. In $m = 4$, the Walsh diagonal basis embeds all $24$ Peres rays into $\mathbb{Z}^9$ under the exact integer metric $G_9 = \operatorname{diag}(1,1,1,2,2,2,2,2,2)$.}
+
+\begin{lemma}[Scaled integer projector metric]
+\label{lem:scaled}
+Let $m \ge 2$ and let $L \in \mathbb{Z}_{>0}$ be a common multiple of $\|v\|^2$ over a finite integer ray set $V \subset \mathbb{Z}^m \setminus \{0\}$. Define
+\begin{equation}
+  Q_L(v) = \frac{mL}{\|v\|^2} vv^T - L I_m \in M_m(\mathbb{Z}).
+  \label{eq:ql}
+\end{equation}
+Then $\operatorname{Tr}(Q_L(v)) = 0$, $Q_L(v) = mL\,\Pi_v$, and for every pair $u, v \in V$:
+\begin{align}
+  \operatorname{Tr}(Q_L(u)Q_L(v)) &= \frac{m^2 L^2 (u \cdot v)^2}{\|u\|^2 \|v\|^2} - mL^2 \in \mathbb{Z}, \label{eq:ql_inner}\\
+  \|Q_L(u) - Q_L(v)\|_F^2 &= 2m^2 L^2\!\left(1 - \frac{(u \cdot v)^2}{\|u\|^2 \|v\|^2}\right) \le 2m^2 L^2. \label{eq:ql_dist}
+\end{align}
+Maximum squared distance $2m^2 L^2$ is attained if and only if $u \cdot v = 0$.
+\end{lemma}
+
+\begin{proof}
+Since $\|v\|^2$ divides $L$, the scale $s(v) = L / \|v\|^2$ is a positive integer, making every entry $m s(v) v_i v_j - L\delta_{ij}$ an integer. The trace vanishes because $m s(v)\|v\|^2 - mL = 0$. Expanding $\operatorname{Tr}(Q_L(u)Q_L(v))$ using $\operatorname{Tr}((uu^T)(vv^T)) = (u \cdot v)^2$ gives \eqref{eq:ql_inner}, and \eqref{eq:ql_dist} follows from $\|X - Y\|_F^2 = \operatorname{Tr}(X^2) + \operatorname{Tr}(Y^2) - 2\operatorname{Tr}(XY)$.
+\end{proof}
+
+For $m = 4$ and $V_{24} \subset \{-1, 0, 1\}^4$, every ray satisfies $\|v\|^2 \in \{1, 2, 4\}$, which divides $4$. I therefore set $Q(v) = \frac{4}{\|v\|^2} vv^T - I_4 \in M_4(\mathbb{Z})$ (corresponding to $mL = 4$) and apply the Walsh diagonal coordinates
+\begin{equation}
+  h_1 = \frac{Q_{11} + Q_{22} - Q_{33} - Q_{44}}{2}, \quad
+  h_2 = \frac{Q_{11} - Q_{22} + Q_{33} - Q_{44}}{2}, \quad
+  h_3 = \frac{Q_{11} - Q_{22} - Q_{33} + Q_{44}}{2}.
+  \label{eq:walsh}
+\end{equation}
+All diagonal entries of $Q(v)$ are odd, so $h_1, h_2, h_3 \in \mathbb{Z}$. Packing the upper triangle yields
+\begin{equation}
+  z(v) = (h_1, h_2, h_3, Q_{12}, Q_{13}, Q_{14}, Q_{23}, Q_{24}, Q_{34}) \in \mathbb{Z}^9.
+  \label{eq:z9}
+\end{equation}
+With the positive diagonal metric $G_9 = \operatorname{diag}(1,1,1,2,2,2,2,2,2)$, one checks directly that $h_1^2 + h_2^2 + h_3^2 = Q_{11}^2 + Q_{22}^2 + Q_{33}^2 + Q_{44}^2$ whenever $\sum_{k=1}^4 Q_{kk} = 0$, and hence
+\begin{equation}
+  \langle z(u), z(v) \rangle_{G_9} = z(u)^T G_9 z(v) = \operatorname{Tr}(Q(u)Q(v)) \in \{-4, 0, 4, 12\}.
+  \label{eq:g9_isom}
+\end{equation}
+Every Peres point lies on the $8$-sphere $\langle z, z \rangle_{G_9} = 12$, and the maximum squared distance is $12 + 12 - 2(-4) = 32$, attained precisely when $u \cdot v = 0$.
+
+% ----------------------------- Section 3 ----------------------------------
+\section{Separation of Equilibrium Stress and Chromatic Number in 9D}
+
+\keybox{The $24$-ray Peres constellation in $\mathbb{R}^9$ has full span, $108$ diameter edges, and a $9$-dimensional equilibrium stress space ($\dim \ker R^T = 9$), yet it is $5$-colorable ($\alpha = \chi = 5 < 10$).}
+
+I partition the $24$ Peres rays $V_{24} \subset \{-1, 0, 1\}^4$ into six mutually disjoint orthogonal frames ($4$-cliques): $A = \{a_1,\dots,a_4\}$ (standard basis), $B_e = \{b_1,\dots,b_4\}$ (Hadamard rays with an even count of minus signs), $B_o = \{b_5,\dots,b_8\}$ (odd count of minus signs), and the three binary plane-diagonal frames $C_1 = \{d_1,\dots,d_4\}$, $C_2 = \{d_5,\dots,d_8\}$, and $C_3 = \{d_9,\dots,d_{12}\}$. For a bar-and-joint framework $(G, p)$ in $\mathbb{R}^d$, an equilibrium stress $\omega \in \mathbb{R}^{|E|}$ satisfies $\sum_{j:\{i,j\}\in E} \omega_{ij}(p_i - p_j) = 0$ at every vertex $i$, i.e., $\omega \in \ker R^T$~\cite{connelly1996}.
+
+\begin{theorem}[Exact separation in dimension 9]
+\label{thm:9d}
+The integer Peres projector constellation $Z_{24} = \{z(v) : v \in V_{24}\} \subset (\mathbb{Z}^9, G_9)$ satisfies:
+\begin{enumerate}
+  \item[(a)] \textbf{Full span and regularity:} $\operatorname{rank}_{\mathbb{Q}}(Z_{24}) = 9$, $\langle z, z \rangle_{G_9} = 12$ for all $z \in Z_{24}$, and pairwise inner products lie in $\{-4, 0, 4\}$. The diameter graph $G$ has $|V| = 24$, $|E| = 108$ (squared distance $32$), is $9$-regular, and holds exactly $24$ maximal cliques, each of size $4$.
+  \item[(b)] \textbf{Nine-dimensional equilibrium stress:} The $108 \times 216$ rigidity matrix $R$ satisfies $\operatorname{rank}_{\mathbb{Q}}(R) = 99$ and $\dim \ker R^T = 108 - 99 = 9$, spanned over $\mathbb{Q}$ by nine explicit ternary cycles $\omega^{(1)}, \dots, \omega^{(9)} \in \{-1, 0, 1\}^{108}$.
+  \item[(c)] \textbf{Sub-Borsuk chromatic number:} $\alpha(G) = 5$ and $\chi(G) = 5 < 9 + 1 = 10$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Every pair satisfies $(u \cdot v)^2 / (\|u\|^2\|v\|^2) \in \{0, 1/4, 1/2\}$, giving $\langle z(u), z(v) \rangle_{G_9} \in \{-4, 0, 4\}$ by \eqref{eq:g9_isom}. Checking all $24$ vertices yields constant degree $9$, hence $|E| = 24 \cdot 9 / 2 = 108$ edges and $24$ orthogonal $4$-cliques ($6$ base frames plus $18$ cross-tetrads). Exact GCD-reduced Gaussian elimination confirms $\operatorname{rank}_{\mathbb{Q}}(Z_{24}) = 9$.
+
+\emph{Part (b).} Under the invertible scaling $p_i = G_9^{1/2} z_i$, equilibrium $\sum_{j \sim i} \omega_{ij}(p_i - p_j) = 0$ is equivalent to the integer equation $\sum_{j \sim i} \omega_{ij}(z_i - z_j) = 0$. For any orthogonal tetrad $T = \{u_1, u_2, u_3, u_4\}$, the completeness identity $\sum_{r=1}^4 u_r u_r^T / \|u_r\|^2 = I_4$ yields $\sum_{r=1}^4 z(u_r) = 0$. Placing unit tension $+1$ on all $6$ edges of $T$ therefore produces net force at $u_1 \in T$ equal to
+\begin{equation}
+  \sum_{r=2}^4 \bigl(z(u_1) - z(u_r)\bigr) = 3z(u_1) - (-z(u_1)) = 4z(u_1),
+  \label{eq:tetrad_force}
+\end{equation}
+which depends only on the vertex $u_1$ and not on $T$. Consequently, any formal combination $\sum_T c_T T$ whose vertex incidences vanish ($\sum_{T \ni i} c_T = 0$ for all $i$) defines an exact equilibrium stress $\omega = \sum_T c_T \mathbf{1}_{E(T)}$. For each $k \in \{1,2,3\}$, exchanging two cross-tetrads ($+1$) against the two base frames ($-1$) inside $A \cup C_k$, $B_e \cup C_k$, and $B_o \cup C_k$ yields the nine linearly independent vectors $\omega^{(1)}, \dots, \omega^{(9)}$ listed in Appendix~\ref{app:9d}. Exact row reduction of $R$ over $\mathbb{Q}$ gives $\operatorname{rank}_{\mathbb{Q}}(R) = 99$, proving $\dim \ker R^T = 9$.
+
+\emph{Part (c).} Because $V_{24}$ splits into six disjoint $4$-cliques, any independent set of size $6$ picks one vertex per clique. Exhaustive enumeration over all $4^4 = 256$ selections from $A \times C_1 \times C_2 \times C_3$ in \texttt{borsuk\_projector\_verify.py} confirms no selection admits both a $B_e$ and a $B_o$ neighbor-free vertex, so $\alpha(G) \le 5$. Since $\{a_1, d_1, d_5, d_9, b_1\}$ is independent of size $5$, $\alpha(G) = 5$ and $\chi(G) \ge \lceil 24/5 \rceil = 5$. Table~\ref{tab:peres24} gives a valid $5$-coloring with class sizes $(5, 5, 5, 5, 4)$ and zero monochromatic edges, proving $\chi(G) = 5$.
+\end{proof}
+
+% Figure 2: 24-node Peres constellation ring + 5-coloring + omega^(1) stress exchange
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.0, font=\sffamily\scriptsize]
+  % Outer guide ring
+  \draw[sandline, line width=0.6pt] (0,0) circle (3.35cm);
+
+  % Family sector labels
+  \node[font=\sffamily\scriptsize\bfseries, slate] at (90:4.08) {Frame $A$ ($a_1$--$a_4$)};
+  \node[font=\sffamily\scriptsize\bfseries, slate] at (30:4.25) {$B_e$ ($b_1$--$b_4$)};
+  \node[font=\sffamily\scriptsize\bfseries, slate] at (-30:4.25) {$B_o$ ($b_5$--$b_8$)};
+  \node[font=\sffamily\scriptsize\bfseries, slate] at (-90:4.08) {$C_1$ ($d_1$--$d_4$)};
+  \node[font=\sffamily\scriptsize\bfseries, slate] at (-150:4.25) {$C_2$ ($d_5$--$d_8$)};
+  \node[font=\sffamily\scriptsize\bfseries, slate] at (150:4.25) {$C_3$ ($d_9$--$d_{12}$)};
+
+  % Define 24 node positions in 6 clusters around the circle
+  % Cluster A: centered at 90 deg
+  \coordinate (a1) at (110:3.35); \coordinate (a2) at (97:3.35);
+  \coordinate (a3) at (83:3.35);  \coordinate (a4) at (70:3.35);
+  % Cluster Be: centered at 30 deg
+  \coordinate (b1) at (50:3.35);  \coordinate (b2) at (37:3.35);
+  \coordinate (b3) at (23:3.35);  \coordinate (b4) at (10:3.35);
+  % Cluster Bo: centered at -30 deg
+  \coordinate (b5) at (-10:3.35); \coordinate (b6) at (-23:3.35);
+  \coordinate (b7) at (-37:3.35); \coordinate (b8) at (-50:3.35);
+  % Cluster C1: centered at -90 deg
+  \coordinate (d1) at (-70:3.35); \coordinate (d2) at (-83:3.35);
+  \coordinate (d3) at (-97:3.35); \coordinate (d4) at (-110:3.35);
+  % Cluster C2: centered at -150 deg
+  \coordinate (d5) at (-130:3.35);\coordinate (d6) at (-143:3.35);
+  \coordinate (d7) at (-157:3.35);\coordinate (d8) at (-170:3.35);
+  % Cluster C3: centered at 150 deg
+  \coordinate (d9) at (170:3.35); \coordinate (d10) at (157:3.35);
+  \coordinate (d11) at (143:3.35);\coordinate (d12) at (130:3.35);
+
+  % Highlight omega^(1) = +1{a1,a2,d3,d4} + 1{a3,a4,d1,d2} - 1_A - 1_{C1}
+  % Base frame edges (-1): dashed slate
+  \foreach \u/\v in {a1/a3,a1/a4,a2/a3,a2/a4,d1/d3,d1/d4,d2/d3,d2/d4}{
+    \draw[cThree, dashed, line width=0.95pt, opacity=0.80] (\u) -- (\v);
+  }
+  % Cross-tetrad edges (+1): solid slate blue
+  \foreach \u/\v in {a1/d3,a1/d4,a2/d3,a2/d4,a3/d1,a3/d2,a4/d1,a4/d2}{
+    \draw[cOne, line width=1.05pt, opacity=0.85] (\u) -- (\v);
+  }
+  % Shared edges of A and C1 cancel to 0 in omega^(1): show faintly in sandline
+  \foreach \u/\v in {a1/a2,a3/a4,d1/d2,d3/d4}{
+    \draw[sandline, line width=0.7pt] (\u) -- (\v);
+  }
+
+  % Draw subtle arcs for the other four base frames (Be, Bo, C2, C3)
+  \foreach \u/\v in {b1/b2,b2/b3,b3/b4,b5/b6,b6/b7,b7/b8,d5/d6,d6/d7,d7/d8,d9/d10,d10/d11,d11/d12}{
+    \draw[softgray, line width=0.8pt] (\u) -- (\v);
+  }
+
+  % Place 24 colored nodes matching Table 1 verified 5-coloring
+  \foreach \nm/\ang/\col in {%
+    a1/110/cOne,a2/97/cTwo,a3/83/cThree,a4/70/cFour,%
+    b1/50/cOne,b2/37/cFour,b3/23/cTwo,b4/10/cThree,%
+    b5/-10/cFour,b6/-23/cOne,b7/-37/cFive,b8/-50/cTwo,%
+    d1/-70/cOne,d2/-83/cTwo,d3/-97/cFive,d4/-110/cThree,%
+    d5/-130/cFive,d6/-143/cThree,d7/-157/cTwo,d8/-170/cFour,%
+    d9/170/cOne,d10/157/cFour,d11/143/cThree,d12/130/cFive}{%
+    \node[circle, fill=\col, draw=white, line width=0.7pt, minimum size=13pt, inner sep=0pt, text=white, font=\sffamily\tiny\bfseries] at (\ang:3.35) {\nm};
+  }
+
+  % Legend inside ring center
+  \node[align=center, font=\sffamily\scriptsize, inkblack] at (0,0.45)
+    {\textbf{Stress cycle $\omega^{(1)}$}\\[2pt]
+     \textcolor{cOne}{\rule{14pt}{1.1pt}}\; $+1$ cross-tetrads\\
+     \textcolor{cThree}{\textbf{-- --}}\; $-1$ base frames $A, C_1$};
+
+  \node[align=center, font=\sffamily\scriptsize, slate] at (0,-0.65)
+    {\textbf{Verified 5-coloring}\\[3pt]
+     \textcolor{cOne}{$\bullet$} $C_1$ (5)\quad
+     \textcolor{cTwo}{$\bullet$} $C_2$ (5)\quad
+     \textcolor{cThree}{$\bullet$} $C_3$ (5)\\
+     \textcolor{cFour}{$\bullet$} $C_4$ (5)\quad
+     \textcolor{cFive}{$\bullet$} $C_5$ (4)};
+\end{tikzpicture}
+\caption{The $24$-ray Peres constellation arranged by its six orthogonal $4$-cliques. Node colors show the verified $5$-coloring from Table~\ref{tab:peres24} ($\chi = 5 < 10$). Highlighted chords inside $A \cup C_1$ display the signed equilibrium stress cycle $\omega^{(1)}$: eight $+1$ cross-edges balance eight $-1$ base-frame edges at every vertex while shared pairs $\{a_1,a_2\}$, $\{a_3,a_4\}$, $\{d_1,d_2\}$, and $\{d_3,d_4\}$ cancel identically to zero.}
+\label{fig:peres_ring}
+\end{figure}
+
+% ----------------------------- Section 4 ----------------------------------
+\section{The Five-Dimensional Rung (\texorpdfstring{$m = 3$}{m = 3}) and the Dodecahedral Gap}
+
+\keybox{On $d(3) = 5$, the $6$ antipodal face-normal axes of a regular dodecahedron avoid orthogonality completely. In exact $\mathbb{Z}[\phi]$ arithmetic, their squared projector distance equals $8/5$, separated from $16/9$ and $2$ by $72 < 80 < 90$.}
+
+\begin{proposition}[Dodecahedral diameter gap in 5D]
+\label{prop:5d}
+Let $D_6 \subset \mathbb{R}P^2$ be the $6$ antipodal face-normal axes of a regular dodecahedron, represented over $\mathbb{Z}[\phi]$ ($\phi^2 = \phi + 1$) by
+\begin{equation}
+  u_1=(0,1,\phi),\; u_2=(0,1,-\phi),\; u_3=(1,\phi,0),\; u_4=(1,-\phi,0),\; u_5=(\phi,0,1),\; u_6=(-\phi,0,1).
+  \label{eq:d6}
+\end{equation}
+Then for all $1 \le i < j \le 6$,
+\begin{equation}
+  \frac{(u_i \cdot u_j)^2}{\|u_i\|^2 \|u_j\|^2} = \frac{1}{5} > \frac{1}{9} > 0
+  \qquad\text{and}\qquad
+  \|\Pi_{u_i} - \Pi_{u_j}\|_F^2 = \frac{8}{5} < \frac{16}{9} < 2.
+  \label{eq:5d_gap}
+\end{equation}
+Clearing denominators gives the strict integer inequality $72 < 80 < 90$.
+\end{proposition}
+
+\begin{proof}
+Using $\phi^2 = \phi + 1$ in $\mathbb{Z}[\phi]$, each axis has $\|u_i\|^2 = 1 + \phi^2 = 2 + \phi$, so $\|u_i\|^2\|u_j\|^2 = (2 + \phi)^2 = 5 + 5\phi$. For each planar twin, $(u_i \cdot u_j)^2 = (1 - \phi^2)^2 = (-\phi)^2 = 1 + \phi$; for each of the $12$ cyclic cross-pairs, $(u_i \cdot u_j)^2 = \phi^2 = 1 + \phi$. Hence $5(u_i \cdot u_j)^2 = 5 + 5\phi = \|u_i\|^2\|u_j\|^2$ holds identically with zero rounding. Substituting $1/5$ into \eqref{eq:dist} gives $2 - 2/5 = 8/5$. Cross-multiplying against $16/9$ and $2$ with common denominator $45$ gives $72 < 80 < 90$.
+\end{proof}
+
+\begin{remark}[Scope on $\mathbb{R}P^2$]
+Proposition~\ref{prop:5d} applies strictly to the finite $6$-axis simplex $D_6$ (where $\sum_{i=1}^6 \Pi_{u_i} = 0$). It does not settle Borsuk's problem for the continuous Veronese surface in $\mathbb{R}^5$, since $\mathbb{R}P^2$ contains orthogonal triples reaching full squared diameter $2$.
+\end{remark}
+
+% ----------------------------- Section 5 ----------------------------------
+\section{Hyperplane Descent Into Dimension 8 (With Exact Correction)}
+
+\keybox{Because the projector ladder skips $d = 8$, any $8$-dimensional projector constellation must sit inside a hyperplane slice $u^T(H - cI_4)u = 0$. Checking the Peres slice $H = \operatorname{diag}(1,1,-1,-1)$, $c = 0$ reveals $16$ rays, $56$ edges ($7$-regular), $4$ internal stresses, and a verified $4$-coloring.}
+
+\begin{proposition}[Quadratic characterization of 8D slices]
+\label{prop:8d}
+Let $H \in \operatorname{Sym}_0(\mathbb{R}^4) \setminus \{0\}$ and $c \in \mathbb{R}$. A projector $\Pi_u$ lies in the $8$-dimensional affine hyperplane $\mathcal{H}_{H,c} = \{X \in \operatorname{Sym}_0(\mathbb{R}^4) : \operatorname{Tr}(HX) = c\}$ if and only if
+\begin{equation}
+  u^T(H - cI_4)u = 0.
+  \label{eq:quadric}
+\end{equation}
+An $8$-dimensional counterexample requires chromatic number $\chi(G[U]) \ge 10$ (exceeding $8 + 1 = 9$ parts), whereas a $9$-dimensional counterexample requires $\chi \ge 11$. For the Peres slice $H = \operatorname{diag}(1, 1, -1, -1)$ with $c = 0$, condition \eqref{eq:quadric} reduces to $h_1 = 0$ and selects the $16$-ray set $U_{16} = B_e \cup B_o \cup C_2 \cup C_3$, which satisfies:
+\begin{itemize}
+  \item linear and affine rank $8$ inside $\mathbb{R}^8$ (dropping $h_1 = 0$);
+  \item $56$ diameter edges ($7$-regular, $12$ orthogonal $K_4$ tetrads);
+  \item rigidity rank $\operatorname{rank}_{\mathbb{Q}}(R_{8\mathrm{D}}) = 52$ and stress dim.\ $\dim \ker R_{8\mathrm{D}}^T = 4$, spanned by $\omega^{(5)}, \omega^{(6)}, \omega^{(8)}, \omega^{(9)}$;
+  \item exact $4$-coloring with zero monochromatic edges: $\{b_1, b_5, d_5, d_{11}\}$, $\{b_2, b_6, d_6, d_{12}\}$, $\{b_3, b_8, d_7, d_{10}\}$, and $\{b_4, b_7, d_8, d_9\}$, hence $\alpha = \chi = 4 < 10$.
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+Because $\operatorname{Tr}(H) = 0$, I compute $\operatorname{Tr}(H\Pi_u) = u^T H u / \|u\|^2$. Equating to $c$ gives $u^T(H - cI_4)u = 0$. Distance restricts isometrically onto $\mathcal{H}_{H,c} \cong \mathbb{R}^8$. For $H = \operatorname{diag}(1,1,-1,-1)$ and $c = 0$, \eqref{eq:quadric} becomes $u_1^2 + u_2^2 = u_3^2 + u_4^2$, which eliminates $A$ and $C_1$ and holds identically for all $16$ rays of $B_e \cup B_o \cup C_2 \cup C_3$ (equivalently $h_1 = 0$). Exact verification in \texttt{borsuk\_projector\_verify.py} (Check~C.5) and \texttt{verify\_peres\_ladder.c} confirms degree $7$ on every vertex ($16 \cdot 7 / 2 = 56$ edges), $12$ orthogonal $K_4$ cliques, affine rank $8$, rigidity rank $52$ ($56 - 52 = 4$), and zero monochromatic edges across all four color classes.
+\end{proof}
+
+\noindent\textbf{Errata note against the initial draft.} An unverified preliminary draft stated $48$ edges and listed a flawed $4$-coloring on $U_{16}$ containing $6$ monochromatic pairs. Exact integer verification caught both errors prior to this release; all numbers above reflect the machine-checked ground truth.
+
+% Figure 3: 8D hyperplane slice schematic
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+  % 9D sphere projection
+  \draw[cOne, line width=1.0pt, fill=sandbg] (0,0) ellipse (3.1cm and 2.15cm);
+  \node[cOne, font=\sffamily\scriptsize\bfseries] at (0,2.45) {$8$-sphere $\langle z, z \rangle_{G_9} = 12$ in $\mathbb{R}^9$ ($24$ rays, $108$ edges, $\chi = 5$)};
+
+  % 8D hyperplane slice h1 = 0
+  \draw[cThree, line width=1.2pt, fill=white, fill opacity=0.72] (-3.55,-0.55) -- (2.95,-0.55) -- (3.55,0.55) -- (-2.95,0.55) -- cycle;
+  \node[cThree, font=\sffamily\scriptsize\bfseries, anchor=east] at (-3.15,0.72) {$H_{H,0} \cong \mathbb{R}^8$ ($h_1 = 0$)};
+
+  % Excluded rays above and below slice (A and C1)
+  \foreach \x/\lab in {-1.2/a_1, -0.4/a_2, 0.4/a_3, 1.2/a_4}{
+    \node[circle, fill=softgray, draw=slate, inner sep=2pt] at (\x,1.42) {};
+    \node[above=2pt, slate, font=\sffamily\tiny] at (\x,1.42) {$\lab$};
+  }
+  \foreach \x/\lab in {-1.2/d_1, -0.4/d_2, 0.4/d_3, 1.2/d_4}{
+    \node[circle, fill=softgray, draw=slate, inner sep=2pt] at (\x,-1.42) {};
+    \node[below=2pt, slate, font=\sffamily\tiny] at (\x,-1.42) {$\lab$};
+  }
+  \node[slate, font=\sffamily\scriptsize, anchor=west] at (1.55,1.42) {excluded ($h_1 = +2$)};
+  \node[slate, font=\sffamily\scriptsize, anchor=west] at (1.55,-1.42) {excluded ($h_1 = -2$)};
+
+  % Retained 16 rays on the slice, grouped into 4 verified color classes
+  \foreach \x/\col in {-2.35/cOne,-1.95/cOne,-1.55/cOne,-1.15/cOne}{
+    \node[circle, fill=\col, inner sep=2.2pt] at (\x,0.0) {};
+  }
+  \foreach \x/\col in {-0.60/cTwo,-0.20/cTwo,0.20/cTwo,0.60/cTwo}{
+    \node[circle, fill=\col, inner sep=2.2pt] at (\x,0.0) {};
+  }
+  \foreach \x/\col in {1.15/cThree,1.55/cThree,1.95/cThree,2.35/cThree}{
+    \node[circle, fill=\col, inner sep=2.2pt] at (\x,0.0) {};
+  }
+  \foreach \x/\col in {-0.60/cFour,-0.20/cFour,0.20/cFour,0.60/cFour}{
+    \node[circle, fill=\col, inner sep=2.2pt] at (\x,-0.32) {};
+  }
+
+  % Summary callout box to the right
+  \node[draw=sandline, fill=sandbg, rounded corners=2pt, align=left, font=\sffamily\scriptsize, inner sep=6pt, anchor=west] at (4.1,0) {
+    \textbf{Slice $U_{16} = B_e \cup B_o \cup C_2 \cup C_3$}\\[2pt]
+    Vertices: $16$ ($h_1 = 0$)\\
+    Edges: $56$ ($7$-regular)\\
+    Cliques: $12$ orthogonal $K_4$\\
+    Rigidity: $\operatorname{rank}_{\mathbb{Q}}(R_{8\mathrm{D}}) = 52$\\
+    Stresses: $4$ ($\omega^{(5,6,8,9)}$)\\
+    Coloring: $\chi = 4 < 10$
+  };
+\end{tikzpicture}
+\caption{Hyperplane slice $H = \operatorname{diag}(1,1,-1,-1)$, $c = 0$ cuts through the $9$D Peres sphere along $h_1 = 0$, excluding $A$ ($h_1 = +2$) and $C_1$ ($h_1 = -2$). The remaining $16$ rays span an $8$D affine subspace with $56$ edges, $4$ surviving equilibrium stress cycles, and an exact $4$-coloring.}
+\label{fig:slice8d}
+\end{figure}
+
+% ----------------------------- Section 6 ----------------------------------
+\section{Evidence Boundary and Non-Borrowing Matrix}
+
+\keybox{Software checks prove finite integer claims only. This paper keeps algebra, executable software, literature inspiration, and open conjectures in strictly separate chambers.}
+
+\begin{table}[H]
+\centering
+\caption{Epistemic non-borrowing matrix separating verified claims from open questions.}
+\label{tab:epistemic}
+\small
+\begin{tabularx}{\textwidth}{l Y Y}
+\toprule
+\textbf{Tier} & \textbf{What I claim} & \textbf{What I keep strictly outside} \\
+\midrule
+\texttt{L0} Algebra & Exact identities in $\mathbb{Z}$, $\mathbb{Q}$, and $\mathbb{Z}[\phi]$: $9$D Peres separation, $5$D gap $72 < 80 < 90$, $8$D quadric condition. & No proof of Borsuk in $d = 4,\dots,8$, no general proof of Kalai's stress conjecture, and no Hodge conjecture claim. \\
+\texttt{L1} Software & \texttt{borsuk\_projector\_verify.py} (C.1--C.5, $0$ float, $0$ division) and \texttt{verify\_peres\_ladder.c} (ISO~C11, UBSan+ASan, $0$ SIMD/FP/div). & Local integer verification does not replace peer review or physical bench measurement. \\
+\texttt{INSPIRED\_BY} & Borsuk (1933), Peres (1991), Connelly--Whiteley rigidity (1996), Bondarenko (2014), Jenrich--Brouwer (2014). & Classical literature supplies context and problem framing, never proof of unrelated conjectures. \\
+\texttt{HOLD} & Continuous covering of $\mathbb{R}P^2$ in $5$D, search for $8$D quadric slices with $\chi \ge 10$ over $\mathbb{Z}[\phi]$ or $\mathbb{Z}[\sqrt{2}]$. & Open research targets resting explicitly until verified certificates exist. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ----------------------------- Appendices ---------------------------------
+\appendix
+
+\section{Exact 9D Certificate for the Peres Configuration}
+\label{app:9d}
+
+Table~\ref{tab:peres24} records all $24$ Peres rays $v \in \{-1,0,1\}^4$, their exact integer projector coordinates $z(v) \in \mathbb{Z}^9$, and the verified $5$-coloring $c : V_{24} \to \{1,2,3,4,5\}$ with classes $(5,5,5,5,4)$:
+\[
+  C_1 = \{a_1, b_1, b_6, d_1, d_9\},\quad
+  C_2 = \{a_2, b_3, b_8, d_2, d_7\},\quad
+  C_3 = \{a_3, b_4, d_4, d_6, d_{11}\},
+\]
+\[
+  C_4 = \{a_4, b_2, b_5, d_8, d_{10}\},\quad
+  C_5 = \{b_7, d_3, d_5, d_{12}\}.
+\]
+
+\begin{table}[H]
+\centering
+\caption{Exact $\mathbb{Z}^9$ embedding and verified $5$-coloring ($\chi = 5$) of the $24$-ray Peres constellation under $G_9 = \operatorname{diag}(1,1,1,2,2,2,2,2,2)$. Every row satisfies $\langle z, z \rangle_{G_9} = 12$.}
+\label{tab:peres24}
+\footnotesize
+\begin{tabular}{@{}l r r r c@{}}
+\toprule
+\textbf{ID} & \textbf{Ray $v \in \mathbb{Z}^4$} & \textbf{$(h_1, h_2, h_3)$} & \textbf{$(Q_{12}, Q_{13}, Q_{14}, Q_{23}, Q_{24}, Q_{34})$} & \textbf{Color $c(v)$} \\
+\midrule
+$a_1$ & $(1,0,0,0)$ & $(2,2,2)$ & $(0,0,0,0,0,0)$ & 1 \\
+$a_2$ & $(0,1,0,0)$ & $(2,-2,-2)$ & $(0,0,0,0,0,0)$ & 2 \\
+$a_3$ & $(0,0,1,0)$ & $(-2,2,-2)$ & $(0,0,0,0,0,0)$ & 3 \\
+$a_4$ & $(0,0,0,1)$ & $(-2,-2,2)$ & $(0,0,0,0,0,0)$ & 4 \\
+\midrule
+$b_1$ & $(1,1,1,1)$ & $(0,0,0)$ & $(1,1,1,1,1,1)$ & 1 \\
+$b_2$ & $(1,1,-1,-1)$ & $(0,0,0)$ & $(1,-1,-1,-1,-1,1)$ & 4 \\
+$b_3$ & $(1,-1,1,-1)$ & $(0,0,0)$ & $(-1,1,-1,-1,1,-1)$ & 2 \\
+$b_4$ & $(1,-1,-1,1)$ & $(0,0,0)$ & $(-1,-1,1,1,-1,-1)$ & 3 \\
+$b_5$ & $(1,1,1,-1)$ & $(0,0,0)$ & $(1,1,-1,1,-1,-1)$ & 4 \\
+$b_6$ & $(1,1,-1,1)$ & $(0,0,0)$ & $(1,-1,1,-1,1,-1)$ & 1 \\
+$b_7$ & $(1,-1,1,1)$ & $(0,0,0)$ & $(-1,1,1,-1,-1,1)$ & 5 \\
+$b_8$ & $(1,-1,-1,-1)$ & $(0,0,0)$ & $(-1,-1,-1,1,1,1)$ & 2 \\
+\midrule
+$d_1$ & $(1,1,0,0)$ & $(2,0,0)$ & $(2,0,0,0,0,0)$ & 1 \\
+$d_2$ & $(1,-1,0,0)$ & $(2,0,0)$ & $(-2,0,0,0,0,0)$ & 2 \\
+$d_3$ & $(0,0,1,1)$ & $(-2,0,0)$ & $(0,0,0,0,0,2)$ & 5 \\
+$d_4$ & $(0,0,1,-1)$ & $(-2,0,0)$ & $(0,0,0,0,0,-2)$ & 3 \\
+$d_5$ & $(1,0,1,0)$ & $(0,2,0)$ & $(0,2,0,0,0,0)$ & 5 \\
+$d_6$ & $(1,0,-1,0)$ & $(0,2,0)$ & $(0,-2,0,0,0,0)$ & 3 \\
+$d_7$ & $(0,1,0,1)$ & $(0,-2,0)$ & $(0,0,0,0,2,0)$ & 2 \\
+$d_8$ & $(0,1,0,-1)$ & $(0,-2,0)$ & $(0,0,0,0,-2,0)$ & 4 \\
+$d_9$ & $(1,0,0,1)$ & $(0,0,2)$ & $(0,0,2,0,0,0)$ & 1 \\
+$d_{10}$ & $(1,0,0,-1)$ & $(0,0,2)$ & $(0,0,-2,0,0,0)$ & 4 \\
+$d_{11}$ & $(0,1,1,0)$ & $(0,0,-2)$ & $(0,0,0,2,0,0)$ & 3 \\
+$d_{12}$ & $(0,1,-1,0)$ & $(0,0,-2)$ & $(0,0,0,-2,0,0)$ & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Let $\mathbf{1}_T \in \{0,1\}^{108}$ denote the edge-indicator vector of the $6$ diameter edges in an orthogonal tetrad $T$. The nine basis vectors of $\ker R^T \subset \mathbb{Q}^{108}$ (with $\omega^{(5)}, \omega^{(6)}, \omega^{(8)}, \omega^{(9)}$ spanning the $4$-dimensional stress space of the $8$D slice $U_{16}$) are:
+\begin{align*}
+  \omega^{(1)} &= \mathbf{1}_{\{a_1,a_2,d_3,d_4\}} + \mathbf{1}_{\{a_3,a_4,d_1,d_2\}} - \mathbf{1}_A - \mathbf{1}_{C_1}, \\
+  \omega^{(2)} &= \mathbf{1}_{\{a_1,a_3,d_7,d_8\}} + \mathbf{1}_{\{a_2,a_4,d_5,d_6\}} - \mathbf{1}_A - \mathbf{1}_{C_2}, \\
+  \omega^{(3)} &= \mathbf{1}_{\{a_1,a_4,d_{11},d_{12}\}} + \mathbf{1}_{\{a_2,a_3,d_9,d_{10}\}} - \mathbf{1}_A - \mathbf{1}_{C_3}, \\
+  \omega^{(4)} &= \mathbf{1}_{\{d_1,d_3,b_3,b_4\}} + \mathbf{1}_{\{d_2,d_4,b_1,b_2\}} - \mathbf{1}_{B_e} - \mathbf{1}_{C_1}, \\
+  \omega^{(5)} &= \mathbf{1}_{\{d_5,d_7,b_2,b_4\}} + \mathbf{1}_{\{d_6,d_8,b_1,b_3\}} - \mathbf{1}_{B_e} - \mathbf{1}_{C_2}, \\
+  \omega^{(6)} &= \mathbf{1}_{\{d_9,d_{11},b_2,b_3\}} + \mathbf{1}_{\{d_{10},d_{12},b_1,b_4\}} - \mathbf{1}_{B_e} - \mathbf{1}_{C_3}, \\
+  \omega^{(7)} &= \mathbf{1}_{\{d_1,d_4,b_7,b_8\}} + \mathbf{1}_{\{d_2,d_3,b_5,b_6\}} - \mathbf{1}_{B_o} - \mathbf{1}_{C_1}, \\
+  \omega^{(8)} &= \mathbf{1}_{\{d_5,d_8,b_6,b_8\}} + \mathbf{1}_{\{d_6,d_7,b_5,b_7\}} - \mathbf{1}_{B_o} - \mathbf{1}_{C_2}, \\
+  \omega^{(9)} &= \mathbf{1}_{\{d_9,d_{12},b_5,b_8\}} + \mathbf{1}_{\{d_{10},d_{11},b_6,b_7\}} - \mathbf{1}_{B_o} - \mathbf{1}_{C_3}.
+\end{align*}
+
+\section{Exact 5D \texorpdfstring{$\mathbb{Z}[\phi]$}{Z[phi]} Gram Certificate}
+
+Representing $a + b\phi \in \mathbb{Z}[\phi]$ as the integer pair $(a, b)$ with multiplication $(a,b)(c,d) = (ac + bd,\, ad + bc + bd)$, Table~\ref{tab:d6} confirms the exact Gram invariants for all $36$ pairs of $D_6$.
+
+\begin{table}[H]
+\centering
+\caption{Exact $\mathbb{Z}[\phi]$ Gram certificate for the $6$ dodecahedral axes $D_6$ on the $5$D rung ($m = 3$).}
+\label{tab:d6}
+\small
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+\textbf{Axis pair $(i, j)$} & \textbf{$u_i \cdot u_j$} & \textbf{$(u_i \cdot u_j)^2 \in \mathbb{Z}[\phi]$} & \textbf{$\|u_i\|^2\|u_j\|^2 \in \mathbb{Z}[\phi]$} & \textbf{$\|\Pi_{u_i}-\Pi_{u_j}\|_F^2 \in \mathbb{Q}$} \\
+\midrule
+Diagonal ($i = j$, $6$ pairs) & $2 + \phi$ & $5 + 5\phi$ & $5 + 5\phi$ & $0$ \\
+Planar twins $(1,2),(3,4),(5,6)$ & $-\phi$ & $1 + \phi$ & $5 + 5\phi$ & $8/5$ \\
+Cyclic cross-pairs ($12$ pairs) & $\pm\phi$ & $1 + \phi$ & $5 + 5\phi$ & $8/5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reproducible Zero-Float Verification Commands}
+
+Both standalone verifiers ship alongside this preprint and require zero third-party packages:
+
+\begin{verbatim}
+python3 borsuk_projector_verify.py
+gcc -std=c11 -O2 -Wall -Wextra -Werror -pedantic -mgeneral-regs-only \
+    -DPERES_NO_MAIN -c verify_peres_ladder.c -o /tmp/verify_peres_ladder.o
+gcc -std=c11 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined,address \
+    verify_peres_ladder.c -o /tmp/verify_peres_ladder_san
+/tmp/verify_peres_ladder_san
+\end{verbatim}
+
+\begin{thebibliography}{9}
+\bibitem{bondarenko2014} A.~Bondarenko, \emph{On Borsuk's conjecture for two-distance sets}, Discrete Comput.\ Geom.\ \textbf{51} (2014), no.~3, 509--515.
+\bibitem{connelly1996} R.~Connelly and W.~Whiteley, \emph{Second-order rigidity and prestress stability for tensegrity frameworks}, SIAM J.\ Discrete Math.\ \textbf{9} (1996), no.~3, 453--491.
+\bibitem{jenrich2014} T.~Jenrich and A.~E.~Brouwer, \emph{A 64-dimensional counterexample to Borsuk's conjecture}, Electron.\ J.\ Combin.\ \textbf{21} (2014), no.~4, Paper 4.29, 3 pp.
+\bibitem{peres1991} A.~Peres, \emph{Two simple proofs of the Kochen--Specker theorem}, J.\ Phys.\ A: Math.\ Gen.\ \textbf{24} (1991), no.~4, L175--L178.
+\end{thebibliography}
+
+\end{document}

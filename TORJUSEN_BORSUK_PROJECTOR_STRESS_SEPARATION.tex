@@ -1,0 +1,355 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Exact Separation of Rank-One Sign Loss, Equilibrium Self-Stress, and Chromatic Obstructions on the Borsuk Projector Ladder},
+  pdfauthor={Marius Egerhei Torjusen}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Exact Separation of Rank-One Sign Loss, Equilibrium Self-Stress, and Chromatic Obstructions on the Borsuk Projector Ladder}}
+\author{Marius Egerhei Torjusen\\
+\small Independent Researcher, Ris\o r, Norway\\
+\small ORCID: \href{https://orcid.org/0009-0006-0431-6637}{0009-0006-0431-6637}}
+\date{December 19, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Borsuk's 1933 conjecture holds in dimensions $d \le 3$ and was recently broken down to dimension $d = 9$ via the rank-one orthogonal projector manifold $X_4 = \{uu^T : u \in S^3\} \subset \mathbb{R}^9$ (\texttt{BorsukNine.lean}, 2026), leaving only dimensions $4 \le d \le 8$ open. Two distinct mechanisms govern this projector construction: projective sign erasure $P(u) = P(-u)$, which moves maximum Frobenius distance from antipodal pairs to orthogonal pairs, and equilibrium self-stress $\ker R^T \neq \{0\}$ in the sense of Kalai's diameter-graph rigidity conjecture.
+
+In this paper I isolate and separate both mechanisms using purely exact, floating-point-free arithmetic across dimensions $5$, $8$, and $9$. First, I prove elementarily inside the golden-ratio ring $\mathbb{Z}[\phi]$ that the lower rung $X_3 = \{uu^T : u \in S^2\} \subset \mathbb{R}^5$ admits an explicit $6$-part cover of squared Frobenius diameter at most $16/9 < 2$ via the $12$ pentagonal face-cones of the regular dodecahedron ($\chi_{\mathrm{Borsuk}}(X_3) \le 6 = 5 + 1$). Consequently, any dimension-$8$ projector counterexample on the $m=4$ family must arise by slicing $X_4 \subset \mathbb{R}^9$ rather than lifting $X_3$. Second, I introduce the general radical-free integer projector scaling $Q_L(v)$ and establish an exact separation theorem over $\mathbb{Z}$ showing that sign loss alone does not induce self-stress, self-stress does not require rank-one projection, projection can generate self-stress out of an unstressed spherical configuration by coupling two distinct orthonormal resolutions of an identity submatrix, and even a $9$-dimensional self-stress space on the $24$ Peres rays in $\mathbb{Z}^9$ ($108$ diameter edges, $\operatorname{rank}(R) = 99$, $\dim \ker R^T = 9$) yields $\alpha(G) = 5$ and $\chi(G) = 5 < 10$. Third, I characterize all $8$-dimensional hyperplane slices $\operatorname{Tr}(H \Pi_u) = c$ via the homogeneous quadric $u^T (H - c I_4) u = 0$, certifying a $16$-ray $8\mathrm{D}$ Peres slice of affine dimension $8$, $56$ edges, $\dim \ker R^T = 4$, and $\chi = 4 < 10$. All proofs are accompanied both by an executable zero-float Python verification certificate (\nolinkurl{borsuk_projector_separation_verify.py}) and by a standalone Lean~4.37.1 kernel-checked formalization (\nolinkurl{BorsukProjectorSeparation.lean}, six theorems verified via kernel \texttt{decide} under standard axioms only, with zero \texttt{sorryAx} and zero \texttt{Lean.ofReduceBool}). I explicitly make no claim toward settling Borsuk's problem in dimensions $4 \le d \le 8$.
+\end{abstract}
+
+\section{Introduction and the Post-2026 Borsuk Frontier}
+
+In 1933 Karol Borsuk~\cite{Borsuk1933} asked whether every bounded set $X \subset \mathbb{R}^d$ of positive diameter can be partitioned into $d + 1$ subsets of strictly smaller diameter. Writing $f(d)$ for the minimal number of smaller-diameter pieces required for every unit-diameter subset of $\mathbb{R}^d$, Borsuk's conjecture $f(d) \le d + 1$ holds for $d = 1$ trivially and was proved for $d = 2$ and $d = 3$ by Perkal~\cite{Perkal1947} and Eggleston~\cite{Eggleston1955}. For large $d$, Kahn and Kalai~\cite{KahnKalai1993} disproved the conjecture in 1993 by proving $f(d) \ge (1.2)^{\sqrt{d}}$ using rank-one tensor squares $v \mapsto v \otimes v$ on $\{\pm 1\}^m$ combined with the Frankl--Wilson forbidden intersection theorem. Subsequent finite algebraic constructions lowered the smallest known counterexample dimension to $d = 65$ with $416$ points~\cite{Bondarenko2014} and $d = 64$ with $352$ points~\cite{JenrichBrouwer2014}.
+
+In late 2026, a formal proof in Lean~4 (\texttt{BorsukNine.lean},~\cite{BorsukNine2026}) lowered the counterexample frontier sharply to dimension $d = 9$ by analyzing the continuous manifold of rank-one orthogonal projectors in $\mathbb{R}^4$:
+\begin{equation}
+X_m = \left\{ P(u) = u u^T \in \mathbb{R}^{m(m+1)/2 - 1} : u \in S^{m-1} \right\}, \qquad m = 4 \implies d = 9.
+\end{equation}
+Only dimensions $d \in \{4, 5, 6, 7, 8\}$ remain open.
+
+This dramatic shift from finite $\{0, 1\}$-subsets to the continuous projector ladder $X_m$ raises a structural question connected directly to Kalai's rigidity formulation~\cite{Kalai2015}: when does the map $u \mapsto u u^T$ create a genuine chromatic obstruction, and how does sign erasure $P(u) = P(-u)$ interact with equilibrium self-stress $\ker R^T \neq \{0\}$ on the resulting diameter graph?
+
+In this work I answer that question constructively without floating-point approximations or external solver heuristics:
+\begin{enumerate}
+\item \textbf{Exact closure at $m=3$ ($d=5$):} Inside $\mathbb{Z}[\phi]$ I verify that the $6$ antipodal face-cone pairs of the regular dodecahedron partition $X_3 \subset \mathbb{R}^5$ into $6$ pieces of squared Frobenius diameter at most $16/9 < 2$, eliminating $X_3$ as a source of $d=8$ obstructions.
+\item \textbf{Exact four-witness separation over $\mathbb{Z}$:} I prove that sign erasure and equilibrium self-stress are algebraically independent mechanisms, and that coupling two distinct orthonormal resolutions of an identity subspace is the exact source of stress in projector graphs.
+\item \textbf{Quadratic hyperplane descent into $8\mathrm{D}$ (Section~\ref{sec:slice_8d}):} I characterize $8\mathrm{D}$ hyperplane slices of $\operatorname{Sym}_0(\mathbb{R}^4)$ as homogeneous quadrics $u^T(H - c I_4)u = 0$ requiring $\chi \ge 10$, and certify the $16$-ray indefinite cone slice $u_1^2 + u_2^2 = u_3^2 + u_4^2$ inside Peres ($d_{\mathrm{aff}}=8$, $56$ $7$-regular edges, $\dim \ker R^T = 4$, and explicit $\chi = 4$).
+\item \textbf{Complete $9\mathrm{D}$ Peres certificate (Appendix~\ref{app:peres}):} Using a root-free Walsh--Hadamard integer embedding into $\mathbb{Z}^9$, I certify the $24$ Peres rays, all $108$ diameter edges, $\alpha(G)=5$, an explicit $5$-coloring, $\operatorname{rank}(R)=99$, and an explicit $9$-element basis of tetrad-swap cycles spanning $\ker R^T$.
+\end{enumerate}
+
+\section{The Rank-One Projector Ladder and Closure in Dimension 5}
+
+For each integer $m \ge 2$, equip the real symmetric $m \times m$ matrices with the Frobenius inner product $\langle A, B \rangle_F = \operatorname{Tr}(AB)$ and norm $\|A\|_F^2 = \operatorname{Tr}(A^2)$. Because every $P(u) = u u^T$ with $\|u\|_2 = 1$ satisfies $\operatorname{Tr}(P(u)) = 1$ and $P(u)^2 = P(u)$, the set $X_m$ lies inside the affine hyperplane $\operatorname{Tr}(A) = 1$ of symmetric $m \times m$ matrices, which has dimension
+\begin{equation}
+d(m) = \frac{m(m+1)}{2} - 1.
+\end{equation}
+For $m = 2, 3, 4$, this yields the projector ladder $d(2) = 2$, $d(3) = 5$, and $d(4) = 9$.
+
+For any two unit vectors $u, w \in S^{m-1}$, the squared Frobenius distance between their projections is
+\begin{equation}
+\label{eq:frob_dist}
+\|P(u) - P(w)\|_F^2 = \operatorname{Tr}\!\left(P(u)^2 + P(w)^2 - 2 P(u) P(w)\right) = 2 - 2 (u \cdot w)^2.
+\end{equation}
+Because $(u \cdot w)^2 \ge 0$, the diameter of $X_m$ is achieved cleanly at $\operatorname{diam}(X_m)^2 = 2$ precisely when $u \cdot w = 0$. At $m = 2$, $X_2$ is isometric to a circle in $\mathbb{R}^2$, which is covered by three short arcs ($d(2)+1 = 3$). At $m = 4$, $X_4 \subset \mathbb{R}^9$ breaks Borsuk's bound ($\chi_{\mathrm{Borsuk}}(X_4) > 10$,~\cite{BorsukNine2026}). The intermediate rung $m = 3$ lies inside the still-open window $4 \le d \le 8$, so its Borsuk number is directly relevant.
+
+\begin{lemma}[Scaled Integer Projector Metric]
+\label{lem:scaled_metric}
+Let $m \ge 2$ and let $L \in \mathbb{Z}_{>0}$ be any common multiple of $\|v\|_2^2$ for a finite set of nonzero integer vectors $V \subset \mathbb{Z}^m \setminus \{0\}$. Set $\Pi_v = \frac{1}{\|v\|_2^2} v v^T - \frac{1}{m} I_m \in \operatorname{Sym}_0(\mathbb{R}^m)$, and define the integer matrix
+\begin{equation}
+Q_L(v) = \frac{mL}{\|v\|_2^2}\, v v^T - L I_m = mL\, \Pi_v \in M_m(\mathbb{Z}).
+\end{equation}
+Then $\operatorname{Tr}(Q_L(v)) = 0$, and for every pair $u, w \in V$:
+\begin{align}
+\operatorname{Tr}\!\left(Q_L(u) Q_L(w)\right) &= m^2 L^2 \frac{(u \cdot w)^2}{\|u\|_2^2 \|w\|_2^2} - m L^2 \in \mathbb{Z}, \\
+\|Q_L(u) - Q_L(w)\|_F^2 &= 2m^2 L^2 \left(1 - \frac{(u \cdot w)^2}{\|u\|_2^2 \|w\|_2^2}\right) \le 2m^2 L^2,
+\end{align}
+with $\|Q_L(u)\|_F^2 = m(m-1)L^2$ and equality $\|Q_L(u) - Q_L(w)\|_F^2 = 2m^2 L^2$ if and only if $u \cdot w = 0$.
+\end{lemma}
+
+\begin{proof}
+Since $\|v\|_2^2 \mid L$, $s(v) = L / \|v\|_2^2 \in \mathbb{Z}_{>0}$, so every entry $m s(v) v_i v_j - L \delta_{ij}$ lies in $\mathbb{Z}$. Taking the trace gives $m s(v) \|v\|_2^2 - mL = 0$. Expanding $\operatorname{Tr}(Q_L(u)Q_L(w))$ via $\operatorname{Tr}((uu^T)(ww^T)) = (u \cdot w)^2$ and substituting into $\|X - Y\|_F^2 = \operatorname{Tr}(X^2 + Y^2 - 2XY)$ yields the exact identities without radicals.
+\end{proof}
+
+\begin{theorem}[{Dodecahedral $6$-Part Cover of $X_3 \subset \mathbb{R}^5$ in $\mathbb{Z}[\phi]$}]
+\label{thm:5d_dodec}
+Let $\phi = (1+\sqrt{5})/2$ with $\phi^2 = \phi + 1$ and $\phi^{-1} = \phi - 1$. Consider the $20$ vertices of the regular dodecahedron in $\mathbb{R}^3$,
+\[
+(\pm 1, \pm 1, \pm 1) \quad \text{and cyclic permutations of} \quad \left(0,\, \pm(\phi - 1),\, \pm \phi\right),
+\]
+and the $12$ face normals given by cyclic permutations of $(0, \pm \phi, \pm 1)$. Every pair of unit vectors $u, w \in S^2$ belonging to the same antipodal face-cone pair $C_n \cup C_{-n}$ satisfies
+\begin{equation}
+|u \cdot w| \ge \frac{1}{3} \implies \|P(u) - P(w)\|_F^2 \le 2 - 2\left(\frac{1}{3}\right)^2 = \frac{16}{9} < 2.
+\end{equation}
+Hence $X_3 = \{uu^T : u \in S^2\} \subset \mathbb{R}^5$ is partitioned by the $6$ antipodal dodecahedral face-cone pairs into $6 = d(3) + 1$ sets of strictly smaller diameter.
+\end{theorem}
+
+\begin{proof}
+Every vertex $v$ of the dodecahedron satisfies $\|v\|_2^2 = 3$ in $\mathbb{Z}[\phi]$: indeed $(\pm 1)^2+(\pm 1)^2+(\pm 1)^2 = 3$ and $(\phi-1)^2+\phi^2 = (\phi^2-2\phi+1)+\phi^2 = 2(\phi+1)-2\phi+1 = 3$. Fix any face normal $n$, for example $n = (0, \phi, 1)$. Among the $12$ normals, $n$ has $\|n\|_2^2 = \phi^2 + 1 = \phi + 2$ and exactly $5$ nearest neighbors $m$ with $n \cdot m = \phi$, namely $(0, \phi, -1)$, $(\pm 1, 0, \phi)$, and $(\pm \phi, 1, 0)$.
+
+Direct evaluation in $\mathbb{Z}[\phi]$ shows that $v \cdot n \le \phi + 1 = \phi^2$ for all $20$ vertices, with equality at precisely $5$ vertices:
+\[
+v_1 = (1, 1, 1),\quad v_2 = (-1, 1, 1),\quad v_3 = (0, \phi - 1, \phi),\quad v_4 = (\phi - 1, \phi, 0),\quad v_5 = (-(\phi - 1), \phi, 0).
+\]
+Each $v_k$ simultaneously satisfies $v_k \cdot n = v_k \cdot m_a = v_k \cdot m_b = \phi^2$ for two linearly independent nearest neighbors $m_a, m_b$ of $n$. Therefore the Voronoi cone $C_n = \{x \in \mathbb{R}^3 : x \cdot n \ge x \cdot n' \text{ for all normals } n'\}$ equals the nonnegative conic hull $\operatorname{cone}(v_1, v_2, v_3, v_4, v_5)$, and $\bigcup_{n} (C_n \cap S^2) = S^2$.
+
+Checking all $\binom{5}{2} = 10$ unordered pairs among $\{v_1,\dots,v_5\}$ inside $\mathbb{Z}[\phi]$ yields $v_i \cdot v_j \in \{1,\, 2\phi - 1\} \ge 1$. For any unit vector $u = \sum_{i=1}^5 \alpha_i v_i \in C_n \cap S^2$ ($\alpha_i \ge 0$), Cauchy--Schwarz gives $v_i \cdot v_j \le 3$, so
+\[
+1 = \|u\|_2^2 = \sum_{i,j=1}^5 \alpha_i \alpha_j (v_i \cdot v_j) \le 3 \left(\sum_{i=1}^5 \alpha_i\right)^2 \implies \sum_{i=1}^5 \alpha_i \ge \frac{1}{\sqrt{3}}.
+\]
+Taking any second unit vector $w = \sum_{j=1}^5 \beta_j v_j \in C_n \cap S^2$ ($\beta_j \ge 0$, $\sum_j \beta_j \ge 1/\sqrt{3}$), I obtain
+\[
+u \cdot w = \sum_{i,j=1}^5 \alpha_i \beta_j (v_i \cdot v_j) \ge \left(\sum_{i=1}^5 \alpha_i\right)\left(\sum_{j=1}^5 \beta_j\right) \cdot 1 \ge \frac{1}{3}.
+\]
+Passing to $C_n \cup C_{-n}$ replaces $w$ by $\pm w$ and preserves $|u \cdot w| \ge 1/3$. Substituting into~\eqref{eq:frob_dist} yields $\|P(u) - P(w)\|_F^2 \le 16/9 < 2$ on each of the $6$ antipodal pairs, proving $\chi_{\mathrm{Borsuk}}(X_3) \le 6$. Gate~1 of \nolinkurl{borsuk_projector_separation_verify.py} verifies all $20$ vertices, $12$ faces, neighbor determinants, and dot bounds inside $\mathbb{Z}[\phi]$.
+\end{proof}
+
+\begin{remark}[Finite Face-Normal Simplex vs.\ Full Cover of $\mathbb{RP}^2$]
+Restricted to the $6$ antipodal face-normal axes $D_6$ themselves, every distinct pair satisfies $5(n_i \cdot n_j)^2 = \|n_i\|_2^2 \|n_j\|_2^2 = 5(\phi + 1)$ in $\mathbb{Z}[\phi]$, so $(n_i \cdot n_j)^2 / (\|n_i\|_2^2 \|n_j\|_2^2) = 1/5$ and their centered projectors $\{\Pi_{n_i}\}_{i=1}^6$ form a regular $5$-simplex in $\mathbb{R}^5$ of squared edge $2 - 2/5 = 8/5 < 16/9 < 2$ (also verified in Gate~1). Theorem~\ref{thm:5d_dodec} strengthens this finite check to the entire continuous manifold $X_3 \cong \mathbb{RP}^2$, eliminating $X_3$ as a source of $d = 8$ counterexamples.
+\end{remark}
+
+\begin{corollary}
+Because $X_3 \subset \mathbb{R}^5$ satisfies Borsuk's bound with $6$ parts and $d(4) = 9$, any $d = 8$ counterexample built from rank-one real projectors cannot come from a full $m$-sphere $X_m$; it must arise by intersecting $X_4 \subset \mathbb{R}^9$ with a codimension-$1$ hyperplane (the continuous analogue of Jenrich and Brouwer's $65\mathrm{D} \to 64\mathrm{D}$ hyperplane slice~\cite{JenrichBrouwer2014}) or from a different ambient construction.
+\end{corollary}
+
+\section{Sign Erasure versus Equilibrium Self-Stress}
+
+Kalai~\cite[Section 4.1]{Kalai2015} conjectured that every diameter graph $G = (V, E)$ in $\mathbb{R}^d$ without nonzero equilibrium self-stress admits a $(d+1)$-coloring. An equilibrium self-stress is a vector $\omega \in \mathbb{R}^E$ satisfying $R^T \omega = 0$, i.e.,
+\begin{equation}
+\label{eq:kalai_eq}
+\sum_{j : ij \in E} \omega_{ij}(p_j - p_i) = 0 \qquad \text{for every } i \in V,
+\end{equation}
+where $R \in \mathbb{R}^{|E| \times d|V|}$ is the bar-and-joint rigidity matrix of $(V, E)$ and $p_i$ are the vertex positions.
+
+Suppose $p_i = P(x_i) = x_i x_i^T$ with $\|x_i\|_2 = 1$ lies in the projector diameter graph where $ij \in E \iff x_i \cdot x_j = 0$. Substituting $p_i = x_i x_i^T$ into~\eqref{eq:kalai_eq} gives at vertex $i$:
+\begin{equation}
+\sum_{j : ij \in E} \omega_{ij}\left(x_j x_j^T - x_i x_i^T\right) = 0.
+\end{equation}
+Applying $x_i^T (\cdot) x_i$ annihilates every term $x_i^T (x_j x_j^T) x_i = (x_i \cdot x_j)^2 = 0$, forcing both scalar cancellation $\sum_{j : ij \in E} \omega_{ij} = 0$ and the pure matrix coupling identity
+\begin{equation}
+\label{eq:subspace_coupling}
+\sum_{j : ij \in E} \omega_{ij}\, x_j x_j^T = 0 \qquad \text{for every } i \in V.
+\end{equation}
+Equation~\eqref{eq:subspace_coupling} shows immediately why sign erasure $P(x) = P(-x)$ cannot produce self-stress by itself: any neighborhood belonging to a single orthonormal frame yields linearly independent matrices $x_j x_j^T$, forcing $\omega_{ij} = 0$. A nonzero self-stress requires the neighborhood of a vertex $i$ to couple at least two distinct orthonormal resolutions of a common subspace identity, such as $e_1 e_1^T + e_2 e_2^T = I_2 = q_1 q_1^T + q_2 q_2^T$ balanced against an orthogonal frame $e_3 e_3^T + e_4 e_4^T$.
+
+\begin{theorem}[Exact Four-Witness Separation over $\mathbb{Z}$]
+\label{thm:four_witness}
+Rank-one sign erasure $P(x) = P(-x)$, nonzero equilibrium self-stress $\ker R^T \neq \{0\}$, and a Borsuk chromatic violation $\chi(G) > d + 1$ are strictly separated by the four exact integer configurations summarized in Table~\ref{tab:separation}, where $n = |V|$, $d_{\mathrm{aff}}$ is the affine dimension of $V$, and $\chi(G)$ is the exact chromatic number of the diameter graph $G = (V, E)$.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Exact zero-float separation witnesses verified by Gate~2 and Gate~3 of \nolinkurl{borsuk_projector_separation_verify.py}.}
+\label{tab:separation}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Witness & Mechanism isolated & $n$ & $d_{\mathrm{aff}}$ & $|E|$ & $\dim \ker R^T$ & $\chi(G)$ & $\chi > d_{\mathrm{aff}}+1$ \\
+\midrule
+\textbf{A} & Sign loss only (basis $P(e_1),\dots,P(e_4)$) & $4$ & $3$ & $6$ & $0$ & $4$ & No \\
+\textbf{B} & Self-stress only (non-projected $K_{4,4}$) & $8$ & $4$ & $16$ & $1$ & $2$ & No \\
+\textbf{C0} & Pre-projection $8$ Pythagorean rays in $\mathbb{Z}^4$ & $8$ & $4$ & $2$ & $0$ & $2$ & No \\
+\textbf{C} & Projected $8$ rays $P(u)=uu^T$ (scale $25$) & $8$ & $5$ & $20$ & $1$ & $4$ & No \\
+\textbf{D} & Peres $24$ rays under $P(u)=uu^T$ in $\mathbb{Z}^9$ & $24$ & $9$ & $108$ & $9$ & $5$ & No \\
+\textbf{D-8D} & Indefinite quadric slice $h_1 = 0$ in Peres & $16$ & $8$ & $56$ & $4$ & $4$ & No \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+All coordinates and inner products are pure integers (scaled by $1$, $5$, $25$, and $4$ respectively) and are checked via Bareiss/GCD exact integer elimination in Gate~2 and Gate~3 of the companion verifier:
+\begin{itemize}
+\item \textbf{Witness A (sign loss without stress):} The four basis projectors $P(e_1),\dots,P(e_4)$ form a regular $3$-simplex $K_4$ ($d_{\mathrm{aff}} = 3$, $|E| = 6$). As a simplex in $\mathbb{R}^9$, $R$ has full row rank $6$, so $\dim \ker R^T = 0$ and $\chi(G) = 4$.
+\item \textbf{Witness B (self-stress without sign loss):} Take four norm-$25$ Pythagorean vectors $c_1=(25,0)$, $c_2=(24,7)$, $c_3=(20,15)$, $c_4=(15,20)$ satisfying $-2 c_1 + 5 c_2 - 5 c_3 + 2 c_4 = (-50+120-100+30,\, 0+35-75+40) = (0,0)$. Embedding two copies in orthogonal $2$-planes, $u_i = (c_i, 0, 0)$ and $v_j = (0, 0, c_j)$, places all $8$ points on the sphere of radius $25$ in $\mathbb{R}^4$ with diameter squared $D^2 = 1250$ realized precisely on the $16$ edges of $K_{4,4}$. The rank-one stress matrix $\omega_{ij} = \lambda_i \lambda_j$ with $\lambda = (-2, 5, -5, 2)$ satisfies~\eqref{eq:kalai_eq}, giving $\dim \ker R^T = 1$ while $K_{4,4}$ is $2$-colorable ($\chi = 2$).
+\item \textbf{Witness C0 vs.\ C (projection creates coupling stress):} Consider the $8$ directions $(1,0,0,0)$, $(0,1,0,0)$, $(3,4,0,0)$, $(4,-3,0,0)$ in plane $12$ and their analogues in plane $34$, scaled to Euclidean norm $5$. Before projection (\textbf{C0}), the Euclidean diameter squared is $D^2 = 80$, achieved only on the $2$ obtuse pairs $(0,5,0,0)$--$(4,-3,0,0)$ and $(0,0,0,5)$--$(0,0,4,-3)$, giving $\dim \ker R^T = 0$ and $\chi = 2$. Applying $P(u) = uu^T$ scaled by $25$ (\textbf{C}) turns every orthogonal pair into a diameter edge ($|E| = 20$: $16$ cross-edges between planes plus $2+2$ in-plane orthogonal edges). Every node in plane $12$ sees both $e_3 e_3^T + e_4 e_4^T = I_{\{3,4\}}$ and $q_3 q_3^T + q_4 q_4^T = I_{\{3,4\}}$ with opposite signs $\pm 1$, yielding $\dim \ker R^T = 1$ and $\chi = 4$.
+\item \textbf{Witness D ($9\mathrm{D}$ stress without Borsuk failure):} Appendix~\ref{app:peres} constructs the exact integer Peres configuration in $\mathbb{Z}^9$ with $\dim \ker R^T = 9$, yet $\alpha(G) = 5$ and $\chi(G) = 5 < 10$. Thus even a $9$-dimensional self-stress space is insufficient to force a chromatic Borsuk violation without broader spherical saturation.
+\end{itemize}
+\end{proof}
+
+\section{Quadratic Hyperplane Descent into Dimension 8}
+\label{sec:slice_8d}
+
+Because $d(3) = 5$ and $d(4) = 9$, dimension $8$ does not appear on the full traceless projector ladder $d(m)$. Any finite orthogonal-diameter configuration in $\mathbb{R}^8$ extracted from the $m = 4$ projector geometry must therefore lie inside an $8$-dimensional affine hyperplane $\mathcal{H}_{H,c} = \{X \in \operatorname{Sym}_0(\mathbb{R}^4) : \operatorname{Tr}(HX) = c\}$ defined by a nonzero traceless symmetric normal $H \in \operatorname{Sym}_0(\mathbb{R}^4) \setminus \{0\}$ and scalar $c \in \mathbb{R}$.
+
+\begin{proposition}[Quadratic Characterization of $8\mathrm{D}$ Projector Slices]
+\label{prop:slice_8d}
+Let $H \in \operatorname{Sym}_0(\mathbb{R}^4) \setminus \{0\}$ and $c \in \mathbb{R}$, and write $\Pi_u = \frac{1}{\|u\|_2^2} uu^T - \frac{1}{4} I_4$. Then $\Pi_u \in \mathcal{H}_{H,c}$ if and only if
+\begin{equation}
+\label{eq:quadric_slice}
+u^T \left(H - c I_4\right) u = 0.
+\end{equation}
+Whenever a finite ray family $U \subset \mathbb{R}^4 \setminus \{0\}$ satisfies~\eqref{eq:quadric_slice}, spans an $8$-dimensional affine subspace of $\mathcal{H}_{H,c}$, and contains at least one orthogonal pair $u \cdot w = 0$, its projector image violates Borsuk's bound in $\mathbb{R}^8$ if and only if its induced orthogonality graph $G[U]$ satisfies $\chi(G[U]) \ge 10$ (exceeding $8 + 1 = 9$ parts).
+\end{proposition}
+
+\begin{proof}
+Since $\operatorname{Tr}(H) = 0$, $\operatorname{Tr}(H \Pi_u) = u^T H u / \|u\|_2^2 - \frac{1}{4}\operatorname{Tr}(H) = u^T H u / \|u\|_2^2$. Equating this to $c$ gives $u^T H u = c \|u\|_2^2$, which rearranges to~\eqref{eq:quadric_slice}. Because Euclidean distance on $\operatorname{Sym}_0(\mathbb{R}^4)$ restricts isometrically to $\mathcal{H}_{H,c} \cong \mathbb{R}^8$, formula~\eqref{eq:frob_dist} holds verbatim inside the slice: orthogonal pairs realize squared diameter $2$, and partitioning into $9$ smaller-diameter parts fails exactly when $\chi(G[U]) \ge 10$.
+\end{proof}
+
+Applying $H = \operatorname{diag}(1, 1, -1, -1)$ and $c = 0$ imposes $u_1^2 + u_2^2 = u_3^2 + u_4^2$, which in the Walsh coordinates~\eqref{eq:walsh_coords} of Appendix~\ref{app:peres} is simply the hyperplane $h_1 = 0$. Inside the $24$-ray Peres set, this slice selects the $16$ rays $B_e \cup B_o \cup C_2 \cup C_3$. Gate~4 of \nolinkurl{borsuk_projector_separation_verify.py} confirms that this slice has affine dimension $8$, forms a $7$-regular orthogonality graph with $56$ diameter edges, carries a $4$-dimensional equilibrium stress space ($\operatorname{rank}(R_{\mathrm{slice}}) = 52$, $\dim \ker R_{\mathrm{slice}}^T = 4$, spanned by the restrictions of $\omega^{(5)}, \omega^{(6)}, \omega^{(8)}, \omega^{(9)}$), and admits the explicit collision-free $4$-coloring
+\[
+\{b_1, b_5, d_5, d_{11}\},\quad \{b_2, b_6, d_6, d_{12}\},\quad \{b_3, b_8, d_7, d_{10}\},\quad \{b_4, b_7, d_8, d_9\},
+\]
+giving $\chi = 4 < 10$. Over richer number rings such as $\mathbb{Z}[\phi]$ or $\mathbb{Z}[\sqrt{2}]$, Proposition~\ref{prop:slice_8d} yields an exact rational screening rule: check affine rank $\le 8$ via Bareiss elimination, verify existence of an orthogonal pair $u \cdot w = 0$, and test $9$-uncolorability ($\chi \ge 10$).
+
+\section{Reproducibility and Scope Discipline}
+
+Every numerical and algebraic assertion in Lemma~\ref{lem:scaled_metric}, Theorems~\ref{thm:5d_dodec} and~\ref{thm:four_witness}, Proposition~\ref{prop:slice_8d}, and Appendix~\ref{app:peres} is checked deterministically by Gates~0--4 of the standalone Python~3 script \nolinkurl{borsuk_projector_separation_verify.py}, whose own source AST is verified to contain zero IEEE-754 \texttt{float} literals, zero \texttt{float()} conversions, and zero true-division operators. Independently, the zero-dependency Lean~4.37.1 module \nolinkurl{BorsukProjectorSeparation.lean} kernel-verifies six theorems covering the $\mathbb{Z}[\phi]$ dodecahedral $5\mathrm{D}$ cover, the $24$-ray $9\mathrm{D}$ sphere and $108$-edge regularity, $\alpha(G) = 5$ and $\chi(G) = 5$, all nine equilibrium tetrad-swap cycles with a $9 \times 9$ identity witness matrix, the $16$-ray $8\mathrm{D}$ slice ($56$ edges, $4$-dimensional kernel equilibrium, $4$-coloring), and the non-projected $K_{4,4}$ self-stress witness, relying strictly on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} with zero \texttt{sorryAx} and zero \texttt{Lean.ofReduceBool}.
+
+All results established here are strictly architectural and combinatorial: I make no claim toward resolving Borsuk's conjecture in dimensions $4 \le d \le 8$. Rather, Theorems~\ref{thm:5d_dodec} and~\ref{thm:four_witness} together with Proposition~\ref{prop:slice_8d} isolate an exact, floating-point-free search boundary for future codimension-$1$ hyperplane slices of $X_4 \subset \mathbb{R}^9$ into $d = 8$.
+
+\begin{thebibliography}{9}
+
+\bibitem{Borsuk1933}
+K.~Borsuk, ``Drei S\"atze \"uber die $n$-dimensionale euklidische Sph\"are,'' \textit{Fundamenta Mathematicae}, vol.~20, pp.~177--190, 1933.
+
+\bibitem{Perkal1947}
+J.~Perkal, ``Sur la subdivision des ensembles en parties de diam\`etre inf\'erieur,'' \textit{Colloquium Mathematicum}, vol.~1, p.~45, 1947.
+
+\bibitem{Eggleston1955}
+H.~G. Eggleston, ``Covering a three-dimensional set with sets of smaller diameter,'' \textit{Journal of the London Mathematical Society}, vol.~30, pp.~11--24, 1955.
+
+\bibitem{KahnKalai1993}
+J.~Kahn and G.~Kalai, ``A counterexample to Borsuk's conjecture,'' \textit{Bulletin of the American Mathematical Society}, vol.~29, no.~1, pp.~60--62, 1993.
+
+\bibitem{Peres1991}
+A.~Peres, ``Two simple proofs of the Kochen--Specker theorem,'' \textit{Journal of Physics A: Mathematical and General}, vol.~24, no.~4, pp.~L175--L178, 1991.
+
+\bibitem{Bondarenko2014}
+A.~V. Bondarenko, ``On Borsuk's conjecture for two-distance sets,'' \textit{Discrete \& Computational Geometry}, vol.~51, pp.~509--515, 2014.
+
+\bibitem{JenrichBrouwer2014}
+T.~Jenrich and A.~E. Brouwer, ``A $64$-dimensional counterexample to Borsuk's conjecture,'' \textit{The Electronic Journal of Combinatorics}, vol.~21, no.~4, P4.29, 2014.
+
+\bibitem{Kalai2015}
+G.~Kalai, ``Some old and new problems in combinatorial geometry I: Around Borsuk's problem,'' \href{https://arxiv.org/abs/1505.04952}{arXiv:1505.04952}, 2015.
+
+\bibitem{BorsukNine2026}
+OpenAI, ``A $9$-dimensional counterexample to Borsuk's conjecture (\texttt{BorsukNine.lean}),'' Lean~4 formalized preprint, 2026.
+
+\end{thebibliography}
+
+\appendix
+
+\section{Exact 9D Certificate for the 24 Peres Rays (\texttt{0 float})}
+\label{app:peres}
+
+\subsection{A.1 Root-Free Integer Embedding in \texorpdfstring{$\mathbb{Z}^9$}{Z\textasciicircum 9}}
+
+Let $V = \{v_1, \dots, v_{24}\} \subset \{-1, 0, 1\}^4$ be the $24$ Peres rays in $\mathbb{R}^4$. Because $\|v\|_2^2 \in \{1, 2, 4\}$ divides $4$ for every ray, the scaled traceless integer matrix
+\begin{equation}
+Q(v) = \frac{4}{\|v\|_2^2}\, v v^T - I_4 \in M_4(\mathbb{Z})
+\end{equation}
+has exclusively integer entries, with $\operatorname{Tr} Q(v) = 0$ and $\operatorname{Tr}(Q(v)^2) = 12$. Here $\Pi_v = P(v) - \frac{1}{4} I_4 = \frac{1}{4} Q(v)$ is the centered, traceless shift of the rank-one projector $P(v)$; its pairwise differences satisfy $\Pi_u - \Pi_w = P(u) - P(w)$ and therefore preserve Euclidean/Frobenius distances verbatim. Using the diagonal Walsh coordinates
+\begin{equation}
+\label{eq:walsh_coords}
+h_1 = \frac{Q_{11}+Q_{22}-Q_{33}-Q_{44}}{2},\quad
+h_2 = \frac{Q_{11}-Q_{22}+Q_{33}-Q_{44}}{2},\quad
+h_3 = \frac{Q_{11}-Q_{22}-Q_{33}+Q_{44}}{2},
+\end{equation}
+each ray maps to an exact integer vector in $\mathbb{Z}^9$:
+\begin{equation}
+z(v) = \left(h_1,\, h_2,\, h_3,\, Q_{12},\, Q_{13},\, Q_{14},\, Q_{23},\, Q_{24},\, Q_{34}\right) \in \{-2, -1, 0, 1, 2\}^9.
+\end{equation}
+Under the exact integer metric $G_9 = \operatorname{diag}(1, 1, 1, 2, 2, 2, 2, 2, 2)$,
+\begin{equation}
+\langle z(u), z(w) \rangle_{G_9} = \operatorname{Tr}\!\left(Q(u)Q(w)\right) = \frac{16(u \cdot w)^2}{\|u\|_2^2 \|w\|_2^2} - 4 \in \{-4, 0, 4, 12\}.
+\end{equation}
+All $24$ vectors satisfy $\langle z, z \rangle_{G_9} = 12$. Maximal squared $G_9$-distance is $\|z(u) - z(w)\|_{G_9}^2 = 12 + 12 - 2(-4) = 32$ (corresponding to squared diameter $32 / 16 = 2$ for $\Pi_v$), attained if and only if $u \cdot w = 0$. The diameter graph $G = (V, E)$ in $9\mathrm{D}$ is therefore the $9$-regular orthogonality graph with $|V| = 24$, $|E| = 108$, and $24$ maximal cliques of size $4$ (orthogonal tetrads $K_4$).
+
+\subsection{A.2 Coordinate Table, Exact \texorpdfstring{$\alpha(G) = 5$}{alpha(G) = 5}, and \texorpdfstring{$5$}{5}-Coloring}
+
+Table~\ref{tab:peres24} lists all $24$ rays, their exact $\mathbb{Z}^9$ coordinates $z(v)$, and an explicit proper $5$-coloring $c : V \to \{1,2,3,4,5\}$ with class sizes $(5, 5, 5, 5, 4)$ and zero monochromatic diameter edges.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact integer $\mathbb{Z}^9$ coordinates and $5$-coloring of the $24$ Peres rays.}
+\label{tab:peres24}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+ID & Ray $v \in \mathbb{Z}^4$ & $(h_1, h_2, h_3)$ & $(Q_{12}, Q_{13}, Q_{14}, Q_{23}, Q_{24}, Q_{34})$ & $c(v)$ \\
+\midrule
+$a_1$ & $(1,0,0,0)$ & $(2,2,2)$ & $(0,0,0,0,0,0)$ & $1$ \\
+$a_2$ & $(0,1,0,0)$ & $(2,-2,-2)$ & $(0,0,0,0,0,0)$ & $2$ \\
+$a_3$ & $(0,0,1,0)$ & $(-2,2,-2)$ & $(0,0,0,0,0,0)$ & $3$ \\
+$a_4$ & $(0,0,0,1)$ & $(-2,-2,2)$ & $(0,0,0,0,0,0)$ & $4$ \\
+\midrule
+$b_1$ & $(1,1,1,1)$ & $(0,0,0)$ & $(1,1,1,1,1,1)$ & $1$ \\
+$b_2$ & $(1,1,-1,-1)$ & $(0,0,0)$ & $(1,-1,-1,-1,-1,1)$ & $4$ \\
+$b_3$ & $(1,-1,1,-1)$ & $(0,0,0)$ & $(-1,1,-1,-1,1,-1)$ & $2$ \\
+$b_4$ & $(1,-1,-1,1)$ & $(0,0,0)$ & $(-1,-1,1,1,-1,-1)$ & $3$ \\
+$b_5$ & $(1,1,1,-1)$ & $(0,0,0)$ & $(1,1,-1,1,-1,-1)$ & $4$ \\
+$b_6$ & $(1,1,-1,1)$ & $(0,0,0)$ & $(1,-1,1,-1,1,-1)$ & $1$ \\
+$b_7$ & $(1,-1,1,1)$ & $(0,0,0)$ & $(-1,1,1,-1,-1,1)$ & $5$ \\
+$b_8$ & $(1,-1,-1,-1)$ & $(0,0,0)$ & $(-1,-1,-1,1,1,1)$ & $2$ \\
+\midrule
+$d_1$ & $(1,1,0,0)$ & $(2,0,0)$ & $(2,0,0,0,0,0)$ & $1$ \\
+$d_2$ & $(1,-1,0,0)$ & $(2,0,0)$ & $(-2,0,0,0,0,0)$ & $2$ \\
+$d_3$ & $(0,0,1,1)$ & $(-2,0,0)$ & $(0,0,0,0,0,2)$ & $5$ \\
+$d_4$ & $(0,0,1,-1)$ & $(-2,0,0)$ & $(0,0,0,0,0,-2)$ & $3$ \\
+$d_5$ & $(1,0,1,0)$ & $(0,2,0)$ & $(0,2,0,0,0,0)$ & $5$ \\
+$d_6$ & $(1,0,-1,0)$ & $(0,2,0)$ & $(0,-2,0,0,0,0)$ & $3$ \\
+$d_7$ & $(0,1,0,1)$ & $(0,-2,0)$ & $(0,0,0,0,2,0)$ & $2$ \\
+$d_8$ & $(0,1,0,-1)$ & $(0,-2,0)$ & $(0,0,0,0,-2,0)$ & $4$ \\
+$d_9$ & $(1,0,0,1)$ & $(0,0,2)$ & $(0,0,2,0,0,0)$ & $1$ \\
+$d_{10}$ & $(1,0,0,-1)$ & $(0,0,2)$ & $(0,0,-2,0,0,0)$ & $4$ \\
+$d_{11}$ & $(0,1,1,0)$ & $(0,0,-2)$ & $(0,0,0,2,0,0)$ & $3$ \\
+$d_{12}$ & $(0,1,-1,0)$ & $(0,0,-2)$ & $(0,0,0,-2,0,0)$ & $5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To verify $\chi(G) \ge 5$, partition $V$ into six disjoint $K_4$ cliques: $A = \{a_1..a_4\}$, $B_e = \{b_1..b_4\}$, $B_o = \{b_5..b_8\}$, $C_1 = \{d_1..d_4\}$, $C_2 = \{d_5..d_8\}$, and $C_3 = \{d_9..d_{12}\}$. An independent set $I$ of size $6$ would have to select one vertex from each clique. By signed coordinate symmetry, pick $(1,0,0,0) \in A$, forcing the first coordinate of the picks in $C_1, C_2, C_3$ to be nonzero, and hence $(1,1,0,0), (1,0,1,0), (1,0,0,1)$ up to axis signs. Non-orthogonality to these three requires $1 + x_k \neq 0$ ($k=2,3,4$) for $(1, x_2, x_3, x_4) \in B_e \cup B_o$, leaving only $b_1 = (1,1,1,1) \in B_e$ and zero candidates in $B_o$. Hence $\alpha(G) = 5$, $\chi(G) \ge \lceil 24/5 \rceil = 5$, and Table~\ref{tab:peres24} achieves $\chi(G) = 5 < 10$.
+
+\subsection{A.3 Explicit Basis for Equilibrium Self-Stress (\texorpdfstring{$\dim \ker R^T = 9$}{dim ker R\textasciicircum T = 9})}
+
+For each edge $e = (i, j) \in E$ ($1 \le i < j \le 24$), the integer rigidity matrix $R \in \mathbb{Z}^{108 \times 216}$ has row block $G_9(z_i - z_j)$ at vertex $i$, $-G_9(z_i - z_j)$ at vertex $j$, and $0$ elsewhere. Because the Euclidean rigidity matrix satisfies $R_{\mathrm{eucl}} = R (I_{24} \otimes G_9^{-1/2})$ with invertible right factor, $\ker R_{\mathrm{eucl}}^T = \ker R^T \subset \mathbb{Q}^{108}$ is unchanged by the integer scaling.
+
+Every orthogonal tetrad $T = \{u_1, u_2, u_3, u_4\}$ satisfies $\sum_{r=1}^4 z(u_r) = 0$, so the edge sum incident to $u_1 \in T$ gives $\sum_{r=2}^4 (z(u_1) - z(u_r)) = 4 z(u_1)$. Therefore any signed assignment $c_T \in \mathbb{Z}$ over the $24$ tetrads satisfying $\sum_{T \ni i} c_T = 0$ at every vertex $i$ produces an exact equilibrium self-stress $\omega = \sum_T c_T \mathbf{1}_{E(T)} \in \ker R^T$. Exact integer elimination yields $\operatorname{rank}(R) = 99$ and $\dim \ker R^T = 108 - 99 = 9$, explicitly spanned by the nine tetrad-swap cycles below:
+\begin{enumerate}
+\item \textbf{Three $AC$-swaps ($\omega^{(1)}, \omega^{(2)}, \omega^{(3)}$):}
+\begin{align*}
+\omega^{(1)} &= \mathbf{1}_{\{a_1,a_2,d_3,d_4\}} + \mathbf{1}_{\{a_3,a_4,d_1,d_2\}} - \mathbf{1}_A - \mathbf{1}_{C_1}, \\
+\omega^{(2)} &= \mathbf{1}_{\{a_1,a_3,d_7,d_8\}} + \mathbf{1}_{\{a_2,a_4,d_5,d_6\}} - \mathbf{1}_A - \mathbf{1}_{C_2}, \\
+\omega^{(3)} &= \mathbf{1}_{\{a_1,a_4,d_{11},d_{12}\}} + \mathbf{1}_{\{a_2,a_3,d_9,d_{10}\}} - \mathbf{1}_A - \mathbf{1}_{C_3}.
+\end{align*}
+\item \textbf{Three $B_e C$-swaps ($\omega^{(4)}, \omega^{(5)}, \omega^{(6)}$):}
+\begin{align*}
+\omega^{(4)} &= \mathbf{1}_{\{d_1,d_3,b_3,b_4\}} + \mathbf{1}_{\{d_2,d_4,b_1,b_2\}} - \mathbf{1}_{B_e} - \mathbf{1}_{C_1}, \\
+\omega^{(5)} &= \mathbf{1}_{\{d_5,d_7,b_2,b_4\}} + \mathbf{1}_{\{d_6,d_8,b_1,b_3\}} - \mathbf{1}_{B_e} - \mathbf{1}_{C_2}, \\
+\omega^{(6)} &= \mathbf{1}_{\{d_9,d_{11},b_2,b_3\}} + \mathbf{1}_{\{d_{10},d_{12},b_1,b_4\}} - \mathbf{1}_{B_e} - \mathbf{1}_{C_3}.
+\end{align*}
+\item \textbf{Three $B_o C$-swaps ($\omega^{(7)}, \omega^{(8)}, \omega^{(9)}$):}
+\begin{align*}
+\omega^{(7)} &= \mathbf{1}_{\{d_1,d_4,b_7,b_8\}} + \mathbf{1}_{\{d_2,d_3,b_5,b_6\}} - \mathbf{1}_{B_o} - \mathbf{1}_{C_1}, \\
+\omega^{(8)} &= \mathbf{1}_{\{d_5,d_8,b_6,b_8\}} + \mathbf{1}_{\{d_6,d_7,b_5,b_7\}} - \mathbf{1}_{B_o} - \mathbf{1}_{C_2}, \\
+\omega^{(9)} &= \mathbf{1}_{\{d_9,d_{12},b_5,b_8\}} + \mathbf{1}_{\{d_{10},d_{11},b_6,b_7\}} - \mathbf{1}_{B_o} - \mathbf{1}_{C_3}.
+\end{align*}
+\end{enumerate}
+Each cycle owns disjoint cross-edges in $A \times C$ or $B \times C$ with coefficient $+1$, proving linear independence directly by inspection and confirmed numerically to rank $9$ in Gate~3 of \nolinkurl{borsuk_projector_separation_verify.py}.
+
+\end{document}
