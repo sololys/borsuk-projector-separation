@@ -12,6 +12,14 @@ Open Provenance & Lineage:
     (DOI: 10.5281/zenodo.25421194)
   * Zero-float ISO C11 verifier (bxx_peres_9d_inner, bxx_5d_dodecahedral_strict_gap),
     sololys/ky-rox-public-demonstrators commit 5805b43
+- BorsukProjectorSeparation.lean remains byte-identical to its frozen release
+  archive; BorsukObliqueProjectionBarrier.lean adds the universal integer 8D
+  oblique hyperplane projection barrier (5*D_8^2 >= 144 > 120 and 9*D_8^2 >=
+  256 > 216 across all nonzero traceless normal vectors in Z^9) for Peres-24.
+- Note on projector ladders: the real symmetric traceless ladder Sym_0(R^d)
+  has dimensions 2, 5, 9, 14 (skipping 8D), whereas the complex Hermitian
+  traceless qutrit projector space H_0(C^3) has real dimension 3^2 - 1 = 8 and
+  remains an open 8D avenue outside the real projector certificates here.
 
 Epistemic & Scope Boundary:
 - INSPIRED_BY != IMPLEMENTS != PROVES.

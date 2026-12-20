@@ -22,7 +22,8 @@ Boundary: L0/L1 discrete geometry only (BORSUK_8D = OPEN, PHYSICAL = HOLD).
 from __future__ import annotations
 
 import ast
-from itertools import combinations
+from itertools import combinations, product
+from math import gcd
 from pathlib import Path
 import sys
 from typing import Dict, List, Sequence, Tuple
@@ -136,6 +137,155 @@ def check_ast_zero_fp_zero_truediv() -> None:
             raise AssertionError(f"Non-integer literal forbidden at line {node.lineno}")
 
 
+def build_oblique_normal_sweep() -> List[Tuple[int, ...]]:
+    normals: set[Tuple[int, ...]] = set()
+    # Tier 1: all (3^9 - 1) // 2 = 9,841 projective-distinct nonzero vectors in {-1, 0, 1}^9.
+    for v in product((-1, 0, 1), repeat=9):
+        for x in v:
+            if x != 0:
+                if x > 0:
+                    normals.add(v)
+                break
+    # Tier 2: all primitive projective-distinct vectors in {-2, -1, 0, 1, 2}^9 with support <= 4.
+    nonzero_vals = (-2, -1, 1, 2)
+    for k in (2, 3, 4):
+        for idxs in combinations(range(9), k):
+            for vals in product(nonzero_vals, repeat=k):
+                if vals[0] < 0:
+                    continue
+                g = 0
+                for x in vals:
+                    ax = x if x > 0 else -x
+                    g = gcd(g, ax)
+                if g != 1:
+                    continue
+                vec = [0] * 9
+                for pos, x in zip(idxs, vals):
+                    vec[pos] = x
+                normals.add(tuple(vec))
+    # Tier 3: dense asymmetric oblique normals in Sym_0(Z^4) with all 9 coords nonzero
+    # (exercises diameter-reducing projections where max_proj < 32 * N_m).
+    for c0 in (1, 2, 3, 5):
+        for c1 in (2, 3, 5, 7):
+            if c1 == c0:
+                continue
+            for c2 in (3, 5, 7, 11):
+                if c2 in (c0, c1):
+                    continue
+                for s_idx in range(16):
+                    o0 = 1 if (s_idx & 1) == 0 else -1
+                    o1 = 2 if (s_idx & 2) == 0 else -2
+                    o2 = 3 if (s_idx & 4) == 0 else -3
+                    o3 = 5 if (s_idx & 8) == 0 else -5
+                    normals.add((c0, c1, c2, o0, o1, o2, o3, 7, -11))
+    return sorted(normals)
+
+
+def verify_universal_oblique_barrier(
+    rays: Sequence[Tuple[int, int, int, int]],
+    z9: Sequence[Tuple[int, ...]],
+    col5: Sequence[int],
+) -> None:
+    def find_idx(target: Tuple[int, int, int, int]) -> int:
+        return rays.index(target)
+
+    tetrads: List[Tuple[int, int, int, int]] = [
+        (find_idx((1, 0, 0, 0)), find_idx((0, 1, 0, 0)), find_idx((0, 0, 1, 0)), find_idx((0, 0, 0, 1))),
+        (find_idx((1, 1, 1, 1)), find_idx((1, 1, -1, -1)), find_idx((1, -1, 1, -1)), find_idx((1, -1, -1, 1))),
+        (find_idx((1, 1, 1, -1)), find_idx((1, 1, -1, 1)), find_idx((1, -1, 1, 1)), find_idx((1, -1, -1, -1))),
+        (find_idx((1, 1, 0, 0)), find_idx((1, -1, 0, 0)), find_idx((0, 0, 1, 1)), find_idx((0, 0, 1, -1))),
+        (find_idx((1, 0, 1, 0)), find_idx((1, 0, -1, 0)), find_idx((0, 1, 0, 1)), find_idx((0, 1, 0, -1))),
+        (find_idx((1, 0, 0, 1)), find_idx((1, 0, 0, -1)), find_idx((0, 1, 1, 0)), find_idx((0, 1, -1, 0))),
+    ]
+    if sorted(i for tet in tetrads for i in tet) != list(range(24)):
+        raise AssertionError("Tetrads do not partition all 24 Peres rays")
+    for tet in tetrads:
+        for i, j in combinations(tet, 2):
+            if dot4(rays[i], rays[j]) != 0 or g9_dist2(z9[i], z9[j]) != 32:
+                raise AssertionError(f"Tetrad {tet} failed orthogonality/distance-32 check")
+        for c in range(9):
+            if sum(z9[i][c] for i in tet) != 0:
+                raise AssertionError(f"Tetrad {tet} failed zero-sum check at coord {c}")
+
+    # Precompute all 276 unordered pairs and all 24 ray tuples with G_9 weights folded in.
+    # For dotG9(z, m), pre-scale z's off-diagonal coords (3..8) by 2 so dotG9 is a plain dot product.
+    wz9 = [
+        (z[0], z[1], z[2], 2 * z[3], 2 * z[4], 2 * z[5], 2 * z[6], 2 * z[7], 2 * z[8])
+        for z in z9
+    ]
+    pairs_info: List[Tuple[int, int, int, bool]] = []
+    for i, j in combinations(range(24), 2):
+        d2 = g9_dist2(z9[i], z9[j])
+        orth = dot4(rays[i], rays[j]) == 0
+        pairs_info.append((i, j, d2, orth))
+
+    normals = build_oblique_normal_sweep()
+    if len(normals) < 20706:
+        raise AssertionError(f"Expected >= 20706 projective normals, got {len(normals)}")
+
+    reduced_diam = 0
+    preserved_diam = 0
+    violations = 0
+    for m in normals:
+        m0, m1, m2, m3, m4, m5, m6, m7, m8 = m
+        n_m = m0 * m0 + m1 * m1 + m2 * m2 + 2 * (
+            m3 * m3 + m4 * m4 + m5 * m5 + m6 * m6 + m7 * m7 + m8 * m8
+        )
+        s = [
+            w[0] * m0 + w[1] * m1 + w[2] * m2 + w[3] * m3 + w[4] * m4
+            + w[5] * m5 + w[6] * m6 + w[7] * m7 + w[8] * m8
+            for w in wz9
+        ]
+        # Universal sharp bound check on all 6 orthogonal tetrads:
+        #   5 * min_dv^2 <= 16 * N_m  (144 > 120)
+        #   9 * min_dv^2 <= 32 * N_m  (256 > 216)
+        rhs5 = 16 * n_m
+        rhs9 = 32 * n_m
+        for a, b, c, d in tetrads:
+            hs = sorted((s[a], s[b], s[c], s[d]))
+            g1 = hs[1] - hs[0]
+            g2 = hs[2] - hs[1]
+            g3 = hs[3] - hs[2]
+            min_g = g1 if (g1 <= g2 and g1 <= g3) else (g2 if g2 <= g3 else g3)
+            min_g2 = min_g * min_g
+            if 5 * min_g2 > rhs5 or 9 * min_g2 > rhs9:
+                violations += 1
+                raise AssertionError(f"Universal tetrad gap bound failed for m={m}, tetrad={(a,b,c,d)}")
+
+        # Exact projected distance sweep over all 276 pairs.
+        max_proj = -1
+        n_m_32 = 32 * n_m
+        for i, j, d2, orth in pairs_info:
+            dv = s[i] - s[j]
+            proj_num = n_m * d2 - dv * dv
+            if proj_num > max_proj:
+                max_proj = proj_num
+
+        if 5 * max_proj < 144 * n_m or 9 * max_proj < 256 * n_m:
+            violations += 1
+            raise AssertionError(f"Projected diameter lower bound failed for m={m}")
+
+        if max_proj < n_m_32:
+            reduced_diam += 1
+        else:
+            preserved_diam += 1
+
+        # Confirm NO non-orthogonal pair attains max_proj and fixed 5-coloring stays valid.
+        for i, j, d2, orth in pairs_info:
+            dv = s[i] - s[j]
+            proj_num = n_m * d2 - dv * dv
+            if proj_num == max_proj:
+                if not orth or col5[i] == col5[j]:
+                    violations += 1
+                    raise AssertionError(f"Diameter edge promotion/coloring violation for m={m} pair={(i,j)}")
+
+    print(
+        f"PASS 8D_UNIVERSAL_OBLIQUE_BARRIER | normals={len(normals)} | "
+        f"preserved_diam={preserved_diam} | reduced_diam={reduced_diam} | "
+        f"bound_5x=144>120 | bound_9x=256>216 | violations={violations} | max_chi<=5"
+    )
+
+
 def main() -> int:
     check_ast_zero_fp_zero_truediv()
 
@@ -227,6 +377,7 @@ def main() -> int:
     hist_str = ",".join(f"{k}:{v}" for k, v in sorted(hist.items()))
     print(f"PASS PERES_276_PAIRS | total=276 | dist2={{{hist_str}}} | chi=5 (4-color rejected)")
     print(f"PASS 8D_PROJECTION_LEVEL_SETS | {' | '.join(summary_parts)}")
+    verify_universal_oblique_barrier(rays, z9, col5)
     print("ALL_8D_LEVEL_SET_CHECKS=PASS (0 float, 0 true division, BORSUK_8D=OPEN)")
     return 0
 

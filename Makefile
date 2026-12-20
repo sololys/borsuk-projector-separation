@@ -18,6 +18,7 @@ verify:
 	@echo "[BORSUK_GATE=PASS] Python, 8D level-set addendum, ISO C11 (-mgeneral-regs-only), and SHA-256 sums verified (0.00 V DC)."
 
 verify-lean:
-	@PATH="$$HOME/.elan/bin:$$PATH" lake build
-	@PATH="$$HOME/.elan/bin:$$PATH" lean BorsukProjectorSeparation.lean
-	@echo "[LEAN4_GATE=PASS] Lake build and six kernel theorems verified via decide (0 sorry, 0 ofReduceBool)."
+	@ELAN_OFFLINE=1 PATH="$$HOME/.elan/bin:$$PATH" lake build
+	@ELAN_OFFLINE=1 PATH="$$HOME/.elan/bin:$$PATH" lean BorsukProjectorSeparation.lean
+	@ELAN_OFFLINE=1 PATH="$$HOME/.elan/bin:$$PATH" lake env lean BorsukObliqueProjectionBarrier.lean
+	@echo "[LEAN4_GATE=PASS] Lake build, six kernel theorems, and universal 8D oblique projection barrier verified (0 sorry, 0 ofReduceBool)."

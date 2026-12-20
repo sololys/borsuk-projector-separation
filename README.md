@@ -13,13 +13,13 @@ Dette rommet samler alle bevis-filene for projektor-stigen i `5D`, `8D` og `9D` 
 |  5D  DODECAHEDRON  (Z[phi])        |  9D  PERES 24 RAYS  (Z^9, G_9)     |
 |  20 vertices  ·  12 face normals   |  24 rays  ·  108 edges  ·  24 K_4  |
 |  6-part cover: d_F^2 <= 16/9 < 2   |  rank(R) = 99  ·  dim ker R^T = 9  |
-|  D_6 simplex: 8/5 < 16/9 < 2       |  alpha(G) = 5  ·  chi(G) = 5 < 10  |
+|  D_6 simplex: 8/5 < 16/9 < 2       |  alpha(G) = 5  ·  chi(G) = 5 <= 10 |
 |  Cross-mult: 72 < 80 < 90          |  G_9 = diag(1,1,1,2,2,2,2,2,2)     |
 +------------------------------------+------------------------------------+
-|  8D  QUADRIC SLICE  H=(1,1,-1,-1)  |  LEAN 4.37.1 KERNEL CERTIFICATE    |
-|  16 rays  ·  56 edges  ·  12 K_4   |  6 theorems via kernel decide      |
-|  rank(R_8D) = 52 · dim ker R^T = 4 |  0 sorryAx  ·  0 ofReduceBool      |
-|  chi(G_8D) = 4 < 10                |  propext · Classical.choice · Quot |
+|  8D  QUADRIC SLICE  H=(1,1,-1,-1)  |  LEAN 4.37.1 KERNEL + ALL-M PROOF  |
+|  16 rays  ·  56 edges  ·  12 K_4   |  6 decide  ·  1 universal oblique  |
+|  rank(R_8D) = 52 · dim ker R^T = 4 |  5*D_8^2 >= 144 > 120 (chi <= 5)   |
+|  chi(G_8D) = 4 <= 9  (break: 10)   |  0 sorryAx  ·  0 ofReduceBool      |
 +------------------------------------+------------------------------------+
 ```
 
@@ -29,10 +29,11 @@ Alle kjørbare bevis, trykte artikler og kilde-filer ligger side om side i topp-
 
 | Fil | Språk og rolle |
 | :--- | :--- |
-| [`BorsukProjectorSeparation.lean`](BorsukProjectorSeparation.lean) | Frittstående `Lean 4.37.1`-bevis med 6 kjerne-sjekkede teoremer |
-| [`borsuk_projector_separation_verify.py`](borsuk_projector_separation_verify.py) | Ren `Python`-sjekk for `5D`, `8D`, `9D` og fire skille-vitner uten flyttall |
-| [`borsuk_projector_verify.py`](borsuk_projector_verify.py) | Uavhengig `Python`-sjekk for `Peres`-stigen `5`, `8` og `9` |
-| [`verify_8d_projection_level_sets.py`](verify_8d_projection_level_sets.py) | Kontroll av alle 276 `Peres`-par samt `8D` nivå-mengde-loven uten flyttall |
+| [`BorsukProjectorSeparation.lean`](BorsukProjectorSeparation.lean) | Frosset `Lean 4.37.1` bevis med 6 kjerne-sjekkede teoremer |
+| [`BorsukObliqueProjectionBarrier.lean`](BorsukObliqueProjectionBarrier.lean) | Universelt `Lean 4.37.1` bevis for alle skrå `8D` hyperplan-projeksjoner av `Peres` |
+| [`borsuk_projector_separation_verify.py`](borsuk_projector_separation_verify.py) | Ren `Python` sjekk for `5D`, `8D`, `9D` og fire skille-vitner uten flyttall |
+| [`borsuk_projector_verify.py`](borsuk_projector_verify.py) | Uavhengig `Python` sjekk for `Peres` stigen `5`, `8` og `9` |
+| [`verify_8d_projection_level_sets.py`](verify_8d_projection_level_sets.py) | Kontroll av alle 276 `Peres` par, nivå-mengde-lov og 26 689 skrå `8D` normaler uten flyttall |
 | [`verify_peres_ladder.c`](verify_peres_ladder.c) | Kjørbar `ISO C11`-sjekk uten flyttall og uten deling |
 | [`TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.pdf`](TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.pdf) | Engelsk sær-artikkel om skille mellom fortegnstap og spenning |
 | [`TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.tex`](TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.tex) | `LaTeX`-kilde til den engelske sær-artikkelen |
@@ -42,7 +43,13 @@ Alle kjørbare bevis, trykte artikler og kilde-filer ligger side om side i topp-
 | [`PERES_LADDER_5_8_9_NO.tex`](PERES_LADDER_5_8_9_NO.tex) | `LaTeX`-kilde til den norske `Peres`-utgaven |
 | [`lean-toolchain`](lean-toolchain) | Låst `Lean 4.37.1`-versjon for frakoblet `lake build` |
 | [`lakefile.lean`](lakefile.lean) | Enkel pakke-definisjon uten eksterne avhengigheter |
-| [`SHA256SUMS.txt`](SHA256SUMS.txt) | `SHA-256`-kontrollsummer over alle 18 filene i mappen |
+| [`SHA256SUMS.txt`](SHA256SUMS.txt) | `SHA-256` kontrollsummer over alle 19 filene i mappen |
+
+## Matematisk rekkevidde i `9D`, `8D` og `5D`
+
+* **Fargeterskel i `9D` mot `8D`:** I `9D` tillater grensen til `Borsuk` 10 deler, slik at et brudd krever minst 11 farger mens `Peres` grafen bruker 5 farger. I `8D` tillater grensen 9 deler, slik at et brudd krever minst 10 farger mens snittene bruker 4 farger og enhver skrå hyperplan-projeksjon i hele `R^9` holder `5 * D_8^2 >= 144 > 120` med høyst 5 farger.
+* **Reell mot kompleks projektor-stige:** Den reelle sporløse symmetriske stigen `Sym_0(R^d)` har dimensjon 2, 5, 9 og 14 og hopper over `8D`. Komplekse sporløse hermiteske `qutrit` projektorer i `H_0(C^3)` har reell dimensjon 8 og står registrert som åpent spor under `BORSUK_8D = OPEN` i [`sololys/lila`](https://github.com/sololys/lila).
+* **Endelig kjerne-sertifikat mot universell ulikhet:** Teoremet `dodecahedron_5d_exact_cover` kontrollerer det endelige `Z[phi]` polyedret i `Lean 4.37.1`, mens overgangen til den kontinuerlige enhets-sfæren `S^2` bevises analytisk i teorem 1 i sær-artikkelen. I [`BorsukObliqueProjectionBarrier.lean`](BorsukObliqueProjectionBarrier.lean) er den skrå `8D` sperren `144 > 120` og `256 > 216` bevist universelt for alle heltalls-normaler `m` i `Z^9` med `dotG9 m m > 0`, mens den frosne filen [`BorsukProjectorSeparation.lean`](BorsukProjectorSeparation.lean) står helt urørt.
 
 ## Kjør og etterprøv lokalt
 
@@ -55,7 +62,7 @@ make
 # Kjør Python, ISO C11 (-mgeneral-regs-only) og SHA-256-kontroll:
 make verify
 
-# Kjør full Lean 4.37.1 kjernekontroll av alle 6 teoremene:
+# Kjør full Lean 4.37.1 kjernekontroll av alle 7 teoremene:
 make verify-lean
 ```
 
