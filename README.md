@@ -32,6 +32,7 @@ Alle kjørbare bevis, trykte artikler og kilde-filer ligger side om side i topp-
 | [`BorsukProjectorSeparation.lean`](BorsukProjectorSeparation.lean) | Frittstående `Lean 4.37.1`-bevis med 6 kjerne-sjekkede teoremer |
 | [`borsuk_projector_separation_verify.py`](borsuk_projector_separation_verify.py) | Ren `Python`-sjekk for `5D`, `8D`, `9D` og fire skille-vitner uten flyttall |
 | [`borsuk_projector_verify.py`](borsuk_projector_verify.py) | Uavhengig `Python`-sjekk for `Peres`-stigen `5`, `8` og `9` |
+| [`verify_8d_projection_level_sets.py`](verify_8d_projection_level_sets.py) | Kontroll av alle 276 `Peres`-par samt `8D` nivå-mengde-loven uten flyttall |
 | [`verify_peres_ladder.c`](verify_peres_ladder.c) | Kjørbar `ISO C11`-sjekk uten flyttall og uten deling |
 | [`TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.pdf`](TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.pdf) | Engelsk sær-artikkel om skille mellom fortegnstap og spenning |
 | [`TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.tex`](TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.tex) | `LaTeX`-kilde til den engelske sær-artikkelen |
@@ -39,7 +40,9 @@ Alle kjørbare bevis, trykte artikler og kilde-filer ligger side om side i topp-
 | [`PERES_LADDER_5_8_9_EN.tex`](PERES_LADDER_5_8_9_EN.tex) | `LaTeX`-kilde til den engelske `Peres`-utgaven |
 | [`PERES_LADDER_5_8_9_NO.pdf`](PERES_LADDER_5_8_9_NO.pdf) | Norsk utgave av `Peres`-stigen `5`, `8` og `9` på `Zenodo` |
 | [`PERES_LADDER_5_8_9_NO.tex`](PERES_LADDER_5_8_9_NO.tex) | `LaTeX`-kilde til den norske `Peres`-utgaven |
-| [`SHA256SUMS.txt`](SHA256SUMS.txt) | `SHA-256`-kontrollsummer over alle 14 filene i mappen |
+| [`lean-toolchain`](lean-toolchain) | Låst `Lean 4.37.1`-versjon for frakoblet `lake build` |
+| [`lakefile.lean`](lakefile.lean) | Enkel pakke-definisjon uten eksterne avhengigheter |
+| [`SHA256SUMS.txt`](SHA256SUMS.txt) | `SHA-256`-kontrollsummer over alle 18 filene i mappen |
 
 ## Kjør og etterprøv lokalt
 
@@ -55,6 +58,10 @@ make verify
 # Kjør full Lean 4.37.1 kjernekontroll av alle 6 teoremene:
 make verify-lean
 ```
+
+## Opphav i åpen historikk
+
+Denne frittstående samlingen formaliserer og bygger videre på heltalls-konstruksjonen som først ble forankret offentlig i `Appendiks A` i `Bind XX` i [`sololys/skrivevaerelset`](https://github.com/sololys/skrivevaerelset/blob/8814006f8c5d24908bb4350f42a7908a1b9ca611/03_FERDIGE_BOKER_PDF/BIND_XX_PRAESENS_NON_GENERATUR_MONOGRAFI.pdf) ved `8814006` under `DOI 10.5281/zenodo.25421194` og i `C11`-verifikatoren i [`sololys/ky-rox-public-demonstrators`](https://github.com/sololys/ky-rox-public-demonstrators/blob/5805b4377f5d60430cc4b50a531c1ddea157cc55/L2_GATE/bind_xx_praesens_non_generatur.h) ved `5805b43`.
 
 ## Grense og ansvar
 
