@@ -15,6 +15,7 @@ verify:
 	@python3 -B verify_8d_projection_level_sets.py
 	@gcc -std=c11 -O2 -mgeneral-regs-only -Wall -Wextra -Werror -pedantic verify_peres_ladder.c -o /tmp/verify_peres_ladder_bin && /tmp/verify_peres_ladder_bin && rm -f /tmp/verify_peres_ladder_bin
 	@gcc -std=c11 -O2 -mgeneral-regs-only -Wall -Wextra -Werror -pedantic borsuk_z9_dual_coords_verify.c -o /tmp/borsuk_z9_dual_bin && /tmp/borsuk_z9_dual_bin && test "$$(objdump -d /tmp/borsuk_z9_dual_bin | grep -E 'xmm|ymm|zmm|\bdiv\b|\bidiv\b' | wc -l)" -eq 0 && rm -f /tmp/borsuk_z9_dual_bin
+	@gcc -std=c11 -O2 -mgeneral-regs-only -Wall -Wextra -Werror -pedantic borsuk_8d_slice_closure_verify.c -o /tmp/borsuk_8d_slice_bin && /tmp/borsuk_8d_slice_bin && test "$$(objdump -d /tmp/borsuk_8d_slice_bin | grep -E 'xmm|ymm|zmm|\bdiv\b|\bidiv\b' | wc -l)" -eq 0 && rm -f /tmp/borsuk_8d_slice_bin
 	@sha256sum -c SHA256SUMS.txt
 	@echo "[BORSUK_GATE=PASS] Python, 8D level-set addendum, ISO C11 (-mgeneral-regs-only, 0 div), and SHA-256 sums verified (0.00 V DC)."
 
@@ -23,4 +24,5 @@ verify-lean:
 	@ELAN_OFFLINE=1 PATH="$$HOME/.elan/bin:$$PATH" lean BorsukProjectorSeparation.lean
 	@ELAN_OFFLINE=1 PATH="$$HOME/.elan/bin:$$PATH" lake env lean BorsukObliqueProjectionBarrier.lean
 	@ELAN_OFFLINE=1 PATH="$$HOME/.elan/bin:$$PATH" lake env lean BorsukDualCapsAndWalshSlice.lean
-	@echo "[LEAN4_GATE=PASS] Lake build, six kernel theorems, universal 8D oblique barrier, and dual caps + Walsh slice proofs verified (0 sorry, 0 ofReduceBool)."
+	@ELAN_OFFLINE=1 PATH="$$HOME/.elan/bin:$$PATH" lake env lean BorsukLorentzAndCliffordClosure.lean
+	@echo "[LEAN4_GATE=PASS] Lake build, six kernel theorems, universal 8D oblique barrier, dual caps + Walsh slice, and Lorentz + Clifford closure proofs verified (0 sorry, 0 ofReduceBool)."
