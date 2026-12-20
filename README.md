@@ -31,10 +31,12 @@ Alle kjørbare bevis, trykte artikler og kilde-filer ligger side om side i topp-
 | :--- | :--- |
 | [`BorsukProjectorSeparation.lean`](BorsukProjectorSeparation.lean) | Frosset `Lean 4.37.1` bevis med 6 kjerne-sjekkede teoremer |
 | [`BorsukObliqueProjectionBarrier.lean`](BorsukObliqueProjectionBarrier.lean) | Universelt `Lean 4.37.1` bevis for alle skrå `8D` hyperplan-projeksjoner av `Peres` |
+| [`BorsukDualCapsAndWalshSlice.lean`](BorsukDualCapsAndWalshSlice.lean) | `Lean 4.37.1` bevis for 5 lineære halvromskapper, alle 9 `8D` koordinatsnitt og 9-delt kontinuerlig Segre-Walsh-dekke (`48/25 < 2`) |
 | [`borsuk_projector_separation_verify.py`](borsuk_projector_separation_verify.py) | Ren `Python` sjekk for `5D`, `8D`, `9D` og fire skille-vitner uten flyttall |
 | [`borsuk_projector_verify.py`](borsuk_projector_verify.py) | Uavhengig `Python` sjekk for `Peres` stigen `5`, `8` og `9` |
 | [`verify_8d_projection_level_sets.py`](verify_8d_projection_level_sets.py) | Kontroll av alle 276 `Peres` par, nivå-mengde-lov og 26 689 skrå `8D` normaler uten flyttall |
 | [`verify_peres_ladder.c`](verify_peres_ladder.c) | Kjørbar `ISO C11`-sjekk uten flyttall og uten deling |
+| [`borsuk_z9_dual_coords_verify.c`](borsuk_z9_dual_coords_verify.c) | `ISO C11`-sjekk (`0 float`, `0 div`/`idiv`) for `Walsh`-tetraeder, 5 halvromskapper, dødsone-stråle, alle 9 `8D`-snitt og `Segre`-gitter |
 | [`TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.pdf`](TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.pdf) | Engelsk sær-artikkel om skille mellom fortegnstap og spenning |
 | [`TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.tex`](TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.tex) | `LaTeX`-kilde til den engelske sær-artikkelen |
 | [`PERES_LADDER_5_8_9_EN.pdf`](PERES_LADDER_5_8_9_EN.pdf) | Engelsk utgave av `Peres`-stigen `5`, `8` og `9` på `Zenodo` |
@@ -43,13 +45,14 @@ Alle kjørbare bevis, trykte artikler og kilde-filer ligger side om side i topp-
 | [`PERES_LADDER_5_8_9_NO.tex`](PERES_LADDER_5_8_9_NO.tex) | `LaTeX`-kilde til den norske `Peres`-utgaven |
 | [`lean-toolchain`](lean-toolchain) | Låst `Lean 4.37.1`-versjon for frakoblet `lake build` |
 | [`lakefile.lean`](lakefile.lean) | Enkel pakke-definisjon uten eksterne avhengigheter |
-| [`SHA256SUMS.txt`](SHA256SUMS.txt) | `SHA-256` kontrollsummer over alle 19 filene i mappen |
+| [`SHA256SUMS.txt`](SHA256SUMS.txt) | `SHA-256` kontrollsummer over alle 21 filene i mappen |
 
 ## Matematisk rekkevidde i `9D`, `8D` og `5D`
 
 * **Fargeterskel i `9D` mot `8D`:** I `9D` tillater grensen til `Borsuk` 10 deler, slik at et brudd krever minst 11 farger mens `Peres` grafen bruker 5 farger. I `8D` tillater grensen 9 deler, slik at et brudd krever minst 10 farger mens snittene bruker 4 farger og enhver skrå hyperplan-projeksjon i hele `R^9` holder `5 * D_8^2 >= 144 > 120` med høyst 5 farger.
 * **Reell mot kompleks projektor-stige:** Den reelle sporløse symmetriske stigen `Sym_0(R^d)` har dimensjon 2, 5, 9 og 14 og hopper over `8D`. Komplekse sporløse hermiteske `qutrit` projektorer i `H_0(C^3)` har reell dimensjon 8 og står registrert som åpent spor under `BORSUK_8D = OPEN` i [`sololys/lila`](https://github.com/sololys/lila).
 * **Endelig kjerne-sertifikat mot universell ulikhet:** Teoremet `dodecahedron_5d_exact_cover` kontrollerer det endelige `Z[phi]` polyedret i `Lean 4.37.1`, mens overgangen til den kontinuerlige enhets-sfæren `S^2` bevises analytisk i teorem 1 i sær-artikkelen. I [`BorsukObliqueProjectionBarrier.lean`](BorsukObliqueProjectionBarrier.lean) er den skrå `8D` sperren `144 > 120` og `256 > 216` bevist universelt for alle heltalls-normaler `m` i `Z^9` med `dotG9 m m > 0`, mens den frosne filen [`BorsukProjectorSeparation.lean`](BorsukProjectorSeparation.lean) står helt urørt.
+* **Halvromskapper, alle 9 `8D`-snitt og kontinuerlig `Walsh`-kjegle:** [`BorsukDualCapsAndWalshSlice.lean`](BorsukDualCapsAndWalshSlice.lean) og [`borsuk_z9_dual_coords_verify.c`](borsuk_z9_dual_coords_verify.c) skiller alle 24 `Peres`-strålene bijektivt med 5 lineære halvrom i `(Z^9, G_9)` (kontinuerlig diameter `16/9`, `96/49` og skjerpet `187/98 < 2`, med dødsone-stråle `(2, 2, -2, -1)` på `[22, -74, -55, 66, 9]`), klassifiserer samtlige 9 koordinatsnitt `z_k = 0` i `8D` (3 `Walsh`-snitt med 16 stråler, 56 kanter, `ker = 4`, `chi = 4` og 6 kryss-snitt med 14 stråler, 39 kanter, `ker = 2`, `alpha = chi = 4`), og beviser at det kontinuerlige sentrale `8D` `Walsh`-snittet `h_1 = 0` dekkes av 9 lukkede `Segre`-sektorer uten ortogonale par (`48/25 < 2` over `Z`, og `15/8 < 2` med heksagonale `60`-graders buer).
 
 ## Kjør og etterprøv lokalt
 
@@ -62,7 +65,7 @@ make
 # Kjør Python, ISO C11 (-mgeneral-regs-only) og SHA-256-kontroll:
 make verify
 
-# Kjør full Lean 4.37.1 kjernekontroll av alle 7 teoremene:
+# Kjør full Lean 4.37.1 kjernekontroll av alle 11 teoremene:
 make verify-lean
 ```
 

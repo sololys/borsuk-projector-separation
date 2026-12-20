@@ -6,4 +6,4 @@ package «borsuk-projector-separation» where
 
 @[default_target]
 lean_lib «BorsukProjectorSeparation» where
-  roots := #[`BorsukProjectorSeparation, `BorsukObliqueProjectionBarrier]
+  roots := #[`BorsukProjectorSeparation, `BorsukObliqueProjectionBarrier, `BorsukDualCapsAndWalshSlice]
