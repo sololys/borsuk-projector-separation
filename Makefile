@@ -19,6 +19,7 @@ verify:
 	@gcc -std=c11 -O2 -mgeneral-regs-only -Wall -Wextra -Werror -pedantic borsuk_memory_skew_verify.c -o /tmp/borsuk_mem_skew_bin && /tmp/borsuk_mem_skew_bin && test "$$(objdump -d /tmp/borsuk_mem_skew_bin | grep -E 'xmm|ymm|zmm|\bdiv\b|\bidiv\b' | wc -l)" -eq 0 && rm -f /tmp/borsuk_mem_skew_bin
 	@gcc -std=c11 -O2 -mgeneral-regs-only -Wall -Wextra -Werror -pedantic borsuk_pfaff_so3_skew_closure_verify.c -o /tmp/borsuk_pfaff_so3_bin && /tmp/borsuk_pfaff_so3_bin && test "$$(objdump -d /tmp/borsuk_pfaff_so3_bin | grep -E 'xmm|ymm|zmm|\bdiv\b|\bidiv\b' | wc -l)" -eq 0 && rm -f /tmp/borsuk_pfaff_so3_bin
 	@gcc -std=c11 -O2 -mgeneral-regs-only -Wall -Wextra -Werror -pedantic borsuk_kappa3_closure_asymmetric_verify.c -o /tmp/borsuk_kappa3_bin && /tmp/borsuk_kappa3_bin && test "$$(objdump -d /tmp/borsuk_kappa3_bin | grep -E 'xmm|ymm|zmm|\bdiv\b|\bidiv\b' | wc -l)" -eq 0 && rm -f /tmp/borsuk_kappa3_bin
+	@gcc -std=c11 -O2 -mgeneral-regs-only -Wall -Wextra -Werror -pedantic borsuk_two_sheet_veronese_grids_verify.c -o /tmp/borsuk_two_sheet_bin && /tmp/borsuk_two_sheet_bin && test "$$(objdump -d /tmp/borsuk_two_sheet_bin | grep -E 'xmm|ymm|zmm|\bdiv\b|\bidiv\b' | wc -l)" -eq 0 && rm -f /tmp/borsuk_two_sheet_bin
 	@sha256sum -c SHA256SUMS.txt
 	@echo "[BORSUK_GATE=PASS] Python, 8D level-set addendum, ISO C11 (-mgeneral-regs-only, 0 div), and SHA-256 sums verified (0.00 V DC)."
 
@@ -31,4 +32,5 @@ verify-lean:
 	@ELAN_OFFLINE=1 PATH="$$HOME/.elan/bin:$$PATH" lake env lean BorsukGrunbaumMemoryAndSkew.lean
 	@ELAN_OFFLINE=1 PATH="$$HOME/.elan/bin:$$PATH" lake env lean BorsukPfaffSO3AndSkewClosure.lean
 	@ELAN_OFFLINE=1 PATH="$$HOME/.elan/bin:$$PATH" lake env lean BorsukKappa3ClosureAndAsymmetric220.lean
-	@echo "[LEAN4_GATE=PASS] Lake build, 33 standalone theorems across seven Lean 4.37.1 modules verified (0 sorry, 0 ofReduceBool)."
+	@ELAN_OFFLINE=1 PATH="$$HOME/.elan/bin:$$PATH" lake env lean BorsukTwoSheetVeroneseGrids.lean
+	@echo "[LEAN4_GATE=PASS] Lake build, 35 standalone theorems across eight Lean 4.37.1 modules verified (0 sorry, 0 ofReduceBool)."

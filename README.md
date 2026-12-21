@@ -36,6 +36,7 @@ Alle kjørbare bevis, trykte artikler og kilde-filer ligger side om side i topp-
 | [`BorsukGrunbaumMemoryAndSkew.lean`](BorsukGrunbaumMemoryAndSkew.lean) | `Lean 4.37.1` bevis for `3D` `Grunbaum` i `Z[sqrt(3)]`, `9D` `Hodge`-minnetrapp og `8D` skjev `H_kappa`-barriere |
 | [`BorsukPfaffSO3AndSkewClosure.lean`](BorsukPfaffSO3AndSkewClosure.lean) | Universelt `Lean 4.37.1` bevis for `Pfaff`-`SO(3)`-isomorfi, alle `(1,1,2)`-snitt og hele `H_kappa`-familien |
 | [`BorsukKappa3ClosureAndAsymmetric220.lean`](BorsukKappa3ClosureAndAsymmetric220.lean) | Universelt `Lean 4.37.1` bevis for luknings-koordinat, `Gauß-planet` og `ROX-90`, rotfritt `kappa >= 3`-lemma, asymmetrisk `(2,2,0)`-lukking, harmonisert `kappa >= 29/10`-overlapp og generell `Clifford`-identitet |
+| [`BorsukTwoSheetVeroneseGrids.lean`](BorsukTwoSheetVeroneseGrids.lean) | Universelt `Lean 4.37.1` bevis for to-lags `(1, 1, 2)` `Veronese`-gitter: blandet paritet `350 x 349` (`b = 2`) og `Ett hull i 9D` på `8 x 8` (`64` historier, `b = 3`) |
 | [`borsuk_projector_separation_verify.py`](borsuk_projector_separation_verify.py) | Ren `Python` sjekk for `5D`, `8D`, `9D` og fire skille-vitner uten flyttall |
 | [`borsuk_projector_verify.py`](borsuk_projector_verify.py) | Uavhengig `Python` sjekk for `Peres` stigen `5`, `8` og `9` |
 | [`verify_8d_projection_level_sets.py`](verify_8d_projection_level_sets.py) | Kontroll av alle 276 `Peres` par, nivå-mengde-lov og 26 689 skrå `8D` normaler uten flyttall |
@@ -45,6 +46,7 @@ Alle kjørbare bevis, trykte artikler og kilde-filer ligger side om side i topp-
 | [`borsuk_memory_skew_verify.c`](borsuk_memory_skew_verify.c) | `ISO C11`-sjekk uten flyttall og deling for `3D` `Cramer`-bevis, `9D` minnetrapp og `8D` `H_4`-vitne |
 | [`borsuk_pfaff_so3_skew_closure_verify.c`](borsuk_pfaff_so3_skew_closure_verify.c) | `ISO C11`-sjekk uten flyttall og deling for `Pfaff`-`SO(3)`, `(1,1,2)`, `H_kappa` og `5D` `Z[phi]`-kontroll |
 | [`borsuk_kappa3_closure_asymmetric_verify.c`](borsuk_kappa3_closure_asymmetric_verify.c) | `ISO C11`-sjekk uten flyttall, deling eller `__int128` for `S1` til `S6` inkludert `M = 225` på `[1, 2]` og `Pell`-stråler i `Z[i]` |
+| [`borsuk_two_sheet_veronese_grids_verify.c`](borsuk_two_sheet_veronese_grids_verify.c) | `ISO C11`-sjekk uten flyttall, deling eller `__int128` for `Ett hull i 9D` (`64` historier, rang `7` mot `6`), syntetisk `350 x 349`-rundtur (`122 150` poster, `XOR = 0`) og paritets-splitt |
 | [`TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.pdf`](TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.pdf) | Engelsk sær-artikkel om skille mellom fortegnstap og spenning |
 | [`TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.tex`](TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.tex) | `LaTeX`-kilde til den engelske sær-artikkelen |
 | [`PERES_LADDER_5_8_9_EN.pdf`](PERES_LADDER_5_8_9_EN.pdf) | Engelsk utgave av `Peres`-stigen `5`, `8` og `9` på `Zenodo` |
@@ -57,7 +59,7 @@ Alle kjørbare bevis, trykte artikler og kilde-filer ligger side om side i topp-
 | [`PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_EN.tex`](PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_EN.tex) | `XeLaTeX`-kilde til det daterte engelske tillegget `v1.2` |
 | [`lean-toolchain`](lean-toolchain) | Låst `Lean 4.37.1`-versjon for frakoblet `lake build` |
 | [`lakefile.lean`](lakefile.lean) | Enkel pakke-definisjon uten eksterne avhengigheter |
-| [`SHA256SUMS.txt`](SHA256SUMS.txt) | `SHA-256` kontrollsummer over alle 33 filene i mappen |
+| [`SHA256SUMS.txt`](SHA256SUMS.txt) | `SHA-256` kontrollsummer over alle 35 filene i mappen |
 
 ## Matematisk rekkevidde i `9D`, `8D` og `5D`
 
@@ -72,6 +74,8 @@ Alle kjørbare bevis, trykte artikler og kilde-filer ligger side om side i topp-
 
 * **Kompakthetsfri `v1.2`-lukking og samlet `8D`-sats:** [`PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_NO.pdf`](PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_NO.pdf) og [`PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_EN.pdf`](PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_EN.pdf) står ved siden av de frosne `v1.0`-filene og samler hele `Gauß-planet` mot sekskantbeltet med eksplisitt heltallsgulv `M = 225` på `[1, 2]`, `45`-graders-splitt med `M = 1 331 200` for `kappa >= 2`, `M = 5 934 096` for `kappa >= 29/10`, `M = 35 721` for `kappa >= 3` og samlet sats `4 <= b(Y_H) <= 9` for alle sentrale snitt av `X_4`. Siste teorem `generalized_clifford_identity_and_rational_lt2_orth_free` og `S6`-porten i `C11` bekrefter den generelle `Clifford`-identiteten, `M = 225` på `185 296` monokromatiske par og `Pell`-strålene i `Z[i]`.
 
+* **To-lags `Veronese`-gitter på `(1, 1, 2)`-snittet:** [`BorsukTwoSheetVeroneseGrids.lean`](BorsukTwoSheetVeroneseGrids.lean) og [`borsuk_two_sheet_veronese_grids_verify.c`](borsuk_two_sheet_veronese_grids_verify.c) skiller jevn og blandet rutenett-paritet uten eksterne bildefiler. Det jevne `8 x 8`-gitteret for `Ett hull i 9D` rommer `64` sekstakts-historier med `63 : 1` papir-kollaps i `z_6`, affin dimensjon `6` mot `5` for det hullede laget, `9` ortogonale diameter-kanter med `Peres`-trekant `{0, 7, 56}` i `B_o` og eksakt `Borsuk`-tall `b = 3` med monokromatisk gulv `u . v >= 14` (`28` på farge `1`, `14` på farge `2`). Blandet paritet `350 x 349` gir oddetalls-lås på alle tverr-par mellom lagene, bit-identisk `XOR = 0`-rundtur over `122 150` stokkede poster med divisjonsfritt binærsøk `seekaxis`, affin dimensjon `8` mot `5` per lag og eksakt `b = 2` med tverr-vitnet `-1` mot egenlags-gulvet `697`.
+
 ## Kjør og etterprøv lokalt
 
 Standardmålet i [`Makefile`](Makefile) hviler i `HOLD` ved `0,00 V` inntil du selv kaller en kontroll.
@@ -83,7 +87,7 @@ make
 # Kjør Python, ISO C11 (-mgeneral-regs-only) og SHA-256-kontroll:
 make verify
 
-# Kjør full Lean 4.37.1 kjernekontroll av alle 33 teoremene:
+# Kjør full Lean 4.37.1 kjernekontroll av alle 35 teoremene:
 make verify-lean
 ```
 
