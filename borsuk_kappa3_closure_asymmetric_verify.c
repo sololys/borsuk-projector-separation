@@ -636,11 +636,162 @@ static void check_section4_asymmetric_220(void) {
            "2 clifford120 (9p) + 2 eq-floor (8p) | 0_collisions\n");
 }
 
+/* =========================================================================
+ * 5. Harmonized H_kappa: kappa * (u4^2 - u1^2) = u2^2 - u3^2 (kappa >= 29/10)
+ *    Unified antipodal lift tilde_1423 on (u1, u4, u2, u3) closing u1 = 0
+ * ========================================================================= */
+
+static bool first_pos_1423(Vec4 u) {
+    if (u.x0 != 0) return u.x0 > 0;
+    if (u.x3 != 0) return u.x3 > 0;
+    if (u.x1 != 0) return u.x1 > 0;
+    if (u.x2 != 0) return u.x2 > 0;
+    return false;
+}
+
+static Vec4 tilde_1423(Vec4 u) {
+    return first_pos_1423(u) ? u : neg4(u);
+}
+
+static int root_free_60_sector3(int64_t p1, int64_t p2) {
+    if (p1 > 0 && 3 * p1 * p1 > p2 * p2) return 0;
+    if (p1 < 0 && 3 * p1 * p1 > p2 * p2) return 2;
+    return 1;
+}
+
+static int z3_harmonized_8_color(Vec4 u) {
+    Vec4 tu = tilde_1423(u);
+    int64_t s2 = u.x0 * u.x0 + u.x3 * u.x3;
+    int64_t n2 = norm4(u);
+    if (11 * n2 < 21 * s2) {
+        return (tu.x3 > 0) ? 6 : 7;
+    }
+    if (upper_half2(tu.x1, tu.x2)) {
+        return root_free_60_sector3(tu.x1, tu.x2);
+    }
+    return 3 + root_free_60_sector3(-tu.x1, -tu.x2);
+}
+
+static void verify_harmonized_pair(int64_t p, int64_t q, int64_t bound, int64_t max_n2,
+                                   bool check_sharp_3, int *out_rays, int *out_u0,
+                                   int *out_poles, int *out_belt, int64_t *out_orth) {
+    static Vec4 rays[2048];
+    static int col[2048];
+    int n_rays = 0;
+    int n_u0 = 0;
+    int n_poles = 0;
+    int n_belt = 0;
+
+    for (int64_t x0 = -bound; x0 <= bound && n_rays < 2048; ++x0) {
+        for (int64_t x3 = -bound; x3 <= bound && n_rays < 2048; ++x3) {
+            int64_t lhs = p * (x3 * x3 - x0 * x0);
+            for (int64_t x1 = -bound; x1 <= bound && n_rays < 2048; ++x1) {
+                int64_t qx1 = q * x1 * x1;
+                int64_t rem = qx1 - lhs;
+                if (rem < 0) continue;
+                for (int64_t x2 = -bound; x2 <= bound && n_rays < 2048; ++x2) {
+                    if (q * x2 * x2 != rem) continue;
+                    Vec4 u = { x0, x1, x2, x3 };
+                    if (x0 == 0 && x1 == 0 && x2 == 0 && x3 == 0) continue;
+                    if (!first_pos_1423(u) || !is_primitive_ray4(u)) continue;
+                    int64_t n2 = norm4(u);
+                    if (n2 <= 0 || n2 > max_n2) continue;
+                    Vec4 tu = tilde_1423(u);
+                    Vec4 tnu = tilde_1423(neg4(u));
+                    if (tu.x0 < 0 || tu.x0 != tnu.x0 || tu.x1 != tnu.x1 ||
+                        tu.x2 != tnu.x2 || tu.x3 != tnu.x3) {
+                        fail("tilde_1423 canonical lift mismatch");
+                    }
+                    int cp = z3_harmonized_8_color(u);
+                    int cn = z3_harmonized_8_color(neg4(u));
+                    if (cp < 0 || cp >= 8 || cp != cn) {
+                        fail("z3_harmonized_8_color antipodal mismatch");
+                    }
+                    if (u.x0 == 0) n_u0 += 1;
+                    if (cp >= 6) n_poles += 1; else n_belt += 1;
+                    rays[n_rays] = u;
+                    col[n_rays] = cp;
+                    n_rays += 1;
+                }
+            }
+        }
+    }
+
+    int64_t orth_edges = 0;
+    for (int i = 0; i < n_rays; ++i) {
+        int64_t ni2 = norm4(rays[i]);
+        for (int j = i + 1; j < n_rays; ++j) {
+            int64_t nj2 = norm4(rays[j]);
+            int64_t ip = dot4(rays[i], rays[j]);
+            if (ip == 0) orth_edges += 1;
+            if (col[i] == col[j]) {
+                if (ip == 0) fail("z3_harmonized_8_color monochromatic orthogonal edge");
+                int64_t ip2 = ip * ip;
+                int64_t n_prod = ni2 * nj2;
+                if (col[i] >= 6) {
+                    if (41209 * ip2 <= 16 * n_prod) {
+                        fail("harmonized 29/10 pole bound > 4/203 violated");
+                    }
+                    if (check_sharp_3 && 3969 * ip2 <= n_prod) {
+                        fail("harmonized kappa=3 pole bound > 1/63 violated");
+                    }
+                } else {
+                    if (5934096 * ip2 < n_prod) {
+                        fail("harmonized 29/10 belt bound >= 1/2436 violated");
+                    }
+                    if (check_sharp_3 && 35721 * ip2 < n_prod) {
+                        fail("harmonized kappa=3 belt bound >= 1/189 violated");
+                    }
+                }
+            }
+        }
+    }
+    *out_rays = n_rays;
+    *out_u0 = n_u0;
+    *out_poles = n_poles;
+    *out_belt = n_belt;
+    *out_orth = orth_edges;
+}
+
+static void check_section5_harmonized_29_10(void) {
+    /* Exact integer locks matching Lean 4.37.1 proof */
+    if (319 * 319 - 100 * 100 != 91761 || 91761 <= 302 * 302) fail("29/10 pole integer lock");
+    if (609 * 609 != 9 * 41209 || 302 - 290 != 12) fail("29/10 pole cancel lock");
+    if (4 * 200 * 419 != 335200 || 335200 >= 579 * 579) fail("29/10 belt integer lock");
+    if (441 * 13456 != 5934096 || 1160 * 1160 != 100 * 13456) fail("29/10 belt scale lock");
+
+    /* Verify u1 = 0 seam rays map to identical canonical lift and distinct opposite sectors */
+    Vec4 u_seam = { 0, 1, 1, 0 };
+    Vec4 v_seam = { 0, -1, 1, 0 };
+    if (z3_harmonized_8_color(u_seam) == z3_harmonized_8_color(v_seam)) {
+        fail("harmonized u1=0 seam separation failed");
+    }
+
+    int r29 = 0, u0_29 = 0, p29 = 0, b29 = 0;
+    int64_t o29 = 0;
+    verify_harmonized_pair(29, 10, 18, 650, false, &r29, &u0_29, &p29, &b29, &o29);
+    if (r29 < 1000 || u0_29 < 2 || p29 < 500 || b29 < 500) {
+        fail("harmonized 29/10 coverage too sparse");
+    }
+
+    int r3 = 0, u0_3 = 0, p3 = 0, b3 = 0;
+    int64_t o3 = 0;
+    verify_harmonized_pair(3, 1, 12, 200, true, &r3, &u0_3, &p3, &b3, &o3);
+    if (r3 < 100 || u0_3 < 2 || p3 < 4 || b3 < 50) {
+        fail("harmonized kappa=3 coverage too sparse");
+    }
+
+    printf("[OK] S5 HARMONIZED_29_10 | 29/10: rays=%d (u1=0:%d poles=%d belt=%d orth=%lld) | "
+           "kappa=3: rays=%d (poles=%d belt=%d) | pole>4/203 belt>=1/2436\n",
+           r29, u0_29, p29, b29, (long long)o29, r3, p3, b3);
+}
+
 int main(void) {
     check_section1_closure_coordinate();
     check_section2_gauss_and_rox90();
     check_section3_z3_kappa3();
     check_section4_asymmetric_220();
+    check_section5_harmonized_29_10();
     printf("[PASS] BORSUK_KAPPA3_CLOSURE_ASYMMETRIC_220 | 0_float 0_div 0_mod 0___int128\n");
     return EXIT_SUCCESS;
 }

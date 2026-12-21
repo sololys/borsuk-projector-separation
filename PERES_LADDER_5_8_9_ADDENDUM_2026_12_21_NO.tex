@@ -1,0 +1,415 @@
+\documentclass[10pt,a4paper,oneside]{article}
+
+\usepackage[left=22mm,right=22mm,top=21mm,bottom=21mm,headheight=18pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}[Scale=0.92]
+\setsansfont{DejaVu Sans}[Scale=0.90]
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage{hyperref}
+
+% Muted Morandi / Bell-Labs palette (identical to frozen v1.0)
+\definecolor{inkblack}{RGB}{22,26,31}
+\definecolor{slate}{RGB}{75,85,99}
+\definecolor{sandbg}{RGB}{245,242,235}
+\definecolor{sandline}{RGB}{204,196,180}
+\definecolor{cOne}{RGB}{43,76,111}     % muted slate blue
+\definecolor{cTwo}{RGB}{154,107,47}    % warm ochre
+\definecolor{cThree}{RGB}{140,59,43}   % muted rust
+\definecolor{cFour}{RGB}{66,107,84}    % sage green
+\definecolor{cFive}{RGB}{107,86,120}   % muted plum
+\definecolor{softgray}{RGB}{228,224,215}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=cOne,
+  urlcolor=cOne,
+  citecolor=cOne,
+  pdftitle={Addendum: Fra Gauss-planen Z[i] til sekskantbeltet Z[sqrt(3)] pa dobbelt-symmetriske 8D-snitt},
+  pdfauthor={Marius Egerhei Torjusen (ORCID 0009-0006-0431-6637)},
+  pdfsubject={Kombinatorisk og diskret geometri; datert tillegg til Peres-stigen v1.0},
+  pdfkeywords={Borsuks problem, sporlose rang-1-projektorer, Clifford-torus, Gauss-plan, sekskantbelte, Lean 4}
+}
+
+\color{inkblack}
+\linespread{1.22}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.18}
+\renewcommand{\figurename}{Figur}
+\renewcommand{\tablename}{Tabell}
+\renewcommand{\refname}{Referanser}
+\renewcommand{\abstractname}{Sammendrag}
+\renewcommand{\proofname}{Bevis}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}
+  {\large\bfseries\sffamily\color{inkblack}}
+  {\thesection.}{0.55em}{}[\vspace{2pt}\color{sandline}\titlerule]
+\titlespacing*{\section}{0pt}{13pt plus 2pt minus 1pt}{5pt plus 1pt}
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\sffamily\color{cOne}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt minus 1pt}{3pt plus 1pt}
+
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{theorem}[lemma]{Teorem}
+\newtheorem{proposition}[lemma]{Proposisjon}
+\newtheorem{corollary}[lemma]{Korollar}
+\theoremstyle{definition}
+\newtheorem{remark}[lemma]{Merknad}
+
+% Oval key box (key before formulas)
+\newcommand{\keybox}[1]{%
+  \vspace{2pt}
+  \noindent\fcolorbox{sandline}{sandbg}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \vspace{2pt}\small\sffamily\textcolor{cOne}{\textbf{Nøkkel:}}\enspace\rmfamily\color{inkblack}#1\vspace{2pt}
+    \end{minipage}%
+  }\par\vspace{5pt}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sandline}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\scriptsize\sffamily\textcolor{slate}{PROJEKTORSTIGEN $d \in \{5, 8, 9\}$ \quad $\cdot$ \quad DATERTE TILLEGG}}
+\fancyhead[R]{\scriptsize\sffamily\textcolor{slate}{Addendum v1.1 $\cdot$ 2026-12-21}}
+\fancyfoot[L]{\scriptsize\sffamily\textcolor{slate}{Marius Egerhei Torjusen $\cdot$ ORCID 0009-0006-0431-6637 $\cdot$ Risør, Norge}}
+\fancyfoot[R]{\scriptsize\sffamily\textcolor{slate}{\thepage}}
+
+\begin{document}
+
+% ----------------------------- Tittelblokk --------------------------------
+\begin{center}
+  {\LARGE\bfseries\sffamily Fra Gau\ss{}-planen $\mathbb{Z}[i]$ til sekskantbeltet $\mathbb{Z}[\sqrt{3}]$\\[0.18em]
+  på dobbelt-symmetriske $8$D-snitt}\\[0.55em]
+  {\normalsize\sffamily\textcolor{cThree}{Datert tillegg v1.1 til \emph{Peres-stigen 5, 8 og 9} (v1.0, 19.~desember 2026)}}\\[0.75em]
+  {\large Marius Egerhei Torjusen}\\[0.22em]
+  {\small Uavhengig forsker, Risør, Norge \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0006-0431-6637}{\texttt{0009-0006-0431-6637}}}\\[0.2em]
+  {\small 21.~desember 2026 \quad $\cdot$ \quad Konsept-DOI: \href{https://doi.org/10.5281/zenodo.25427606}{\texttt{10.5281/zenodo.25427606}}}
+\end{center}
+
+\vspace{4pt}
+\noindent\color{sandline}\rule{\textwidth}{0.8pt}\color{inkblack}
+
+\begin{abstract}
+\noindent Dette daterte tillegget står side om side med den SHA-256-frosne utgivelsen \texttt{PERES\_LADDER\_5\_8\_9\_NO.pdf} (v1.0, 19.~desember 2026), som forblir helt urørt. Her samkjører jeg hele den dobbelt-symmetriske $8$D-snittfamilien $H_\kappa \colon \kappa(u_4^2 - u_1^2) = u_2^2 - u_3^2$ ($\kappa \ge 1$) i én fast koordinatrekkefølge uten indeksbytte mellom bevisene. Jeg skiller Clifford-radiene $(\rho_{u,1}, \rho_{u,2})$ fra belte- og polradiene $(r_u, s_u)$, skiller Clifford-løftet $\hat{u}$ fra det kanoniske løftet $\tilde{u}$ som lukker nullmengden $u_1 = 0$ over $(u_1, u_4, u_2, u_3)$, og beviser at Gau\ss{}--Clifford-$9$-dekket over $\mathbb{Z}[i]$ for $1 \le \kappa < 3$ og det rotfrie $\mathbb{Z}[\sqrt{3}]$-dekket for $\kappa \ge \frac{29}{10}$ overlapper direkte over $[\frac{29}{10}, 3)$. Alle heltallsskranker er uavhengig verifisert i ISO~C11 uten flyttall eller divisjon og maskinsjekket i Lean~4.37.1 uten \texttt{sorryAx}.
+\end{abstract}
+
+\noindent{\small\sffamily\textcolor{slate}{\textbf{MSC 2020:}} 52C10, 05C15, 05B25 \quad $\cdot$ \quad \textbf{Nøkkelord:} Borsuks problem, sporløse rang-$1$-projektorer, Clifford-torus, Borel-lukning, $\mathbb{Z}[i]$, $\mathbb{Z}[\sqrt{3}]$.}
+
+\vspace{4pt}
+\keybox{Originalfilene fra v1.0 (\texttt{2026-12-19}) og det frosne Lean-beviset \texttt{BorsukProjectorSeparation.lean} er uendret. Dette tillegget lukker hele intervallet $\kappa \ge 1$ i én sammenhengende notasjon med eksakt overlapp over $[\frac{29}{10}, 3)$, der polklaringen er $16\|u\|^2\|v\|^2 < 41\,209(u\cdot v)^2$ og belteklaringen er $\|u\|^2\|v\|^2 \le 5\,934\,096(u\cdot v)^2$.}
+
+% ----------------------------- Seksjon 1 ----------------------------------
+\section{Oppsett, kanoniske løft og samkjørt notasjonsordbok}
+
+\keybox{Én sporløs hyperplanlikning $H_\kappa \colon \kappa(u_4^2 - u_1^2) = u_2^2 - u_3^2$ bærer begge bevisene uten indeksbytte. Egne symboler for radiene og de to antipodeløftene $\hat{u}$ og $\tilde{u}$ fjerner enhver kollisjon i overlappet $[\frac{29}{10}, 3)$ og lukker nullmengden $u_1 = 0$.}
+
+La $\operatorname{Sym}_0(\mathbb{R}^4) \cong \mathbb{R}^9$ være utstyrt med Frobenius-indreproduktet $\langle X, Y \rangle_F = \operatorname{Tr}(XY)$, og la
+\begin{equation}
+  X_4 := \left\{ P_u = \frac{u u^\top}{\|u\|^2} - \frac{1}{4} I_4 \;:\; u \in \mathbb{R}^4 \setminus \{0\} \right\}
+  \label{eq:no_add_x4}
+\end{equation}
+være den $3$-dimensjonale Veronese-mangfoldigheten av sporløse rang-$1$-projektorer. Fordi $P_{-u} = P_u$, avhenger kvadrert avstand bare av vinkelen mellom strålene:
+\begin{equation}
+  \|P_u - P_v\|_F^2 = 2 - \frac{2(u \cdot v)^2}{\|u\|^2 \|v\|^2} \le 2.
+  \label{eq:no_add_dist}
+\end{equation}
+For hver reell skjevhetsparameter $\kappa \ge 1$ definerer det sporløse, dobbelt-symmetriske hyperplanet
+\begin{equation}
+  H_\kappa := \left\{ M \in \operatorname{Sym}_0(\mathbb{R}^4) \;:\; \kappa(M_{44} - M_{11}) = M_{22} - M_{33} \right\}
+  \label{eq:no_add_hkappa}
+\end{equation}
+et $8$-dimensjonalt snitt $X_4 \cap H_\kappa$ karakterisert homogent ved
+\begin{equation}
+  \kappa(u_4^2 - u_1^2) = u_2^2 - u_3^2
+  \qquad\Longleftrightarrow\qquad
+  \kappa u_1^2 + u_2^2 = u_3^2 + \kappa u_4^2.
+  \label{eq:no_add_cone}
+\end{equation}
+Det ortogonale paret $u = (1, 0, \sqrt{\kappa}, 0)^\top$ og $v = (0, \sqrt{\kappa}, 0, 1)^\top$ oppfyller \eqref{eq:no_add_cone} for alle $\kappa \ge 1$ og har $u \cdot v = 0$. Dermed beholder snittet full diameter $\operatorname{diam}_F(X_4 \cap H_\kappa) = \sqrt{2}$ for alle $\kappa \ge 1$. Av \eqref{eq:no_add_dist} følger det at en delmengde $A \subset X_4 \cap H_\kappa$ har strengt mindre diameter enn $\sqrt{2}$ hvis og bare hvis
+\begin{equation}
+  \inf_{P_u, P_v \in A} \frac{|u \cdot v|}{\|u\|\,\|v\|} > 0.
+  \label{eq:no_add_crit}
+\end{equation}
+
+Tabell~\ref{tab:no_add_dict} låser symbolene gjennom hele tillegget. Siden radiene $\rho_{u,1}, \rho_{u,2}, r_u, s_u$ og normen $\|u\|$ er invariante under $u \mapsto -u$, skriver jeg dem alltid uten hatt eller tilde.
+
+\begin{table}[H]
+\centering
+\caption{Samkjørt notasjonsordbok for hele intervallet $\kappa \ge 1$.}
+\label{tab:no_add_dict}
+\small
+\begin{tabularx}{\textwidth}{l Y Y Y}
+\toprule
+\textbf{Symbol} & \textbf{Definisjon} & \textbf{Rolle i $1 \le \kappa < 3$ ($9$-dekket)} & \textbf{Rolle i $\kappa \ge \frac{29}{10}$ ($8$-dekket)} \\
+\midrule
+$X_4$ & $\{P_u = uu^\top/\|u\|^2 - \frac{1}{4}I_4 : u \in \mathbb{R}^4 \setminus \{0\}\}$ & Felles mangfoldighet i $\mathbb{R}^9$ & Samme ($P_u = P_{-u}$) \\
+$H_\kappa$ & $\{M \in \operatorname{Sym}_0(\mathbb{R}^4) : \kappa(M_{44}-M_{11}) = M_{22}-M_{33}\}$ & Leses som $\kappa u_1^2 + u_2^2 = u_3^2 + \kappa u_4^2$ & Gir $|u_4^2 - u_1^2| \le r_u^2 / \kappa$ \\
+$\rho_{u,1},\, \rho_{u,2}$ & $\rho_{u,1} := \sqrt{u_1^2 + u_2^2},\; \rho_{u,2} := \sqrt{u_3^2 + u_4^2}$ & Clifford-radier ($\rho_{u,j} > 0$) & Brukes ikke \\
+$r_u,\, s_u$ & $r_u := \sqrt{u_2^2 + u_3^2},\; s_u := \sqrt{u_1^2 + u_4^2}$ & Brukes ikke & Belte- og polradius ($r_u^2 + s_u^2 = \|u\|^2$) \\
+$\hat{u}$ & Antipodeløft låst til $(u_1, u_2) \neq (0, 0)$ & Fikserer fase i $\mathbb{Z}[i]$ & Brukes ikke \\
+$\tilde{u}$ & $\varepsilon(u)\,u$, første ledd $\neq 0$ i $(u_1, u_4, u_2, u_3)$ er $> 0$ & Brukes ikke & Gir $\tilde{u}_1 \ge 0$ i beltet og $\tilde{u}_1 > 0$ på $P_\pm$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ----------------------------- Seksjon 2 ----------------------------------
+\section{Lukningskoordinaten og randfellen på kompakte snitt}
+
+\keybox{Topologisk lukning bevarer diameteren og stenger ute ikke-målbart Vitali-støv. Samtidig viser en eksplisitt heltallsfølge på $H_1$ at punktvis ortogonalitetsfrihet alene ikke er nok uten et uniformt heltallsgulv $M(u\cdot v)^2 \ge \|u\|^2\|v\|^2$.}
+
+\begin{proposition}[Borel-lukning, randfelle og uniformt heltallsgulv]
+\label{prop:no_add_closure}
+La $Y \subset X_4$ være kompakt med $\operatorname{diam}_F(Y) = \sqrt{2}$.
+\begin{enumerate}
+  \item \textbf{Ingen gevinst fra ikke-målbare biter:} For enhver delmengde $A \subset Y$ gjelder $\operatorname{diam}_F(\overline{A}) = \operatorname{diam}_F(A)$. Hvis $Y = \bigcup_{i=1}^k A_i$ med $\operatorname{diam}_F(A_i) < \sqrt{2}$, gir den induktive Borel-skrellingen
+  \begin{equation}
+    B_1 := \overline{A_1} \cap Y, \qquad
+    B_i := (\overline{A_i} \cap Y) \setminus \bigcup_{j=1}^{i-1} \overline{A_j}
+    \quad (i = 2, \dots, k)
+    \label{eq:no_add_borel}
+  \end{equation}
+  parvis disjunkte Borel-biter med $\operatorname{diam}_F(B_i) \le \operatorname{diam}_F(A_i) < \sqrt{2}$.
+  \item \textbf{Punktvis ortogonalitetsfrihet er utilstrekkelig:} Del det isotrope snittet $H_1$ i åtte fortegnskjegler ved å låse antipoden til halvsirkelen $(u_3, u_4)$ med $u_3 > 0 \lor (u_3 = 0 \land u_4 > 0)$ og dele på fortegnene $(u_1 \ge 0,\, u_2 \ge 0,\, u_3 > 0)$. Hver kjegle har null ortogonale par, men kjegle~$0$ inneholder både $u_{\mathrm{ref}} = (1, 0, 1, 0)^\top$ og hele følgen
+  \begin{equation}
+    v_m := \bigl(0,\, m^2 + 1,\, 2m,\, m^2 - 1\bigr)^\top \in H_1 \quad (m \ge 2),
+    \qquad
+    \frac{(u_{\mathrm{ref}} \cdot v_m)^2}{\|u_{\mathrm{ref}}\|^2 \|v_m\|^2}
+    = \frac{m^2}{(m^2 + 1)^2} < \frac{1}{m^2} \xrightarrow[m \to \infty]{} 0,
+    \label{eq:no_add_trap}
+  \end{equation}
+  slik at diameteren av kjeglen fortsatt er full $\sqrt{2}$.
+  \item \textbf{Uniformt heltallsgulv:} Finnes et heltall $M \ge 1$ slik at $M(u \cdot v)^2 \ge \|u\|^2\|v\|^2$ for alle $P_u, P_v \in A_i$ ($i = 1,\dots,k$), så gir \eqref{eq:no_add_dist} at $\operatorname{diam}_F^2(\overline{A_i}) \le 2 - \frac{2}{M} < 2$, og dermed $b(Y) \le k$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Punkt~1 følger av kontinuiteten til Frobenius-avstanden på grenseverdier av følger i $A_i$. I punkt~2 gir $0^2 + (m^2+1)^2 = (2m)^2 + (m^2-1)^2 = m^4 + 2m^2 + 1$ at $v_m \in H_1$. For alle par i samme fortegnskjegle er $u_1v_1 \ge 0$, $u_2v_2 \ge 0$, og enten $u_3v_3 > 0$ eller $u_3 = v_3 = 0$ med $u_4v_4 > 0$, slik at $u \cdot v > 0$. Likevel gir $\|u_{\mathrm{ref}}\|^2 = 2$, $\|v_m\|^2 = 2(m^2+1)^2$ og $u_{\mathrm{ref}} \cdot v_m = 2m$ brøken i \eqref{eq:no_add_trap}. Punkt~3 følger ved å ta topologisk lukning i den lukkede ulikheten $\|P_u - P_v\|_F^2 \le 2 - \frac{2}{M}$.
+\end{proof}
+
+% ----------------------------- Seksjon 3 ----------------------------------
+\section{Gau\ss{}--Clifford-\texorpdfstring{$9$}{9}-dekket over \texorpdfstring{$\mathbb{Z}[i]$}{Z[i]} for \texorpdfstring{$1 \le \kappa < 3$}{1 <= kappa < 3}}
+
+\keybox{For $1 \le \kappa < 3$ tvinger Clifford-balansen $\kappa u_1^2 + u_2^2 = u_3^2 + \kappa u_4^2$ begge parradiene $\rho_{u,1}, \rho_{u,2}$ bort fra null. De antipode-invariante produktene $\zeta_+ = \hat{z}_1\hat{z}_2$ og $\zeta_- = \hat{z}_1\overline{\hat{z}_2}$ bærer en $9$-delt dekning helt opp til det eksakte hengselet $\kappa = 3$.}
+
+Kontrollparet $A = (1, 1, 0, 0)^\top$ og $B = (1, -1, 0, 0)^\top$ har identiske diagonalledd og samme $|P_{12}| = \frac{1}{2}$, men motsatt fortegn $P_{12} = \pm\frac{1}{2}$ og $A \cdot B = 0$ ($\|P_A - P_B\|_F^2 = 2$). På $X_4 \cap H_\kappa$ tvinger \eqref{eq:no_add_cone} at begge Clifford-radiene $\rho_{u,1} = \sqrt{u_1^2 + u_2^2}$ og $\rho_{u,2} = \sqrt{u_3^2 + u_4^2}$ er strengt positive, med $\rho_{u,1}^2 / \rho_{u,2}^2 \in [1/\kappa, \kappa]$. Jeg låser antipoden $\hat{u}$ på det første paret $(u_1, u_2) \neq (0, 0)$ og skriver de to Gau\ss{}-koordinatene
+\begin{equation}
+  \hat{z}_1 := \hat{u}_1 + i\hat{u}_2, \qquad \hat{z}_2 := \hat{u}_3 + i\hat{u}_4,
+  \label{eq:no_add_gauss}
+\end{equation}
+og danner de to globalt entydige, antipode-invariante Clifford-produktene over $\mathbb{Z}[i]$:
+\begin{equation}
+  \zeta_+(P_u) := \hat{z}_1 \hat{z}_2 = (u_1 u_3 - u_2 u_4) + i(u_1 u_4 + u_2 u_3), \qquad
+  \zeta_-(P_u) := \hat{z}_1 \overline{\hat{z}_2} = (u_1 u_3 + u_2 u_4) + i(u_2 u_3 - u_1 u_4).
+  \label{eq:no_add_zeta}
+\end{equation}
+Fordi $(-u_1)(-u_3) = u_1u_3$ i hvert eneste ledd, er $\zeta_\pm(P_u)$ helt uavhengig av valget av $\pm u$, med $|\zeta_\pm(P_u)| = \rho_{u,1}\rho_{u,2} > 0$.
+
+\begin{proposition}[Clifford-$9$-dekket for $1 \le \kappa < 3$ og hengselet ved $\kappa = 3$]
+\label{prop:no_add_clifford}
+Del $\mathbb{R}^2 \setminus \{0\}$ i de tre rotfrie $120^\circ$-sektorene
+\[
+  U_0 := \{p_x > 0 \land p_y^2 \le 3p_x^2\}, \qquad
+  U_1 := \{p_y \ge 0\} \setminus U_0, \qquad
+  U_2 := \{p_y < 0\} \setminus U_0,
+\]
+og la $A_{jk} := \{P_u \in X_4 \cap H_\kappa : \zeta_+(P_u) \in U_j \land \zeta_-(P_u) \in U_k\}$ for $j, k \in \{0, 1, 2\}$.
+\begin{enumerate}
+  \item \textbf{Isotrop lås ($\kappa = 1$):} På $H_1$ er $\rho_{u,1}^2 = \rho_{u,2}^2 =: \rho_u^2$ og
+  \begin{equation}
+    \bigl(\rho_u^2 \rho_v^2 + \langle\zeta_+(P_u), \zeta_+(P_v)\rangle\bigr)
+    \bigl(\rho_u^2 \rho_v^2 + \langle\zeta_-(P_u), \zeta_-(P_v)\rangle\bigr)
+    = \rho_u^2 \rho_v^2\,(u \cdot v)^2.
+    \label{eq:no_add_clifford_id}
+  \end{equation}
+  Hver av de $9$ bitene (både $U_j \times U_k$ og de pytagoreiske $(3,4,5)$-sektorene i Lean-modulen) oppfyller det uniforme gulvet $25(u \cdot v)^2 \ge \|u\|^2\|v\|^2$ ($\operatorname{diam}_F^2 \le \frac{48}{25} < 2$).
+  \item \textbf{Universell sperre for $1 \le \kappa < 3$:} For enhver $1 \le \kappa < 3$ har ingen av lukningene $\overline{A_{jk}}$ noe ortogonalt par. Ved kompakthet av $X_4 \cap H_\kappa$ gjelder $\inf_{P_u, P_v \in A_{jk}} \frac{|u \cdot v|}{\|u\|\|v\|} > 0$ for alle $j, k$, og dermed $b(X_4 \cap H_\kappa) \le 9$.
+  \item \textbf{Eksakt hengsel ved $\kappa = 3$:} Nøyaktig ved $\kappa = 3$ treffes $120^\circ$-randen i begge Clifford-faktorer samtidig av det ortogonale paret
+  \begin{equation}
+    u_* = \bigl(1,\, \sqrt{3},\, 0,\, \sqrt{2}\bigr)^\top \in H_3, \qquad
+    v_* = \bigl(1,\, -\sqrt{3},\, 0,\, \sqrt{2}\bigr)^\top \in H_3, \qquad
+    u_* \cdot v_* = 0,
+    \label{eq:no_add_hinge}
+  \end{equation}
+  med $\langle\zeta_\pm(P_{u_*}), \zeta_\pm(P_{v_*})\rangle = -4 = -\frac{1}{2}|\zeta_\pm(P_{u_*})||\zeta_\pm(P_{v_*})|$. For $\kappa = 4$ bryter heltallsparet $u_4 = (5, 0, 8, 3)^\top \perp v_4 = (-66, -1, 63, -58)^\top$ strengt inn under $120^\circ$ i begge faktorer samtidig.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Punkt~1 følger ved direkte utvidelse av \eqref{eq:no_add_zeta} sammen med $u_1^2 + u_2^2 = u_3^2 + u_4^2 = \rho_u^2$. I hver $120^\circ$-sektor $U_j$ er vinkelspennet mellom to vilkårlige stråler høyst $120^\circ$, så i $\overline{U_j}$ gjelder $\langle p, q \rangle \ge -\frac{1}{2}\|p\|\|q\|$. For punkt~2 antar jeg for motsigelse at $P_u, P_v \in \overline{A_{jk}}$ oppfyller $u \cdot v = 0$. Skriv $\hat{z}_1(u) = \rho_{u,1} e^{i\alpha_1}$, $\hat{z}_1(v) = \rho_{v,1} e^{i\alpha_2}$, $\hat{z}_2(u) = \rho_{u,2} e^{i\beta_1}$ og $\hat{z}_2(v) = \rho_{v,2} e^{i\beta_2}$. Ved symmetrien $(u_1, u_2) \leftrightarrow (u_4, u_3)$ kan jeg anta $\eta := \frac{\rho_{u,1}\rho_{v,1}}{\rho_{u,2}\rho_{v,2}} \ge 1$. Sett $\tilde{\theta} := \arccos|\cos(\alpha_1 - \alpha_2)| \in [0^\circ, 90^\circ]$ og $\tilde{\psi} := \arccos|\cos(\beta_1 - \beta_2)| \in [0^\circ, 90^\circ]$.
+
+Ortogonaliteten $u \cdot v = \rho_{u,1}\rho_{v,1}\cos(\alpha_1 - \alpha_2) + \rho_{u,2}\rho_{v,2}\cos(\beta_1 - \beta_2) = 0$ gir $\cos\tilde{\psi} = \eta\cos\tilde{\theta}$. Samtidig gir $\cos\Delta\phi_\pm \ge -\frac{1}{2}$ at $|\cos(\alpha_1 - \alpha_2)\cos(\beta_1 - \beta_2)| + |\sin(\alpha_1 - \alpha_2)\sin(\beta_1 - \beta_2)| \le \frac{1}{2}$, altså $\cos(\tilde{\theta} - \tilde{\psi}) \le \frac{1}{2}$. Dermed følger $\tilde{\theta} \ge \tilde{\psi} + 60^\circ$, som spesielt krever $\tilde{\psi} \in [0^\circ, 30^\circ)$ og $\tilde{\theta} \in [60^\circ, 90^\circ]$.
+
+På $H_\kappa$ gir \eqref{eq:no_add_cone} at $\rho_{u,1}^2(\kappa\cos^2\alpha_1 + \sin^2\alpha_1) = \rho_{u,2}^2(\cos^2\beta_1 + \kappa\sin^2\beta_1) \le \kappa\rho_{u,2}^2$, altså $\rho_{u,1}^2 / \rho_{u,2}^2 \le \frac{\kappa}{\kappa\cos^2\alpha_1 + \sin^2\alpha_1}$. Av den trigonometriske ulikheten
+\begin{align*}
+  (\kappa\cos^2\alpha_1 + \sin^2\alpha_1)(\kappa\cos^2\alpha_2 + \sin^2\alpha_2)
+  &= \kappa^2\cos^2\alpha_1\cos^2\alpha_2 + \sin^2\alpha_1\sin^2\alpha_2 \\
+  &\quad + \kappa(\cos^2\alpha_1\sin^2\alpha_2 + \sin^2\alpha_1\cos^2\alpha_2)
+  \ge \kappa\sin^2(\alpha_1 - \alpha_2)
+\end{align*}
+(fordi $(\kappa\cos\alpha_1\cos\alpha_2 + \sin\alpha_1\sin\alpha_2)^2 \ge 0$ gir tverrleddet $\kappa\sin^2\tilde{\theta}$) følger $\eta^2 \le \frac{\kappa}{\sin^2\tilde{\theta}}$, altså $\eta \le \frac{\sqrt{\kappa}}{\sin\tilde{\theta}}$. Innsatt i $\cos\tilde{\psi} = \eta\cos\tilde{\theta}$ får jeg
+\[
+  \sqrt{\kappa} \ge \tan\tilde{\theta}\,\cos\tilde{\psi} \ge \tan(\tilde{\psi} + 60^\circ)\cos\tilde{\psi}
+  = \frac{\sin\tilde{\psi} + \sqrt{3}\cos\tilde{\psi}}{\cos\tilde{\psi} - \sqrt{3}\sin\tilde{\psi}}\,\cos\tilde{\psi}.
+\]
+For $\tilde{\psi} \in [0^\circ, 30^\circ)$ er nevneren positiv, og etter multiplikasjon med nevneren blir $\tan(\tilde{\psi} + 60^\circ)\cos\tilde{\psi} \ge \sqrt{3}$ ekvivalent med $(3 + \cos\tilde{\psi})\sin\tilde{\psi} \ge \sqrt{3}\cos\tilde{\psi}(1 - \cos\tilde{\psi})$, som holder fordi $3 + \cos\tilde{\psi} \ge 3 > \sqrt{3}$ og $\sin\tilde{\psi} \ge 1 - \cos\tilde{\psi} \ge \cos\tilde{\psi}(1 - \cos\tilde{\psi})$ på $[0^\circ, 30^\circ)$. Dermed må $\kappa \ge 3$, i motsigelse med $1 \le \kappa < 3$. Punkt~3 kontrolleres direkte: $u_* = (1, \sqrt{3}, 0, \sqrt{2})^\top$ og $v_* = (1, -\sqrt{3}, 0, \sqrt{2})^\top$ oppfyller $3(2 - 1) = 3 - 0$ og $u_* \cdot v_* = 1 - 3 + 0 + 2 = 0$. Fra \eqref{eq:no_add_zeta} har $u_*$ Gau\ss{}-koordinatene $\hat{z}_1 = 1 + i\sqrt{3}$ ($\rho_{u_*,1} = 2$) og $\hat{z}_2 = i\sqrt{2}$ ($\rho_{u_*,2} = \sqrt{2}$), som gir $\zeta_+(P_{u_*}) = -\sqrt{6} + i\sqrt{2}$ og $\zeta_-(P_{u_*}) = \sqrt{6} + i\sqrt{2}$. Tilsvarende for $v_*$ får jeg $\zeta_+(P_{v_*}) = \sqrt{6} + i\sqrt{2}$ og $\zeta_-(P_{v_*}) = -\sqrt{6} + i\sqrt{2}$, slik at $\langle\zeta_\pm(P_{u_*}), \zeta_\pm(P_{v_*})\rangle = -6 + 2 = -4 = -\frac{1}{2}(2\sqrt{2})^2$.
+\end{proof}
+
+% ----------------------------- Seksjon 4 ----------------------------------
+\section{Sekskantdekket over \texorpdfstring{$\mathbb{Z}[\sqrt{3}]$}{Z[sqrt(3)]} for \texorpdfstring{$\kappa \ge \frac{29}{10}$}{kappa >= 29/10} og liming over \texorpdfstring{$[\frac{29}{10}, 3)$}{[29/10, 3)}}
+
+\keybox{Med det entydige løftet $\tilde{u}$ over $(u_1, u_4, u_2, u_3)$ lukker de åtte mengdene $B_0, \dots, B_5, P_+, P_-$ hele halvlinjen $\kappa \ge \frac{29}{10}$ uten unntak på $u_1 = 0$. Dermed overlapper $\mathbb{Z}[i]$- og $\mathbb{Z}[\sqrt{3}]$-dekkene direkte over $[\frac{29}{10}, 3)$ uten ett eneste indeksbytte.}
+
+Sett $r_u := \sqrt{u_2^2 + u_3^2}$ og $s_u := \sqrt{u_1^2 + u_4^2}$, slik at $r_u^2 + s_u^2 = \|u\|^2$ og $|u_4^2 - u_1^2| = |u_2^2 - u_3^2|/\kappa \le r_u^2 / \kappa$ på $H_\kappa$. For hver $P_u \in X_4$ velger jeg $\tilde{u} = (\tilde{u}_1, \tilde{u}_2, \tilde{u}_3, \tilde{u}_4) \in \{+u, -u\}$ slik at den første ikke-null koordinaten i rekkefølgen $(u_1, u_4, u_2, u_3)$ er strengt positiv. Da er alltid $\tilde{u}_1 \ge 0$, $|\tilde{u} \cdot \tilde{v}| = |u \cdot v|$, og i polkappene (der $u_1 u_4 \neq 0$) er automatisk $\tilde{u}_1 = |u_1| > 0$.
+
+For $\kappa \ge \frac{29}{10}$ partisjonerer jeg $X_4 \cap H_\kappa$ i åtte parvis disjunkte mengder $B_0, \dots, B_5, P_+, P_-$:
+\begin{itemize}
+  \item \textbf{Beltet ($21 r_u^2 \ge 10\|u\|^2$):} Her er $(\tilde{u}_2, \tilde{u}_3) \neq (0, 0)$. Hele sirkelen for $(\tilde{u}_2, \tilde{u}_3)$ deles i seks halvåpne $60^\circ$-sektorer $B_0, \dots, B_5$ avgrenset av de tre rotfrie $\mathbb{Z}[\sqrt{3}]$-linjene $\tilde{u}_3 = 0$ og $3\tilde{u}_2^2 = \tilde{u}_3^2$: for øvre halvsirkel ($\tilde{u}_3 > 0 \lor (\tilde{u}_3 = 0 \land \tilde{u}_2 > 0)$) gir $\tilde{u}_2 > 0 \land 3\tilde{u}_2^2 > \tilde{u}_3^2$ sektor $B_0$, $3\tilde{u}_2^2 \le \tilde{u}_3^2$ gir $B_1$, og $\tilde{u}_2 < 0 \land 3\tilde{u}_2^2 > \tilde{u}_3^2$ gir $B_2$; nedre halvsirkel deles antipodalt til $B_3, B_4, B_5$.
+  \item \textbf{Polkappene ($21 s_u^2 > 11\|u\|^2$):} Her er $u_1 u_4 \neq 0$, slik at $\tilde{u}_1 > 0$ og $\tilde{u}_4 \neq 0$. Jeg setter
+  \[
+    P_\pm := \bigl\{ P_u \in X_4 \cap H_\kappa : 21 s_u^2 > 11\|u\|^2,\; \pm \tilde{u}_4 > 0 \bigr\},
+  \]
+  som ekvivalent kjennetegnes antipode-invariant ved $\operatorname{sgn}(u_1 u_4) = \pm 1$.
+\end{itemize}
+
+\begin{lemma}[Rotfrie skranker for $\kappa \ge \frac{29}{10}$ og skjerpet grense for $\kappa \ge 3$]
+\label{lem:no_add_z3}
+La $P_u, P_v \in X_4 \cap H_\kappa$ tilhøre samme mengde blant $B_0, \dots, B_5, P_+, P_-$.
+\begin{enumerate}
+  \item \textbf{For alle $\kappa \ge \frac{29}{10}$:}
+  \begin{align*}
+    \text{På } P_\pm&\colon\; 41\,209\,(u \cdot v)^2 > 16\,\|u\|^2\|v\|^2
+      &&\Bigl(|u\cdot v| > \tfrac{4}{203}\|u\|\|v\|\Bigr), \\
+    \text{på } B_j&\colon\; 5\,934\,096\,(u \cdot v)^2 \ge \|u\|^2\|v\|^2
+      &&\Bigl(\tilde{u}\cdot\tilde{v} \ge \tfrac{1}{2\,436}\|u\|\|v\|\Bigr).
+  \end{align*}
+  \item \textbf{Skjerpet for alle $\kappa \ge 3$:}
+  \begin{align*}
+    \text{På } P_\pm&\colon\; 3\,969\,(u \cdot v)^2 > \|u\|^2\|v\|^2
+      &&\Bigl(|u\cdot v| > \tfrac{1}{63}\|u\|\|v\|\Bigr), \\
+    \text{på } B_j&\colon\; 35\,721\,(u \cdot v)^2 \ge \|u\|^2\|v\|^2
+      &&\Bigl(\tilde{u}\cdot\tilde{v} \ge \tfrac{1}{189}\|u\|\|v\|\Bigr).
+  \end{align*}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Polkappene ($P_\pm$).} Med $\tilde{u}$ og $\tilde{v}$ i samme polkappe er $\tilde{u}_1, \tilde{v}_1 > 0$ og $\tilde{u}_4 \tilde{v}_4 > 0$, slik at alle ledd i $\tilde{u}_1\tilde{v}_1 + \tilde{u}_4\tilde{v}_4$ er positive. For $\kappa \ge \frac{29}{10}$ gir $s_u^2 > \frac{11}{21}\|u\|^2$ og $r_u^2 < \frac{10}{21}\|u\|^2$ at $|\tilde{u}_4^2 - \tilde{u}_1^2| \le \frac{10}{29} r_u^2 < \frac{100}{609}\|u\|^2$, mens $s_u^2 > \frac{319}{609}\|u\|^2$. Av $4\tilde{u}_1^2\tilde{u}_4^2 = s_u^4 - (\tilde{u}_4^2 - \tilde{u}_1^2)^2$ får jeg
+\[
+  4\tilde{u}_1^2\tilde{u}_4^2 > \frac{319^2 - 100^2}{609^2}\,\|u\|^4 = \frac{91\,761}{609^2}\,\|u\|^4 > \frac{91\,204}{609^2}\,\|u\|^4 = \left(\frac{302}{609}\,\|u\|^2\right)^2,
+\]
+og dermed $2|\tilde{u}_1\tilde{u}_4| > \frac{302}{609}\|u\|^2$. AM--GM på $\tilde{u}_1\tilde{v}_1 + \tilde{u}_4\tilde{v}_4$ gir $\tilde{u}_1\tilde{v}_1 + \tilde{u}_4\tilde{v}_4 > \frac{302}{609}\|u\|\|v\|$, mens Cauchy--Schwarz på $(\tilde{u}_2, \tilde{u}_3)$ gir $|\tilde{u}_2\tilde{v}_2 + \tilde{u}_3\tilde{v}_3| \le r_u r_v < \frac{10}{21}\|u\|\|v\| = \frac{290}{609}\|u\|\|v\|$. Differansen $\frac{302 - 290}{609} = \frac{12}{609} = \frac{4}{203}$ gir $41\,209(u\cdot v)^2 > 16\|u\|^2\|v\|^2$. For $\kappa \ge 3$ gir samme regning $33^2 - 10^2 = 989 > 961 = 31^2$ og $\frac{31 - 30}{63} = \frac{1}{63}$.
+
+\emph{Beltet ($B_0, \dots, B_5$).} I hver $60^\circ$-sektor $B_j$ gjelder $\tilde{u}_2\tilde{v}_2 + \tilde{u}_3\tilde{v}_3 \ge \frac{1}{2} r_u r_v$, og siden $\tilde{u}_1, \tilde{v}_1 \ge 0$ (inkludert nullmengden $u_1 = 0$), er $\tilde{u}_1\tilde{v}_1 \ge 0$. Hvis $\tilde{u}_4\tilde{v}_4 \ge 0$, blir $\tilde{u}\cdot\tilde{v} \ge \frac{1}{2} r_u r_v \ge \frac{5}{21}\|u\|\|v\|$, som ligger langt over begge skrankene. Jeg antar derfor $\tilde{u}_4\tilde{v}_4 < 0$.
+
+I midtsektorene $B_1$ og $B_4$ er $\tilde{u}_3^2 \ge 3\tilde{u}_2^2 \ge \tilde{u}_2^2$, så \eqref{eq:no_add_cone} gir $\tilde{u}_1^2 - \tilde{u}_4^2 = (\tilde{u}_3^2 - \tilde{u}_2^2)/\kappa \ge 0$, altså $|\tilde{u}_4| \le \tilde{u}_1$. Tilsvarende for $\tilde{v}$, så $\tilde{u}_1\tilde{v}_1 + \tilde{u}_4\tilde{v}_4 \ge \tilde{u}_1\tilde{v}_1 - |\tilde{u}_4||\tilde{v}_4| \ge 0$, og $\tilde{u}\cdot\tilde{v} \ge \frac{5}{21}\|u\|\|v\|$.
+
+I sidesektorene $B_0, B_2, B_3, B_5$ gir $10(\tilde{u}_1^2 + \tilde{u}_4^2) \le 11 r_u^2$ og $\tilde{u}_4^2 - \tilde{u}_1^2 \le \frac{10}{29} r_u^2$ (for $\kappa \ge \frac{29}{10}$) kombinert at
+\[
+  580\,\tilde{u}_4^2 = 290(\tilde{u}_1^2 + \tilde{u}_4^2) + 290(\tilde{u}_4^2 - \tilde{u}_1^2) \le 319\,r_u^2 + 100\,r_u^2 = 419\,r_u^2.
+\]
+Setter jeg $t_u := 580\tilde{u}_4^2 - 200 r_u^2 \in [0, 219 r_u^2]$ og $t_v := 580\tilde{v}_4^2 - 200 r_v^2 \in [0, 219 r_v^2]$, gir den eksakte polynomidentiteten i \texttt{BorsukKappa3ClosureAndAsymmetric220.lean} at $1\,682(|\tilde{u}_4\tilde{v}_4| - \tilde{u}_1\tilde{v}_1)^2 \le 419\,r_u^2 r_v^2$. Multiplikasjon med $800$ gir
+\[
+  \bigl(1\,160(|\tilde{u}_4\tilde{v}_4| - \tilde{u}_1\tilde{v}_1)\bigr)^2 \le 335\,200\,r_u^2 r_v^2 < 335\,241\,r_u^2 r_v^2 = 579^2\,r_u^2 r_v^2,
+\]
+mens $580\,r_u r_v \le 1\,160(\tilde{u}_2\tilde{v}_2 + \tilde{u}_3\tilde{v}_3)$. Subtraksjon gir $\tilde{u}\cdot\tilde{v} \ge \frac{580 - 579}{1\,160} r_u r_v \ge \frac{1}{1\,160}\cdot\frac{10}{21}\|u\|\|v\| = \frac{1}{2\,436}\|u\|\|v\|$, altså $5\,934\,096(u\cdot v)^2 \ge \|u\|^2\|v\|^2$. For $\kappa \ge 3$ gir det tilsvarende forholdet $9 \cdot 20 \cdot 43 = 7\,740 < 7\,744 = 88^2$ skranken $\frac{45 - 44}{90}\cdot\frac{10}{21} = \frac{1}{189}$, maskinsjekket i Lean~4.37.1.
+\end{proof}
+
+\begin{theorem}[Sammenhengende lukking av $X_4 \cap H_\kappa$ for alle $\kappa \ge 1$]
+\label{thm:no_add_main}
+For enhver reell $\kappa \ge 1$ oppfyller det $8$-dimensjonale hyperplansnittet $X_4 \cap H_\kappa$ Borsuks skranke:
+\begin{equation}
+  b(X_4 \cap H_\kappa) \le 9 \quad (\kappa \ge 1),
+  \qquad
+  b(X_4 \cap H_\kappa) \le 8 \quad \bigl(\kappa \ge \tfrac{29}{10}\bigr).
+  \label{eq:no_add_main}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Proposisjon~\ref{prop:no_add_clifford} dekker $[1, 3)$ med $9$ biter, og Lemma~\ref{lem:no_add_z3} sammen med Proposisjon~\ref{prop:no_add_closure}(3) dekker $[\frac{29}{10}, \infty)$ med $8$ biter i nøyaktig samme koordinatlikning \eqref{eq:no_add_cone}. Overlappet $[\frac{29}{10}, 3)$ er ikke-tomt. (I tillegg senker det rasjonale $(3,2)$-dekket i \texttt{BorsukPfaffSO3AndSkewClosure.lean} $8$-biters-grensen helt ned til $\kappa \ge 2$.)
+\end{proof}
+
+\noindent\textbf{Merknad om $\kappa \ge 3$:} På hele halvlinjen $\kappa \ge 3$ skjerper Lemma~\ref{lem:no_add_z3}(2) polene til $> \frac{1}{63}$ og beltet til $\ge \frac{1}{189}$, og på $\kappa \ge 2$ gir $(3,2)$-skillet $8$ biter.
+
+% Figur: Overlapp langs kappa-aksen
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+  % Akse
+  \draw[-{Stealth[length=2.5mm]}, inkblack, line width=0.9pt] (0,0) -- (11.5,0) node[right] {$\kappa$};
+
+  % Merkepunkter
+  \foreach \x/\lab in {0.6/$1$, 3.6/$2$, 6.1/$\tfrac{29}{10}$, 7.1/$3$, 9.8/$4$}{
+    \draw[inkblack, line width=0.7pt] (\x,-0.12) -- (\x,0.12);
+    \node[below=3pt, inkblack] at (\x,-0.12) {\lab};
+  }
+
+  % Overlappsone [29/10, 3)
+  \fill[cTwo!20] (6.1,0.15) rectangle (7.1,1.38);
+  \draw[cTwo, dashed, line width=0.8pt] (6.1,0.15) -- (6.1,1.88);
+  \draw[cThree, dashed, line width=0.8pt] (7.1,0.15) -- (7.1,1.88);
+
+  % Gauss-Clifford [1, 3)
+  \draw[cOne, line width=3.2pt] (0.6,1.25) -- (7.02,1.25);
+  \fill[cOne] (0.6,1.25) circle (2.6pt);
+  \draw[cOne, fill=white, line width=1.1pt] (7.1,1.25) circle (2.6pt);
+  \node[cOne, anchor=south] at (3.05,1.35) {\textbf{Gau\ss{}--Clifford $\mathbb{Z}[i]$}: $9$ biter ($\hat{u}$, $\rho_{u,1}, \rho_{u,2}$)};
+
+  % Sekskantbeltet [29/10, inf)
+  \draw[-{Stealth[length=2.5mm]}, cFour, line width=3.2pt] (6.1,0.62) -- (11.1,0.62);
+  \fill[cFour] (6.1,0.62) circle (2.6pt);
+  \node[cFour, anchor=south] at (8.9,0.72) {\textbf{Sekskant $\mathbb{Z}[\sqrt{3}]$}: $8$ biter ($\tilde{u}$, $r_u, s_u$)};
+
+  % Hengseltekst og overlapp
+  \node[cTwo, font=\sffamily\scriptsize\bfseries, align=center] at (6.6,2.22) {overlapp\\$[\tfrac{29}{10}, 3)$};
+  \node[cThree, font=\sffamily\scriptsize, align=center] at (7.9,-0.98) {hengsel $\kappa = 3$: $u_* \perp v_*$\\($120^\circ$ i $\zeta_\pm$, skilt av $\tilde{u}_1$)};
+  \draw[cThree, -{Stealth[length=1.8mm]}, line width=0.7pt] (7.5,-0.68) -- (7.14,-0.16);
+\end{tikzpicture}
+\caption{Direkte sammenliming av Gau\ss{}--Clifford-$9$-dekket over $\mathbb{Z}[i]$ og sekskant-$8$-dekket over $\mathbb{Z}[\sqrt{3}]$ langs den felles likningen $\kappa(u_4^2 - u_1^2) = u_2^2 - u_3^2$. Begge bruker helt uavhengige symbolpar i overlappet $[\frac{29}{10}, 3)$.}
+\label{fig:no_add_overlap}
+\end{figure}
+
+% ----------------------------- Seksjon 5 ----------------------------------
+\section{Maskinverifisering og ikke-låne-grense}
+
+Tabell~\ref{tab:no_add_verify} oppsummerer de kjørbare heltalls- og kjernebevisene som følger dette tillegget i \texttt{borsuk-projector-}\allowbreak\texttt{separation}.
+
+\begin{table}[H]
+\centering
+\caption{Epistemisk grense og maskinkontroll for addendum v1.1 (21.~desember 2026).}
+\label{tab:no_add_verify}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.3cm} Y Y}
+\toprule
+\textbf{Nivå} & \textbf{Hva jeg beviser her} & \textbf{Hva som står utenfor / i \texttt{HOLD}} \\
+\midrule
+\texttt{L0} Lean~4.37.1 & \texttt{harmonized\_z3\_kappa\_29\_10\_}\allowbreak\texttt{full\_circle\_bounds} (og de $31$ foregående teoremene): kun [\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}], $0$ \texttt{sorryAx}, $0$ \texttt{ofReduceBool}. & Ingen påstand om komplekse qutrit-projektorer $\mathbb{CP}^2 \subset \mathbb{R}^8$ eller generell Borsuk i $4 \le d \le 8$. \\
+\texttt{L1} ISO~C11 & \texttt{borsuk\_kappa3\_closure\_}\allowbreak\texttt{asymmetric\_verify.c} trinn \texttt{S1}--\texttt{S5} (ren \texttt{int64\_t}, $0$ float, $0$ \texttt{div}/\texttt{idiv}, $0$ \texttt{\_\_int128}, \texttt{UBSan+ASan} grønn). & Programvare bekrefter endelige testgitter og tallidentiteter, ikke ekstern fagfellevurdering. \\
+\texttt{HOLD} & Komplekse sporløse hermiteske $3 \times 3$-projektorer i $\mathcal{H}_0(\mathbb{C}^3) \cong \mathbb{R}^8$ (\texttt{BORSUK\_8D = OPEN}). & Hviler åpent til egne sertifikater foreligger. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{verbatim}
+make verify
+make verify-lean
+\end{verbatim}
+
+\end{document}

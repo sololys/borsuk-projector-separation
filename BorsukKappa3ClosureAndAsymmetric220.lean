@@ -2113,8 +2113,651 @@ theorem asymmetric_2_2_0_high_skew_and_root_free_120_sectors
     (Int.mul_nonneg (Int.mul_nonneg (by omega : (0 : Int) ≤ 16) (sq_nonneg_k (l1 * l1))) (sq_nonneg_k (l2 + m4)))
   grind
 
+-- ===========================================================================
+-- 6. Harmonized kappa >= 29/10 hexagonal 8-cover with (u1, u4, u2, u3) lift
+-- ===========================================================================
+
+def firstPos1423 (u : Vec4Z) : Bool :=
+  if u.x0 != 0 then decide (0 < u.x0)
+  else if u.x3 != 0 then decide (0 < u.x3)
+  else if u.x1 != 0 then decide (0 < u.x1)
+  else if u.x2 != 0 then decide (0 < u.x2)
+  else false
+
+def tilde1423 (u : Vec4Z) : Vec4Z :=
+  if firstPos1423 u then u else neg4 u
+
+private theorem firstPos1423_neg (u : Vec4Z) (hnz : u ≠ ⟨0, 0, 0, 0⟩) :
+    firstPos1423 (neg4 u) = !(firstPos1423 u) := by
+  cases u with | mk x0 x1 x2 x3 =>
+  unfold firstPos1423 neg4
+  dsimp only
+  by_cases h0 : x0 = 0
+  · subst h0
+    by_cases h3 : x3 = 0
+    · subst h3
+      by_cases h1 : x1 = 0
+      · subst h1
+        have h2 : x2 ≠ 0 := fun h => hnz (by subst h; rfl)
+        have hb := bne_zero_neg x2 h2
+        rw [hb.1, hb.2]
+        by_cases h2p : 0 < x2
+        · rw [decide_eq_true h2p, decide_eq_false (show ¬(0 < -x2) by omega)]; rfl
+        · rw [decide_eq_false h2p, decide_eq_true (show 0 < -x2 by omega)]; rfl
+      · have hb := bne_zero_neg x1 h1
+        rw [hb.1, hb.2]
+        by_cases h1p : 0 < x1
+        · rw [decide_eq_true h1p, decide_eq_false (show ¬(0 < -x1) by omega)]; rfl
+        · rw [decide_eq_false h1p, decide_eq_true (show 0 < -x1 by omega)]; rfl
+    · have hb := bne_zero_neg x3 h3
+      rw [hb.1, hb.2]
+      by_cases h3p : 0 < x3
+      · rw [decide_eq_true h3p, decide_eq_false (show ¬(0 < -x3) by omega)]; rfl
+      · rw [decide_eq_false h3p, decide_eq_true (show 0 < -x3 by omega)]; rfl
+  · have hb := bne_zero_neg x0 h0
+    rw [hb.1, hb.2]
+    by_cases h0p : 0 < x0
+    · rw [decide_eq_true h0p, decide_eq_false (show ¬(0 < -x0) by omega)]; rfl
+    · rw [decide_eq_false h0p, decide_eq_true (show 0 < -x0 by omega)]; rfl
+
+private theorem tilde1423_neg (u : Vec4Z) : tilde1423 (neg4 u) = tilde1423 u := by
+  by_cases hz : u = ⟨0, 0, 0, 0⟩
+  · subst hz; decide
+  · unfold tilde1423
+    rw [firstPos1423_neg u hz, neg4_neg4_k u]
+    cases firstPos1423 u <;> rfl
+
+private theorem tilde1423_x0_nonneg (u : Vec4Z) : 0 ≤ (tilde1423 u).x0 := by
+  unfold tilde1423
+  by_cases h0 : u.x0 = 0
+  · split
+    · omega
+    · unfold neg4; dsimp only; omega
+  · have hb : (u.x0 != 0) = true := bne_iff_ne.mpr h0
+    unfold firstPos1423
+    rw [hb, ite_eq_left rfl]
+    by_cases h0p : 0 < u.x0
+    · rw [ite_eq_left (decide_eq_true h0p)]; omega
+    · rw [ite_eq_right (by rw [decide_eq_false h0p]; decide)]; unfold neg4; dsimp only; omega
+
+private theorem tilde1423_x0_pos_of_ne (u : Vec4Z) (hx0 : u.x0 ≠ 0) :
+    0 < (tilde1423 u).x0 ∧ (0 < (tilde1423 u).x3 ↔ 0 < u.x0 * u.x3) := by
+  have hb : (u.x0 != 0) = true := bne_iff_ne.mpr hx0
+  unfold tilde1423 firstPos1423
+  rw [hb, ite_eq_left rfl]
+  by_cases h0p : 0 < u.x0
+  · rw [ite_eq_left (decide_eq_true h0p)]
+    refine ⟨h0p, ⟨fun h3 => Int.mul_pos h0p h3, fun hm => ?_⟩⟩
+    rcases Int.le_total u.x3 0 with hle | hge
+    · have := Int.mul_nonpos_of_nonneg_of_nonpos (by omega : 0 ≤ u.x0) hle; omega
+    · rcases Int.lt_or_eq_of_le hge with hlt | heq
+      · exact hlt
+      · rw [← heq] at hm; simp at hm
+  · rw [ite_eq_right (by rw [decide_eq_false h0p]; decide)]
+    unfold neg4; dsimp only
+    have h0n : u.x0 < 0 := by omega
+    refine ⟨by omega, ⟨fun h3 => Int.mul_pos_of_neg_of_neg h0n (by omega), fun hm => ?_⟩⟩
+    rcases Int.le_total 0 u.x3 with hge | hle
+    · have := Int.mul_nonpos_of_nonpos_of_nonneg (by omega : u.x0 ≤ 0) hge; omega
+    · rcases Int.lt_or_eq_of_le hle with hlt | heq
+      · omega
+      · rw [heq] at hm; simp at hm
+
+private theorem tilde1423_norm (u : Vec4Z) : dot4 (tilde1423 u) (tilde1423 u) = dot4 u u := by
+  unfold tilde1423; split
+  · rfl
+  · exact dot4_neg_neg_k u u
+
+private theorem tilde1423_dot_sq (u v : Vec4Z) :
+    dot4 (tilde1423 u) (tilde1423 v) * dot4 (tilde1423 u) (tilde1423 v) =
+    dot4 u v * dot4 u v := by
+  unfold tilde1423; split <;> split
+  · rfl
+  · rw [dot4_neg_right_k]; grind
+  · rw [dot4_neg_left_k]; grind
+  · rw [dot4_neg_neg_k]
+
+def z3Harmonized8Color (u : Vec4Z) : Nat :=
+  let tu := tilde1423 u
+  if 11 * dot4 u u < 21 * (u.x0 * u.x0 + u.x3 * u.x3) then
+    if 0 < tu.x3 then 6 else 7
+  else if upperHalf2 tu.x1 tu.x2 then
+    rootFree60Sector3 tu.x1 tu.x2
+  else
+    3 + rootFree60Sector3 (-tu.x1) (-tu.x2)
+
+private theorem z3Harmonized8Color_lt_eight (u : Vec4Z) : z3Harmonized8Color u < 8 := by
+  unfold z3Harmonized8Color
+  dsimp only
+  split
+  · split <;> omega
+  · split
+    · have := rootFree60Sector3_lt_three (tilde1423 u).x1 (tilde1423 u).x2; omega
+    · have := rootFree60Sector3_lt_three (-(tilde1423 u).x1) (-(tilde1423 u).x2); omega
+
+private theorem z3Harmonized8Color_neg (u : Vec4Z) :
+    z3Harmonized8Color (neg4 u) = z3Harmonized8Color u := by
+  unfold z3Harmonized8Color
+  have hn : dot4 (neg4 u) (neg4 u) = dot4 u u := dot4_neg_neg_k u u
+  have hs : (neg4 u).x0 * (neg4 u).x0 + (neg4 u).x3 * (neg4 u).x3 =
+      u.x0 * u.x0 + u.x3 * u.x3 := by unfold neg4; grind
+  rw [tilde1423_neg u, hn, hs]
+
+private theorem z3_pole_single_bound_29_10 (p q : Int) (hq : 0 < q) (hpq : 29 * q ≤ 10 * p)
+    (u : Vec4Z)
+    (hu_eq : p * (u.x3 * u.x3 - u.x0 * u.x0) = q * (u.x1 * u.x1 - u.x2 * u.x2))
+    (hu_pos : 0 < dot4 u u)
+    (hu_cap : 11 * dot4 u u < 21 * (u.x0 * u.x0 + u.x3 * u.x3)) :
+    302 * dot4 u u < 1218 * (if 0 ≤ u.x0 * u.x3 then u.x0 * u.x3 else -(u.x0 * u.x3)) := by
+  let nu := dot4 u u
+  let su := u.x0 * u.x0 + u.x3 * u.x3
+  let ru := u.x1 * u.x1 + u.x2 * u.x2
+  let du := u.x3 * u.x3 - u.x0 * u.x0
+  have hnu_eq : nu = su + ru := by dsimp [nu, su, ru]; unfold dot4; omega
+  have hru_nn : 0 ≤ ru := by have := sq_nonneg_k u.x1; have := sq_nonneg_k u.x2; dsimp [ru]; omega
+  have hdu_bd : -10 * ru ≤ 29 * du ∧ 29 * du ≤ 10 * ru := by
+    have hp_pos : 0 < p := by omega
+    have h1 : p * (10 * ru - 29 * du) = (10 * p - 29 * q) * ru + 58 * q * (u.x2 * u.x2) := by
+      dsimp [ru, du]; grind
+    have h2 : p * (10 * ru + 29 * du) = (10 * p - 29 * q) * ru + 58 * q * (u.x1 * u.x1) := by
+      dsimp [ru, du]; grind
+    have h1_nn : 0 ≤ (10 * p - 29 * q) * ru + 58 * q * (u.x2 * u.x2) :=
+      Int.add_nonneg (Int.mul_nonneg (by omega) hru_nn)
+        (Int.mul_nonneg (by omega) (sq_nonneg_k u.x2))
+    have h2_nn : 0 ≤ (10 * p - 29 * q) * ru + 58 * q * (u.x1 * u.x1) :=
+      Int.add_nonneg (Int.mul_nonneg (by omega) hru_nn)
+        (Int.mul_nonneg (by omega) (sq_nonneg_k u.x1))
+    have ha := nonneg_of_mul_nonneg_pos_k p (10 * ru - 29 * du) hp_pos (by rw [h1]; exact h1_nn)
+    have hb := nonneg_of_mul_nonneg_pos_k p (10 * ru + 29 * du) hp_pos (by rw [h2]; exact h2_nn)
+    omega
+  have hdu_sq : 841 * (du * du) ≤ 100 * (ru * ru) := by
+    by_cases h0 : 0 ≤ 29 * du
+    · have := Int.mul_le_mul hdu_bd.2 hdu_bd.2 h0 (by omega); grind
+    · have := Int.mul_le_mul (by omega : -(29 * du) ≤ 10 * ru)
+        (by omega : -(29 * du) ≤ 10 * ru) (by omega) (by omega); grind
+  have h4u03 : 841 * (su * su) - 100 * (ru * ru) ≤ 3364 * ((u.x0 * u.x3) * (u.x0 * u.x3)) := by
+    have hid : 4 * ((u.x0 * u.x3) * (u.x0 * u.x3)) = su * su - du * du := by dsimp [su, du]; grind
+    omega
+  let e : Int := 21 * su - 11 * nu
+  have he_pos : 0 < e := by dsimp [e]; omega
+  have hpoly : 441 * (841 * (su * su) - 100 * (ru * ru)) =
+      91761 * (nu * nu) + 20502 * nu * e + 741 * (e * e) := by
+    have hsu_r : 21 * su = 11 * nu + e := by dsimp [e]; omega
+    have h1 : 441 * (841 * (su * su) - 100 * (ru * ru)) =
+        741 * ((21 * su) * (21 * su)) + 200 * (21 * nu) * (21 * su) - 100 * (21 * nu) * (21 * nu) := by
+      have : ru = nu - su := by omega
+      rw [this]; grind
+    rw [h1, hsu_r]; grind
+  have hsq_strict : (302 * nu) * (302 * nu) <
+      (1218 * (if 0 ≤ u.x0 * u.x3 then u.x0 * u.x3 else -(u.x0 * u.x3))) *
+      (1218 * (if 0 ≤ u.x0 * u.x3 then u.x0 * u.x3 else -(u.x0 * u.x3))) := by
+    have hmul := Int.mul_le_mul_of_nonneg_left h4u03 (by omega : (0 : Int) ≤ 441)
+    have hr : (1218 * (if 0 ≤ u.x0 * u.x3 then u.x0 * u.x3 else -(u.x0 * u.x3))) *
+        (1218 * (if 0 ≤ u.x0 * u.x3 then u.x0 * u.x3 else -(u.x0 * u.x3))) =
+        441 * (3364 * ((u.x0 * u.x3) * (u.x0 * u.x3))) := by
+      calc _ = 1483524 * ((if 0 ≤ u.x0 * u.x3 then u.x0 * u.x3 else -(u.x0 * u.x3)) *
+                          (if 0 ≤ u.x0 * u.x3 then u.x0 * u.x3 else -(u.x0 * u.x3))) := by grind
+        _ = 1483524 * ((u.x0 * u.x3) * (u.x0 * u.x3)) := by rw [iabs_sq_k]
+        _ = 441 * (3364 * ((u.x0 * u.x3) * (u.x0 * u.x3))) := by grind
+    have hp1 : 0 < 20502 * nu * e := Int.mul_pos (Int.mul_pos (by omega) hu_pos) he_pos
+    have hn2 : 0 ≤ 741 * (e * e) := Int.mul_nonneg (by omega) (sq_nonneg_k e)
+    have hn3 : 0 ≤ 557 * (nu * nu) := Int.mul_nonneg (by omega) (sq_nonneg_k nu)
+    have hl : (302 * nu) * (302 * nu) = 91204 * (nu * nu) := by grind
+    omega
+  exact sq_lt_imp_lt_k (302 * nu) _ (Int.mul_nonneg (by omega) (by omega))
+    (Int.mul_nonneg (by omega) (iabs_nonneg_k _)) hsq_strict
+
+private theorem z3_belt_side_bounds_29_10 (p q : Int) (hq : 0 < q) (hpq : 29 * q ≤ 10 * p)
+    (w : Vec4Z)
+    (hw_eq : p * (w.x3 * w.x3 - w.x0 * w.x0) = q * (w.x1 * w.x1 - w.x2 * w.x2))
+    (hw_belt : 21 * (w.x0 * w.x0 + w.x3 * w.x3) ≤ 11 * dot4 w w) :
+    29 * (w.x3 * w.x3 - w.x0 * w.x0) ≤ 10 * (w.x1 * w.x1 + w.x2 * w.x2) ∧
+    580 * (w.x3 * w.x3) ≤ 419 * (w.x1 * w.x1 + w.x2 * w.x2) := by
+  let ru := w.x1 * w.x1 + w.x2 * w.x2
+  have hru_nn : 0 ≤ ru := by have := sq_nonneg_k w.x1; have := sq_nonneg_k w.x2; dsimp [ru]; omega
+  have hsu_bd : 10 * (w.x0 * w.x0 + w.x3 * w.x3) ≤ 11 * ru := by
+    unfold dot4 at hw_belt; dsimp [ru]; omega
+  have hp_pos : 0 < p := by omega
+  have hdiff_ru : 29 * (w.x3 * w.x3 - w.x0 * w.x0) ≤ 10 * ru := by
+    have h1 : p * (10 * ru - 29 * (w.x3 * w.x3 - w.x0 * w.x0)) =
+        (10 * p - 29 * q) * ru + 58 * q * (w.x2 * w.x2) := by dsimp [ru]; grind
+    have h1_nn : 0 ≤ (10 * p - 29 * q) * ru + 58 * q * (w.x2 * w.x2) :=
+      Int.add_nonneg (Int.mul_nonneg (by omega) hru_nn)
+        (Int.mul_nonneg (by omega) (sq_nonneg_k w.x2))
+    have ha := nonneg_of_mul_nonneg_pos_k p _ hp_pos (by rw [h1]; exact h1_nn)
+    omega
+  exact ⟨hdiff_ru, by omega⟩
+
+private theorem z3_belt_mid_neg_bound_29_10 (p q : Int) (hq : 0 < q) (hpq : 29 * q ≤ 10 * p)
+    (w : Vec4Z)
+    (hw_eq : p * (w.x3 * w.x3 - w.x0 * w.x0) = q * (w.x1 * w.x1 - w.x2 * w.x2))
+    (hw_mid : 3 * (w.x1 * w.x1) ≤ w.x2 * w.x2) :
+    w.x3 * w.x3 ≤ w.x0 * w.x0 := by
+  have hsub : p * (w.x0 * w.x0 - w.x3 * w.x3) = q * (w.x2 * w.x2 - w.x1 * w.x1) := by grind
+  have h12 : w.x1 * w.x1 ≤ w.x2 * w.x2 := by have := sq_nonneg_k w.x1; omega
+  have := nonneg_of_mul_nonneg_pos_k p (w.x0 * w.x0 - w.x3 * w.x3) (by omega)
+    (by rw [hsub]; exact Int.mul_nonneg (by omega) (by omega))
+  omega
+
+private theorem z3_belt_key_lemma_29_10 (Ku Kv a b c d : Int)
+    (hKu : 0 < Ku) (hKv : 0 < Kv)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d)
+    (hBA : 29 * (b * b - a * a) ≤ 10 * Ku) (hDC : 29 * (d * d - c * c) ≤ 10 * Kv)
+    (hBbd : 580 * (b * b) ≤ 419 * Ku) (hDbd : 580 * (d * d) ≤ 419 * Kv)
+    (hpos : a * c ≤ b * d) :
+    1682 * ((b * d - a * c) * (b * d - a * c)) ≤ 419 * (Ku * Kv) := by
+  let M : Int := Ku * Kv
+  have hM_pos : 0 < M := Int.mul_pos hKu hKv
+  by_cases hBsmall : 29 * (b * b) ≤ 10 * Ku
+  · have h1 : (b * d - a * c) * (b * d - a * c) ≤ (b * b) * (d * d) := by
+      have hle : b * d - a * c ≤ b * d := by have := Int.mul_nonneg ha hc; omega
+      have := Int.mul_le_mul hle hle (by omega) (Int.mul_nonneg hb hd); grind
+    have hm := Int.mul_le_mul hBsmall hDbd (Int.mul_nonneg (by omega) (sq_nonneg_k d)) (by omega)
+    have : 10 * (1682 * ((b * b) * (d * d))) = (29 * (b * b)) * (580 * (d * d)) := by grind
+    have : (10 * Ku) * (419 * Kv) = 10 * (419 * M) := by dsimp [M]; grind
+    have := nonneg_of_mul_nonneg_pos_k 10
+      (419 * M - 1682 * ((b * d - a * c) * (b * d - a * c))) (by omega) (by omega)
+    omega
+  by_cases hDsmall : 29 * (d * d) ≤ 10 * Kv
+  · have h1 : (b * d - a * c) * (b * d - a * c) ≤ (b * b) * (d * d) := by
+      have hle : b * d - a * c ≤ b * d := by have := Int.mul_nonneg ha hc; omega
+      have := Int.mul_le_mul hle hle (by omega) (Int.mul_nonneg hb hd); grind
+    have hm := Int.mul_le_mul hBbd hDsmall (Int.mul_nonneg (by omega) (sq_nonneg_k d)) (by omega)
+    have : 10 * (1682 * ((b * b) * (d * d))) = (580 * (b * b)) * (29 * (d * d)) := by grind
+    have : (419 * Ku) * (10 * Kv) = 10 * (419 * M) := by dsimp [M]; grind
+    have := nonneg_of_mul_nonneg_pos_k 10
+      (419 * M - 1682 * ((b * d - a * c) * (b * d - a * c))) (by omega) (by omega)
+    omega
+  let tu : Int := 580 * (b * b) - 200 * Ku
+  let tv : Int := 580 * (d * d) - 200 * Kv
+  let A0 : Int := Ku * tv
+  let B0 : Int := Kv * tu
+  let W : Int := tu * tv
+  let qs : Int := 336400 * ((b * b) * (d * d))
+  let ps : Int := 336400 * ((a * a) * (c * c))
+  have htu_bds : 0 ≤ tu ∧ tu ≤ 219 * Ku := by dsimp [tu]; omega
+  have htv_bds : 0 ≤ tv ∧ tv ≤ 219 * Kv := by dsimp [tv]; omega
+  have hA0_bds : 0 ≤ A0 ∧ A0 ≤ 219 * M := by
+    refine ⟨Int.mul_nonneg (by omega) htv_bds.1, ?_⟩
+    have := Int.mul_le_mul_of_nonneg_left htv_bds.2 (by omega : 0 ≤ Ku); dsimp [A0, M]; grind
+  have hB0_bds : 0 ≤ B0 ∧ B0 ≤ 219 * M := by
+    refine ⟨Int.mul_nonneg (by omega) htu_bds.1, ?_⟩
+    have := Int.mul_le_mul_of_nonneg_left htu_bds.2 (by omega : 0 ≤ Kv); dsimp [B0, M]; grind
+  have hW_nn : 0 ≤ W := Int.mul_nonneg htu_bds.1 htv_bds.1
+  have hW_le_ps : W ≤ ps := by
+    have h1 : tu ≤ 580 * (a * a) := by dsimp [tu]; omega
+    have h2 : tv ≤ 580 * (c * c) := by dsimp [tv]; omega
+    have := Int.mul_le_mul h1 h2 htv_bds.1 (Int.mul_nonneg (by omega) (sq_nonneg_k a))
+    dsimp [W, ps]; grind
+  have hps_le_qs : ps ≤ qs := by
+    have hsq : (a * c) * (a * c) ≤ (b * d) * (b * d) :=
+      Int.mul_le_mul hpos hpos (Int.mul_nonneg ha hc) (Int.mul_nonneg hb hd)
+    dsimp [ps, qs]; grind
+  have hqs_eq : qs = 40000 * M + 200 * (A0 + B0) + W := by
+    dsimp [qs, M, A0, B0, W, tu, tv]; grind
+  have hMW_eq : M * W = A0 * B0 := by dsimp [M, W, A0, B0]; grind
+  have hgoal_iff : qs + ps - 83800 * M ≤ 672800 * (a * b * c * d) →
+      1682 * ((b * d - a * c) * (b * d - a * c)) ≤ 419 * M := by
+    intro h
+    have h200 : 200 * (419 * M - 1682 * ((b * d - a * c) * (b * d - a * c))) =
+        672800 * (a * b * c * d) - (qs + ps - 83800 * M) := by dsimp [qs, ps]; grind
+    have := nonneg_of_mul_nonneg_pos_k 200 _ (by omega) (by rw [h200]; omega)
+    omega
+  by_cases hX : qs + ps - 83800 * M ≤ 0
+  · exact hgoal_iff (by
+      have := Int.mul_nonneg (Int.mul_nonneg (Int.mul_nonneg ha hb) hc) hd; omega)
+  · let Fbig (x : Int) : Int := 4 * qs * x - (qs + x - 83800 * M) * (qs + x - 83800 * M)
+    have hF_qs : 0 ≤ Fbig qs := by
+      have hid : Fbig qs = 83800 * M * (4 * qs - 83800 * M) := by dsimp [Fbig]; grind
+      rw [hid]; exact Int.mul_nonneg (by omega) (by omega)
+    let x0 : Int := if 83800 * M ≤ qs + W then W else 83800 * M - qs
+    have hx0_le_ps : x0 ≤ ps := by dsimp [x0]; split <;> omega
+    have hF_x0 : 0 ≤ Fbig x0 := by
+      dsimp [x0]
+      by_cases hsum : 83800 * M ≤ qs + W
+      · rw [ite_eq_left hsum]
+        have hF_W_eq : Fbig W =
+            400 * (100 * A0 * (219 * M - A0) + 100 * B0 * (219 * M - B0) +
+                   419 * M * W + 219 * M * (100 * (A0 + B0) + W - 21900 * M)) := by
+          dsimp [Fbig]
+          rw [hqs_eq]
+          have : A0 * B0 = M * W := hMW_eq.symm
+          grind
+        rw [hF_W_eq]
+        have t1 : 0 ≤ 100 * A0 * (219 * M - A0) :=
+          Int.mul_nonneg (Int.mul_nonneg (by omega) hA0_bds.1) (by omega)
+        have t2 : 0 ≤ 100 * B0 * (219 * M - B0) :=
+          Int.mul_nonneg (Int.mul_nonneg (by omega) hB0_bds.1) (by omega)
+        have t3 : 0 ≤ 419 * M * W :=
+          Int.mul_nonneg (Int.mul_nonneg (by omega) (by omega)) hW_nn
+        have t4 : 0 ≤ 219 * M * (100 * (A0 + B0) + W - 21900 * M) :=
+          Int.mul_nonneg (Int.mul_nonneg (by omega) (by omega)) (by omega)
+        omega
+      · rw [ite_eq_right hsum]
+        have hid : Fbig (83800 * M - qs) = 4 * qs * (83800 * M - qs) := by dsimp [Fbig]; grind
+        rw [hid]
+        exact Int.mul_nonneg (Int.mul_nonneg (by omega) (by omega)) (by omega)
+    have hF_ps : 0 ≤ Fbig ps := by
+      have hconv : (qs - x0) * Fbig ps =
+          (qs - ps) * Fbig x0 + (ps - x0) * Fbig qs + (qs - ps) * (ps - x0) * (qs - x0) := by
+        dsimp [Fbig]; grind
+      by_cases hqx : qs = x0
+      · have : ps = qs := by omega
+        rw [this]; exact hF_qs
+      · have hrhs : 0 ≤ (qs - ps) * Fbig x0 + (ps - x0) * Fbig qs +
+            (qs - ps) * (ps - x0) * (qs - x0) :=
+          Int.add_nonneg
+            (Int.add_nonneg (Int.mul_nonneg (by omega) hF_x0) (Int.mul_nonneg (by omega) hF_qs))
+            (Int.mul_nonneg (Int.mul_nonneg (by omega) (by omega)) (by omega))
+        exact nonneg_of_mul_nonneg_pos_k (qs - x0) (Fbig ps) (by omega) (by omega)
+    have h4qp : (qs + ps - 83800 * M) * (qs + ps - 83800 * M) ≤
+        (672800 * (a * b * c * d)) * (672800 * (a * b * c * d)) := by
+      have hqp_eq : (672800 * (a * b * c * d)) * (672800 * (a * b * c * d)) = 4 * qs * ps := by
+        dsimp [qs, ps]; grind
+      dsimp [Fbig] at hF_ps; omega
+    have hle := sq_le_imp_le_k (qs + ps - 83800 * M) (672800 * (a * b * c * d)) (by omega)
+      (Int.mul_nonneg (by omega) (Int.mul_nonneg (Int.mul_nonneg (Int.mul_nonneg ha hb) hc) hd)) h4qp
+    exact hgoal_iff (by omega)
+
+theorem harmonized_z3_kappa_29_10_full_circle_bounds (p q : Int) (u v : Vec4Z) :
+    tilde1423 (neg4 u) = tilde1423 u ∧
+    0 ≤ (tilde1423 u).x0 ∧
+    z3Harmonized8Color u < 8 ∧
+    z3Harmonized8Color (neg4 u) = z3Harmonized8Color u ∧
+    ((0 < q ∧ 29 * q ≤ 10 * p ∧
+      0 < dot4 u u ∧ 0 < dot4 v v ∧
+      p * (u.x3 * u.x3 - u.x0 * u.x0) = q * (u.x1 * u.x1 - u.x2 * u.x2) ∧
+      p * (v.x3 * v.x3 - v.x0 * v.x0) = q * (v.x1 * v.x1 - v.x2 * v.x2) ∧
+      z3Harmonized8Color u = z3Harmonized8Color v) →
+      if 11 * dot4 u u < 21 * (u.x0 * u.x0 + u.x3 * u.x3) then
+        16 * (dot4 u u * dot4 v v) < 41209 * (dot4 u v * dot4 u v)
+      else
+        dot4 u u * dot4 v v ≤ 5934096 * (dot4 u v * dot4 u v)) := by
+  refine ⟨tilde1423_neg u, tilde1423_x0_nonneg u, z3Harmonized8Color_lt_eight u,
+          z3Harmonized8Color_neg u, ?_⟩
+  intro ⟨hq, hpq, hu_pos, hv_pos, hu_eq, hv_eq, hSame⟩
+  let tu := tilde1423 u
+  let tv := tilde1423 v
+  have htu_n : dot4 tu tu = dot4 u u := tilde1423_norm u
+  have htv_n : dot4 tv tv = dot4 v v := tilde1423_norm v
+  have hdot_sq : dot4 tu tv * dot4 tu tv = dot4 u v * dot4 u v := tilde1423_dot_sq u v
+  have htu_eq : p * (tu.x3 * tu.x3 - tu.x0 * tu.x0) = q * (tu.x1 * tu.x1 - tu.x2 * tu.x2) := by
+    dsimp [tu]; unfold tilde1423; split
+    · exact hu_eq
+    · unfold neg4; grind
+  have htv_eq : p * (tv.x3 * tv.x3 - tv.x0 * tv.x0) = q * (tv.x1 * tv.x1 - tv.x2 * tv.x2) := by
+    dsimp [tv]; unfold tilde1423; split
+    · exact hv_eq
+    · unfold neg4; grind
+  by_cases hu_cap : 11 * dot4 u u < 21 * (u.x0 * u.x0 + u.x3 * u.x3)
+  · rw [ite_eq_left hu_cap]
+    have hv_cap : 11 * dot4 v v < 21 * (v.x0 * v.x0 + v.x3 * v.x3) := by
+      by_cases hvc : 11 * dot4 v v < 21 * (v.x0 * v.x0 + v.x3 * v.x3)
+      · exact hvc
+      · unfold z3Harmonized8Color at hSame
+        rw [ite_eq_left hu_cap, ite_eq_right hvc] at hSame
+        have hL : 6 ≤ (if 0 < (tilde1423 u).x3 then 6 else 7) := by split <;> omega
+        have hR : (if upperHalf2 (tilde1423 v).x1 (tilde1423 v).x2 then
+            rootFree60Sector3 (tilde1423 v).x1 (tilde1423 v).x2
+            else 3 + rootFree60Sector3 (-(tilde1423 v).x1) (-(tilde1423 v).x2)) < 6 := by
+          split
+          · have := rootFree60Sector3_lt_three (tilde1423 v).x1 (tilde1423 v).x2; omega
+          · have := rootFree60Sector3_lt_three (-(tilde1423 v).x1) (-(tilde1423 v).x2); omega
+        omega
+    have hu_b := z3_pole_single_bound_29_10 p q hq hpq u hu_eq hu_pos hu_cap
+    have hv_b := z3_pole_single_bound_29_10 p q hq hpq v hv_eq hv_pos hv_cap
+    have hu03_ne : u.x0 * u.x3 ≠ 0 := by
+      intro hz; rw [hz] at hu_b; simp at hu_b; omega
+    have hv03_ne : v.x0 * v.x3 ≠ 0 := by
+      intro hz; rw [hz] at hv_b; simp at hv_b; omega
+    have hu0_ne : u.x0 ≠ 0 := fun hz => hu03_ne (by simp [hz])
+    have hv0_ne : v.x0 ≠ 0 := fun hz => hv03_ne (by simp [hz])
+    have htu_s := tilde1423_x0_pos_of_ne u hu0_ne
+    have htv_s := tilde1423_x0_pos_of_ne v hv0_ne
+    have hsgn3 : (0 < tu.x3) ↔ (0 < tv.x3) := by
+      unfold z3Harmonized8Color at hSame
+      rw [ite_eq_left hu_cap, ite_eq_left hv_cap] at hSame
+      change (if 0 < tu.x3 then 6 else 7) = (if 0 < tv.x3 then 6 else 7) at hSame
+      by_cases h1 : 0 < tu.x3 <;> by_cases h2 : 0 < tv.x3 <;> simp_all <;> omega
+    have hsgn : (if 0 ≤ u.x0 * u.x3 then (0 : Nat) else 1) =
+        (if 0 ≤ v.x0 * v.x3 then 0 else 1) := by
+      by_cases h1 : 0 < u.x0 * u.x3
+      · have h2 : 0 < v.x0 * v.x3 := htv_s.2.mp (hsgn3.mp (htu_s.2.mpr h1))
+        simp [show 0 ≤ u.x0 * u.x3 by omega, show 0 ≤ v.x0 * v.x3 by omega]
+      · have h2 : ¬(0 < v.x0 * v.x3) := fun hp => h1 (htu_s.2.mp (hsgn3.mpr (htv_s.2.mpr hp)))
+        simp [show ¬(0 ≤ u.x0 * u.x3) by omega, show ¬(0 ≤ v.x0 * v.x3) by omega]
+    let A : Int := 609 * (if 0 ≤ u.x0 * v.x0 + u.x3 * v.x3 then u.x0 * v.x0 + u.x3 * v.x3 else -(u.x0 * v.x0 + u.x3 * v.x3))
+    let B : Int := 609 * (if 0 ≤ u.x1 * v.x1 + u.x2 * v.x2 then u.x1 * v.x1 + u.x2 * v.x2 else -(u.x1 * v.x1 + u.x2 * v.x2))
+    have hcross_nn : 0 ≤ (u.x0 * v.x0) * (u.x3 * v.x3) := by
+      have : (u.x0 * v.x0) * (u.x3 * v.x3) = (u.x0 * u.x3) * (v.x0 * v.x3) := by grind
+      rw [this]; exact abs_prod_nonneg_k _ _ hsgn
+    have hA2 : 91204 * (dot4 u u * dot4 v v) < A * A := by
+      have hm_u : 0 < (if 0 ≤ u.x0 * u.x3 then u.x0 * u.x3 else -(u.x0 * u.x3)) :=
+        pos_of_mul_pos_pos_k 1218 _ (by omega)
+          (by have := Int.mul_pos (show (0 : Int) < 302 by omega) hu_pos; omega)
+      have hm_v : 0 < (if 0 ≤ v.x0 * v.x3 then v.x0 * v.x3 else -(v.x0 * v.x3)) :=
+        pos_of_mul_pos_pos_k 1218 _ (by omega)
+          (by have := Int.mul_pos (show (0 : Int) < 302 by omega) hv_pos; omega)
+      have hm1 := Int.mul_lt_mul_of_pos_left hv_b (Int.mul_pos (show (0 : Int) < 302 by omega) hu_pos)
+      have hm2 := Int.mul_lt_mul_of_pos_right hu_b (Int.mul_pos (show (0 : Int) < 1218 by omega) hm_v)
+      have h1 : 91204 * (dot4 u u * dot4 v v) <
+          (1218 * (if 0 ≤ u.x0 * u.x3 then u.x0 * u.x3 else -(u.x0 * u.x3))) *
+          (1218 * (if 0 ≤ v.x0 * v.x3 then v.x0 * v.x3 else -(v.x0 * v.x3))) := by grind
+      have hprod_eq : (if 0 ≤ u.x0 * u.x3 then u.x0 * u.x3 else -(u.x0 * u.x3)) *
+          (if 0 ≤ v.x0 * v.x3 then v.x0 * v.x3 else -(v.x0 * v.x3)) =
+          (u.x0 * v.x0) * (u.x3 * v.x3) := by
+        rw [iabs_mul_k]
+        have hnn : 0 ≤ (u.x0 * u.x3) * (v.x0 * v.x3) := by
+          have : (u.x0 * u.x3) * (v.x0 * v.x3) = (u.x0 * v.x0) * (u.x3 * v.x3) := by grind
+          omega
+        rw [ite_eq_left hnn]; grind
+      have hamgm : 4 * ((u.x0 * v.x0) * (u.x3 * v.x3)) ≤
+          (u.x0 * v.x0 + u.x3 * v.x3) * (u.x0 * v.x0 + u.x3 * v.x3) := by
+        have := sq_nonneg_k (u.x0 * v.x0 - u.x3 * v.x3); grind
+      have hAA : A * A = 370881 * ((u.x0 * v.x0 + u.x3 * v.x3) * (u.x0 * v.x0 + u.x3 * v.x3)) := by
+        dsimp [A]
+        calc _ = 370881 * ((if 0 ≤ u.x0 * v.x0 + u.x3 * v.x3 then u.x0 * v.x0 + u.x3 * v.x3 else -(u.x0 * v.x0 + u.x3 * v.x3)) *
+                           (if 0 ≤ u.x0 * v.x0 + u.x3 * v.x3 then u.x0 * v.x0 + u.x3 * v.x3 else -(u.x0 * v.x0 + u.x3 * v.x3))) := by grind
+          _ = 370881 * ((u.x0 * v.x0 + u.x3 * v.x3) * (u.x0 * v.x0 + u.x3 * v.x3)) := by rw [iabs_sq_k]
+      grind
+    have hB2 : B * B ≤ 84100 * (dot4 u u * dot4 v v) := by
+      have hru : 21 * (u.x1 * u.x1 + u.x2 * u.x2) ≤ 10 * dot4 u u := by unfold dot4 at hu_cap ⊢; omega
+      have hrv : 21 * (v.x1 * v.x1 + v.x2 * v.x2) ≤ 10 * dot4 v v := by unfold dot4 at hv_cap ⊢; omega
+      have hcs := cauchy_schwarz_2_k u.x1 u.x2 v.x1 v.x2
+      have hm := Int.mul_le_mul hru hrv
+        (Int.mul_nonneg (by omega) (by have := sq_nonneg_k v.x1; have := sq_nonneg_k v.x2; omega))
+        (Int.mul_nonneg (by omega) (by omega))
+      have hBB : B * B = 370881 * ((u.x1 * v.x1 + u.x2 * v.x2) * (u.x1 * v.x1 + u.x2 * v.x2)) := by
+        dsimp [B]
+        calc _ = 370881 * ((if 0 ≤ u.x1 * v.x1 + u.x2 * v.x2 then u.x1 * v.x1 + u.x2 * v.x2 else -(u.x1 * v.x1 + u.x2 * v.x2)) *
+                           (if 0 ≤ u.x1 * v.x1 + u.x2 * v.x2 then u.x1 * v.x1 + u.x2 * v.x2 else -(u.x1 * v.x1 + u.x2 * v.x2))) := by grind
+          _ = 370881 * ((u.x1 * v.x1 + u.x2 * v.x2) * (u.x1 * v.x1 + u.x2 * v.x2)) := by rw [iabs_sq_k]
+      have h9 := Int.mul_le_mul_of_nonneg_left hcs (by omega : (0 : Int) ≤ 441)
+      have h10 : 441 * ((u.x1 * v.x1 + u.x2 * v.x2) * (u.x1 * v.x1 + u.x2 * v.x2)) ≤
+          100 * (dot4 u u * dot4 v v) := by grind
+      have h11 := Int.mul_le_mul_of_nonneg_left h10 (by omega : (0 : Int) ≤ 841)
+      grind
+    have hsub := sub_sq_ratio_lt 302 290 (dot4 u u * dot4 v v) A B
+      (by omega) (by omega) (by omega) (Int.mul_pos hu_pos hv_pos)
+      (Int.mul_nonneg (by omega) (iabs_nonneg_k _))
+      (Int.mul_nonneg (by omega) (iabs_nonneg_k _)) hA2 hB2
+    have htri : A - B ≤ 609 * (if 0 ≤ dot4 u v then dot4 u v else -(dot4 u v)) := by
+      have hd : dot4 u v = (u.x0 * v.x0 + u.x3 * v.x3) + (u.x1 * v.x1 + u.x2 * v.x2) := by
+        unfold dot4; omega
+      dsimp [A, B]; split <;> split <;> split <;> omega
+    have hAB_nn : 0 ≤ A - B := by
+      have hpB_sq : (302 * B) * (302 * B) < (290 * A) * (290 * A) := by
+        have h1 := Int.mul_le_mul_of_nonneg_left hB2 (by omega : (0 : Int) ≤ 91204)
+        have h2 := Int.mul_lt_mul_of_pos_left hA2 (by omega : (0 : Int) < 84100)
+        grind
+      have hlt := sq_lt_imp_lt_k (302 * B) (290 * A)
+        (Int.mul_nonneg (by omega) (Int.mul_nonneg (by omega) (iabs_nonneg_k _)))
+        (Int.mul_nonneg (by omega) (Int.mul_nonneg (by omega) (iabs_nonneg_k _))) hpB_sq
+      have hA_nn : 0 ≤ A := Int.mul_nonneg (by omega) (iabs_nonneg_k _)
+      omega
+    have hsq_fin := Int.mul_le_mul htri htri hAB_nn
+      (Int.mul_nonneg (by omega) (iabs_nonneg_k _))
+    have hd_sq : (609 * (if 0 ≤ dot4 u v then dot4 u v else -(dot4 u v))) *
+        (609 * (if 0 ≤ dot4 u v then dot4 u v else -(dot4 u v))) =
+        370881 * (dot4 u v * dot4 u v) := by
+      calc _ = 370881 * ((if 0 ≤ dot4 u v then dot4 u v else -(dot4 u v)) *
+                         (if 0 ≤ dot4 u v then dot4 u v else -(dot4 u v))) := by grind
+        _ = 370881 * (dot4 u v * dot4 u v) := by rw [iabs_sq_k]
+    rw [hd_sq] at hsq_fin
+    have h9 : 9 * (16 * (dot4 u u * dot4 v v)) < 9 * (41209 * (dot4 u v * dot4 u v)) := by grind
+    have := pos_of_mul_pos_pos_k 9
+      (41209 * (dot4 u v * dot4 u v) - 16 * (dot4 u u * dot4 v v)) (by omega) (by omega)
+    omega
+  · rw [ite_eq_right hu_cap]
+    have hv_cap : ¬(11 * dot4 v v < 21 * (v.x0 * v.x0 + v.x3 * v.x3)) := by
+      intro hvc
+      unfold z3Harmonized8Color at hSame
+      rw [ite_eq_right hu_cap, ite_eq_left hvc] at hSame
+      have hR : 6 ≤ (if 0 < (tilde1423 v).x3 then 6 else 7) := by split <;> omega
+      have hL : (if upperHalf2 (tilde1423 u).x1 (tilde1423 u).x2 then
+          rootFree60Sector3 (tilde1423 u).x1 (tilde1423 u).x2
+          else 3 + rootFree60Sector3 (-(tilde1423 u).x1) (-(tilde1423 u).x2)) < 6 := by
+        split
+        · have := rootFree60Sector3_lt_three (tilde1423 u).x1 (tilde1423 u).x2; omega
+        · have := rootFree60Sector3_lt_three (-(tilde1423 u).x1) (-(tilde1423 u).x2); omega
+      omega
+    have htu_belt : 21 * (tu.x0 * tu.x0 + tu.x3 * tu.x3) ≤ 11 * dot4 tu tu := by
+      rw [htu_n]; dsimp [tu]; unfold tilde1423; split
+      · omega
+      · unfold neg4; grind
+    have htv_belt : 21 * (tv.x0 * tv.x0 + tv.x3 * tv.x3) ≤ 11 * dot4 tv tv := by
+      rw [htv_n]; dsimp [tv]; unfold tilde1423; split
+      · omega
+      · unfold neg4; grind
+    let ru_n := tu.x1 * tu.x1 + tu.x2 * tu.x2
+    let rv_n := tv.x1 * tv.x1 + tv.x2 * tv.x2
+    have hru_lo : 10 * dot4 tu tu ≤ 21 * ru_n := by unfold dot4 at htu_belt ⊢; dsimp [ru_n]; omega
+    have hrv_lo : 10 * dot4 tv tv ≤ 21 * rv_n := by unfold dot4 at htv_belt ⊢; dsimp [rv_n]; omega
+    have hru_pos : 0 < ru_n := by rw [htu_n] at hru_lo; omega
+    have hrv_pos : 0 < rv_n := by rw [htv_n] at hrv_lo; omega
+    have htu_nz12 : ¬(tu.x1 = 0 ∧ tu.x2 = 0) := by
+      intro ⟨h1, h2⟩; dsimp [ru_n] at hru_pos; rw [h1, h2] at hru_pos; omega
+    have htv_nz12 : ¬(tv.x1 = 0 ∧ tv.x2 = 0) := by
+      intro ⟨h1, h2⟩; dsimp [rv_n] at hrv_pos; rw [h1, h2] at hrv_pos; omega
+    have h0_nn : 0 ≤ tu.x0 * tv.x0 :=
+      Int.mul_nonneg (tilde1423_x0_nonneg u) (tilde1423_x0_nonneg v)
+    have hcos_sec :
+        0 < tu.x1 * tv.x1 + tu.x2 * tv.x2 ∧
+        ru_n * rv_n ≤ 4 * ((tu.x1 * tv.x1 + tu.x2 * tv.x2) * (tu.x1 * tv.x1 + tu.x2 * tv.x2)) ∧
+        rootFree60Sector3 (if upperHalf2 tu.x1 tu.x2 then tu.x1 else -tu.x1)
+                          (if upperHalf2 tu.x1 tu.x2 then tu.x2 else -tu.x2) =
+        rootFree60Sector3 (if upperHalf2 tv.x1 tv.x2 then tv.x1 else -tv.x1)
+                          (if upperHalf2 tv.x1 tv.x2 then tv.x2 else -tv.x2) := by
+      unfold z3Harmonized8Color at hSame
+      rw [ite_eq_right hu_cap, ite_eq_right hv_cap] at hSame
+      change (if upperHalf2 tu.x1 tu.x2 then rootFree60Sector3 tu.x1 tu.x2
+              else 3 + rootFree60Sector3 (-tu.x1) (-tu.x2)) =
+             (if upperHalf2 tv.x1 tv.x2 then rootFree60Sector3 tv.x1 tv.x2
+              else 3 + rootFree60Sector3 (-tv.x1) (-tv.x2)) at hSame
+      by_cases h1 : upperHalf2 tu.x1 tu.x2 = true
+      · by_cases h2 : upperHalf2 tv.x1 tv.x2 = true
+        · rw [ite_eq_left h1, ite_eq_left h2] at hSame
+          have hb := rootFree60_cos_bound tu.x1 tu.x2 tv.x1 tv.x2 h1 h2 hSame
+          refine ⟨hb.1, hb.2, ?_⟩
+          simp [h1, h2, hSame]
+        · have h2f : upperHalf2 tv.x1 tv.x2 = false := by cases hv : upperHalf2 tv.x1 tv.x2 <;> simp_all
+          rw [ite_eq_left h1, ite_eq_right (by rw [h2f]; decide)] at hSame
+          have := rootFree60Sector3_lt_three tu.x1 tu.x2; omega
+      · have h1f : upperHalf2 tu.x1 tu.x2 = false := by cases hh : upperHalf2 tu.x1 tu.x2 <;> simp_all
+        by_cases h2 : upperHalf2 tv.x1 tv.x2 = true
+        · rw [ite_eq_right (by rw [h1f]; decide), ite_eq_left h2] at hSame
+          have := rootFree60Sector3_lt_three tv.x1 tv.x2; omega
+        · have h2f : upperHalf2 tv.x1 tv.x2 = false := by cases hv : upperHalf2 tv.x1 tv.x2 <;> simp_all
+          rw [ite_eq_right (by rw [h1f]; decide), ite_eq_right (by rw [h2f]; decide)] at hSame
+          have hsec : rootFree60Sector3 (-tu.x1) (-tu.x2) = rootFree60Sector3 (-tv.x1) (-tv.x2) := by omega
+          have hu_n : upperHalf2 (-tu.x1) (-tu.x2) = true := by
+            rw [upperHalf2_neg_k tu.x1 tu.x2 htu_nz12, h1f]; rfl
+          have hv_n : upperHalf2 (-tv.x1) (-tv.x2) = true := by
+            rw [upperHalf2_neg_k tv.x1 tv.x2 htv_nz12, h2f]; rfl
+          have hb := rootFree60_cos_bound (-tu.x1) (-tu.x2) (-tv.x1) (-tv.x2) hu_n hv_n hsec
+          have he1 : (-tu.x1) * (-tv.x1) + (-tu.x2) * (-tv.x2) = tu.x1 * tv.x1 + tu.x2 * tv.x2 := by grind
+          have he2 : (-tu.x1) * (-tu.x1) + (-tu.x2) * (-tu.x2) = ru_n := by dsimp [ru_n]; grind
+          have he3 : (-tv.x1) * (-tv.x1) + (-tv.x2) * (-tv.x2) = rv_n := by dsimp [rv_n]; grind
+          rw [he1, he2, he3] at hb
+          refine ⟨hb.1, hb.2, ?_⟩
+          simp [h1f, h2f, hsec]
+    let d12 := tu.x1 * tv.x1 + tu.x2 * tv.x2
+    let d03 := tu.x0 * tv.x0 + tu.x3 * tv.x3
+    have hdot_split : dot4 tu tv = d12 + d03 := by unfold dot4; dsimp [d12, d03]; omega
+    have hMr_le : ru_n * rv_n ≤ 1345600 * (dot4 tu tv * dot4 tu tv) := by
+      by_cases hd03_nn : 0 ≤ d03
+      · have hge : d12 ≤ dot4 tu tv := by omega
+        have hdsq := Int.mul_le_mul hge hge (by omega) (by omega)
+        have h4 : ru_n * rv_n ≤ 4 * (d12 * d12) := hcos_sec.2.1
+        have := sq_nonneg_k (dot4 tu tv)
+        omega
+      · have hd03_neg : d03 < 0 := by omega
+        have hw3z3_neg : tu.x3 * tv.x3 < 0 := by dsimp [d03] at hd03_neg; omega
+        have hmid_check : ¬(3 * (tu.x1 * tu.x1) ≤ tu.x2 * tu.x2 ∧ 3 * (tv.x1 * tv.x1) ≤ tv.x2 * tv.x2) := by
+          intro ⟨h1, h2⟩
+          have hw3 := z3_belt_mid_neg_bound_29_10 p q hq hpq tu htu_eq h1
+          have hz3 := z3_belt_mid_neg_bound_29_10 p q hq hpq tv htv_eq h2
+          have hm := Int.mul_le_mul hw3 hz3 (sq_nonneg_k tv.x3) (sq_nonneg_k tu.x0)
+          have hsq : (tu.x3 * tv.x3) * (tu.x3 * tv.x3) ≤ (tu.x0 * tv.x0) * (tu.x0 * tv.x0) := by grind
+          have hb := abs_le_of_sq_le_k (tu.x0 * tv.x0) (tu.x3 * tv.x3) h0_nn hsq
+          dsimp [d03] at hd03_neg; omega
+        have hbw := z3_belt_side_bounds_29_10 p q hq hpq tu htu_eq htu_belt
+        have hbz := z3_belt_side_bounds_29_10 p q hq hpq tv htv_eq htv_belt
+        let a0 : Int := if 0 ≤ tu.x0 then tu.x0 else -tu.x0
+        let c0 : Int := if 0 ≤ tv.x0 then tv.x0 else -tv.x0
+        let b0 : Int := if 0 ≤ tu.x3 then tu.x3 else -tu.x3
+        let d0 : Int := if 0 ≤ tv.x3 then tv.x3 else -tv.x3
+        have hkey := z3_belt_key_lemma_29_10 ru_n rv_n a0 b0 c0 d0 hru_pos hrv_pos
+          (iabs_nonneg_k _) (iabs_nonneg_k _) (iabs_nonneg_k _) (iabs_nonneg_k _)
+          (by rw [iabs_sq_k, iabs_sq_k]; exact hbw.1)
+          (by rw [iabs_sq_k, iabs_sq_k]; exact hbz.1)
+          (by rw [iabs_sq_k]; exact hbw.2)
+          (by rw [iabs_sq_k]; exact hbz.2)
+          (by
+            have h0_eq : a0 * c0 = tu.x0 * tv.x0 := by
+              dsimp [a0, c0]; rw [iabs_mul_k, ite_eq_left h0_nn]
+            have h3_eq : b0 * d0 = -(tu.x3 * tv.x3) := by
+              dsimp [b0, d0]; rw [iabs_mul_k, ite_eq_right (by omega : ¬(0 ≤ tu.x3 * tv.x3))]
+            omega)
+        have hd03_eq : b0 * d0 - a0 * c0 = -d03 := by
+          have h0_eq : a0 * c0 = tu.x0 * tv.x0 := by
+            dsimp [a0, c0]; rw [iabs_mul_k, ite_eq_left h0_nn]
+          have h3_eq : b0 * d0 = -(tu.x3 * tv.x3) := by
+            dsimp [b0, d0]; rw [iabs_mul_k, ite_eq_right (by omega : ¬(0 ≤ tu.x3 * tv.x3))]
+          dsimp [d03]; omega
+        rw [hd03_eq] at hkey
+        have hneg_sq : (-d03) * (-d03) = d03 * d03 := by grind
+        rw [hneg_sq] at hkey
+        have hA2 : 580 * 580 * (ru_n * rv_n) ≤ (1160 * d12) * (1160 * d12) := by
+          have := Int.mul_le_mul_of_nonneg_left hcos_sec.2.1 (by omega : (0 : Int) ≤ 336400)
+          grind
+        have hB2 : (-1160 * d03) * (-1160 * d03) ≤ 579 * 579 * (ru_n * rv_n) := by
+          have h800 := Int.mul_le_mul_of_nonneg_left hkey (by omega : (0 : Int) ≤ 800)
+          have hstep := Int.mul_le_mul_of_nonneg_right (by omega : (335200 : Int) ≤ 335241)
+            (Int.mul_nonneg (by omega : 0 ≤ ru_n) (by omega : 0 ≤ rv_n))
+          grind
+        have hsub := sub_sq_ratio_le 580 579 (ru_n * rv_n) (1160 * d12) (-1160 * d03)
+          (by omega) (by omega) (by omega) (Int.mul_nonneg (by omega) (by omega))
+          (by omega) (by omega) hA2 hB2
+        have heq_sub : 1160 * d12 - (-1160 * d03) = 1160 * dot4 tu tv := by omega
+        rw [heq_sub] at hsub
+        grind
+    have hprod_n : 100 * (dot4 u u * dot4 v v) ≤ 441 * (ru_n * rv_n) := by
+      rw [htu_n] at hru_lo; rw [htv_n] at hrv_lo
+      have hm := Int.mul_le_mul hru_lo hrv_lo
+        (Int.mul_nonneg (by omega) (by omega))
+        (Int.mul_nonneg (by omega) (by omega))
+      grind
+    have hfin := Int.mul_le_mul_of_nonneg_left hMr_le (by omega : (0 : Int) ≤ 441)
+    rw [hdot_sq] at hfin
+    have h100 : 100 * (dot4 u u * dot4 v v) ≤ 100 * (5934096 * (dot4 u v * dot4 u v)) := by grind
+    have := nonneg_of_mul_nonneg_pos_k 100
+      (5934096 * (dot4 u v * dot4 u v) - dot4 u u * dot4 v v) (by omega) (by omega)
+    omega
+
 #print axioms borel_closure_diameter_trap_and_uniform_gap
 #print axioms gauss_michel928_and_rox90_five_track_coordinates
 #print axioms root_free_z3_kappa_ge3_exact_bounds
 #print axioms asymmetric_2_2_0_unequal_min_nine_part_universal_barrier
 #print axioms asymmetric_2_2_0_high_skew_and_root_free_120_sectors
+#print axioms harmonized_z3_kappa_29_10_full_circle_bounds

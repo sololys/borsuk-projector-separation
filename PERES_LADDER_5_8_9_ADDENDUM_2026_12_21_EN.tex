@@ -1,0 +1,406 @@
+\documentclass[10pt,a4paper,oneside]{article}
+
+\usepackage[left=22mm,right=22mm,top=21mm,bottom=21mm,headheight=18pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}[Scale=0.92]
+\setsansfont{DejaVu Sans}[Scale=0.90]
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage{hyperref}
+
+% Muted Morandi / Bell-Labs palette (identical to frozen v1.0)
+\definecolor{inkblack}{RGB}{22,26,31}
+\definecolor{slate}{RGB}{75,85,99}
+\definecolor{sandbg}{RGB}{245,242,235}
+\definecolor{sandline}{RGB}{204,196,180}
+\definecolor{cOne}{RGB}{43,76,111}     % muted slate blue
+\definecolor{cTwo}{RGB}{154,107,47}    % warm ochre
+\definecolor{cThree}{RGB}{140,59,43}   % muted rust
+\definecolor{cFour}{RGB}{66,107,84}    % sage green
+\definecolor{cFive}{RGB}{107,86,120}   % muted plum
+\definecolor{softgray}{RGB}{228,224,215}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=cOne,
+  urlcolor=cOne,
+  citecolor=cOne,
+  pdftitle={Addendum: From the Gauss Plane Z[i] to the Hexagonal Belt Z[sqrt(3)] on Doubly Symmetric 8D Slices},
+  pdfauthor={Marius Egerhei Torjusen (ORCID 0009-0006-0431-6637)},
+  pdfsubject={Combinatorial and Discrete Geometry; Dated Addendum to Peres Ladder v1.0},
+  pdfkeywords={Borsuk problem, traceless rank-one projectors, Clifford torus, Gauss plane, hexagonal belt, Lean 4}
+}
+
+\color{inkblack}
+\linespread{1.22}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}
+  {\large\bfseries\sffamily\color{inkblack}}
+  {\thesection.}{0.55em}{}[\vspace{2pt}\color{sandline}\titlerule]
+\titlespacing*{\section}{0pt}{13pt plus 2pt minus 1pt}{5pt plus 1pt}
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\sffamily\color{cOne}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt minus 1pt}{3pt plus 1pt}
+
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[lemma]{Remark}
+
+% Oval key box (key before formulas)
+\newcommand{\keybox}[1]{%
+  \vspace{2pt}
+  \noindent\fcolorbox{sandline}{sandbg}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \vspace{2pt}\small\sffamily\textcolor{cOne}{\textbf{Key:}}\enspace\rmfamily\color{inkblack}#1\vspace{2pt}
+    \end{minipage}%
+  }\par\vspace{5pt}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sandline}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\scriptsize\sffamily\textcolor{slate}{PROJECTOR LADDER $d \in \{5, 8, 9\}$ \quad $\cdot$ \quad DATED ADDENDUM}}
+\fancyhead[R]{\scriptsize\sffamily\textcolor{slate}{Addendum v1.1 $\cdot$ 2026-12-21}}
+\fancyfoot[L]{\scriptsize\sffamily\textcolor{slate}{Marius Egerhei Torjusen $\cdot$ ORCID 0009-0006-0431-6637 $\cdot$ Risør, Norway}}
+\fancyfoot[R]{\scriptsize\sffamily\textcolor{slate}{\thepage}}
+
+\begin{document}
+
+% ----------------------------- Title block --------------------------------
+\begin{center}
+  {\LARGE\bfseries\sffamily From the Gau\ss{} Plane $\mathbb{Z}[i]$ to the Hexagonal Belt $\mathbb{Z}[\sqrt{3}]$\\[0.18em]
+  on Doubly Symmetric $8$D Slices}\\[0.55em]
+  {\normalsize\sffamily\textcolor{cThree}{Dated Addendum v1.1 to \emph{Peres Ladder 5, 8, and 9} (v1.0, December 19, 2026)}}\\[0.75em]
+  {\large Marius Egerhei Torjusen}\\[0.22em]
+  {\small Independent Researcher, Risør, Norway \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0006-0431-6637}{\texttt{0009-0006-0431-6637}}}\\[0.2em]
+  {\small December 21, 2026 \quad $\cdot$ \quad Concept DOI: \href{https://doi.org/10.5281/zenodo.25427606}{\texttt{10.5281/zenodo.25427606}}}
+\end{center}
+
+\vspace{4pt}
+\noindent\color{sandline}\rule{\textwidth}{0.8pt}\color{inkblack}
+
+\begin{abstract}
+\noindent This dated addendum sits alongside the SHA-256-frozen release \texttt{PERES\_LADDER\_5\_8\_9\_EN.pdf} (v1.0, December 19, 2026), which remains completely untouched. Here I harmonize the entire doubly symmetric $8$D slice family $H_\kappa \colon \kappa(u_4^2 - u_1^2) = u_2^2 - u_3^2$ ($\kappa \ge 1$) inside one fixed coordinate order with zero index swap between regimes. I separate the Clifford radii $(\rho_{u,1}, \rho_{u,2})$ from the belt/pole radii $(r_u, s_u)$, separate the Clifford lift $\hat{u}$ from the canonical lift $\tilde{u}$ that closes the null seam $u_1 = 0$ via $(u_1, u_4, u_2, u_3)$, and prove that the Gau\ss{}--Clifford $9$-cover over $\mathbb{Z}[i]$ for $1 \le \kappa < 3$ and the root-free $\mathbb{Z}[\sqrt{3}]$ hexagonal $8$-cover for $\kappa \ge \frac{29}{10}$ overlap directly across $[\frac{29}{10}, 3)$. Every integer bound is independently checked in ISO~C11 with zero floating-point and zero division instructions and machine-verified in Lean~4.37.1 without \texttt{sorryAx}.
+\end{abstract}
+
+\noindent{\small\sffamily\textcolor{slate}{\textbf{MSC 2020:}} 52C10, 05C15, 05B25 \quad $\cdot$ \quad \textbf{Keywords:} Borsuk's problem, traceless rank-one projectors, Clifford torus, Borel closure, $\mathbb{Z}[i]$, $\mathbb{Z}[\sqrt{3}]$.}
+
+\vspace{4pt}
+\keybox{Original v1.0 files (\texttt{2026-12-19}) and the frozen Lean module \texttt{BorsukProjectorSeparation.lean} are unchanged. This addendum closes $\kappa \ge 1$ in one unified notation overlapping directly on $[\frac{29}{10}, 3)$, with pole floor $16\|u\|^2\|v\|^2 < 41\,209(u\cdot v)^2$ and belt floor $\|u\|^2\|v\|^2 \le 5\,934\,096(u\cdot v)^2$.}
+
+% ----------------------------- Section 1 ----------------------------------
+\section{Unified Setup, Canonical Lifts, and Notation Dictionary}
+
+\keybox{One traceless hyperplane equation $H_\kappa \colon \kappa(u_4^2 - u_1^2) = u_2^2 - u_3^2$ carries both proofs with zero index swap. Separate symbols for the radii and the two antipodal lifts $\hat{u}$ and $\tilde{u}$ eliminate collisions across $[\frac{29}{10}, 3)$ and close $u_1 = 0$.}
+
+Let $\operatorname{Sym}_0(\mathbb{R}^4) \cong \mathbb{R}^9$ carry the Frobenius inner product $\langle X, Y \rangle_F = \operatorname{Tr}(XY)$, and let
+\begin{equation}
+  X_4 := \left\{ P_u = \frac{u u^\top}{\|u\|^2} - \frac{1}{4} I_4 \;:\; u \in \mathbb{R}^4 \setminus \{0\} \right\}
+  \label{eq:en_add_x4}
+\end{equation}
+be the $3$-dimensional Veronese manifold of traceless rank-one projectors. Since $P_{-u} = P_u$, squared distance depends solely on the squared cosine between rays:
+\begin{equation}
+  \|P_u - P_v\|_F^2 = 2 - \frac{2(u \cdot v)^2}{\|u\|^2 \|v\|^2} \le 2.
+  \label{eq:en_add_dist}
+\end{equation}
+For every real skew parameter $\kappa \ge 1$, the traceless doubly symmetric hyperplane
+\begin{equation}
+  H_\kappa := \left\{ M \in \operatorname{Sym}_0(\mathbb{R}^4) \;:\; \kappa(M_{44} - M_{11}) = M_{22} - M_{33} \right\}
+  \label{eq:en_add_hkappa}
+\end{equation}
+cuts out an $8$-dimensional slice $X_4 \cap H_\kappa$ characterized homogeneously by
+\begin{equation}
+  \kappa(u_4^2 - u_1^2) = u_2^2 - u_3^2
+  \qquad\Longleftrightarrow\qquad
+  \kappa u_1^2 + u_2^2 = u_3^2 + \kappa u_4^2.
+  \label{eq:en_add_cone}
+\end{equation}
+The orthogonal pair $u = (1, 0, \sqrt{\kappa}, 0)^\top$ and $v = (0, \sqrt{\kappa}, 0, 1)^\top$ satisfies \eqref{eq:en_add_cone} for every $\kappa \ge 1$ and has $u \cdot v = 0$. Therefore $\operatorname{diam}_F(X_4 \cap H_\kappa) = \sqrt{2}$ for all $\kappa \ge 1$. By \eqref{eq:en_add_dist}, a subset $A \subset X_4 \cap H_\kappa$ has strictly smaller diameter than $\sqrt{2}$ if and only if
+\begin{equation}
+  \inf_{P_u, P_v \in A} \frac{|u \cdot v|}{\|u\|\,\|v\|} > 0.
+  \label{eq:en_add_crit}
+\end{equation}
+
+Table~\ref{tab:en_add_dict} fixes every symbol across the addendum. Because $\rho_{u,1}, \rho_{u,2}, r_u, s_u$, and $\|u\|$ are invariant under $u \mapsto -u$, I always write them without a hat or tilde.
+
+\begin{table}[H]
+\centering
+\caption{Harmonized notation dictionary across the full parameter line $\kappa \ge 1$.}
+\label{tab:en_add_dict}
+\small
+\begin{tabularx}{\textwidth}{l Y Y Y}
+\toprule
+\textbf{Symbol} & \textbf{Definition} & \textbf{Role on $1 \le \kappa < 3$ ($9$-cover)} & \textbf{Role on $\kappa \ge \frac{29}{10}$ ($8$-cover)} \\
+\midrule
+$X_4$ & $\{P_u = uu^\top/\|u\|^2 - \frac{1}{4}I_4 : u \in \mathbb{R}^4 \setminus \{0\}\}$ & Common manifold in $\mathbb{R}^9$ & Same ($P_u = P_{-u}$) \\
+$H_\kappa$ & $\{M \in \operatorname{Sym}_0(\mathbb{R}^4) : \kappa(M_{44}-M_{11}) = M_{22}-M_{33}\}$ & Read as $\kappa u_1^2 + u_2^2 = u_3^2 + \kappa u_4^2$ & Gives $|u_4^2 - u_1^2| \le r_u^2 / \kappa$ \\
+$\rho_{u,1},\, \rho_{u,2}$ & $\rho_{u,1} := \sqrt{u_1^2 + u_2^2},\; \rho_{u,2} := \sqrt{u_3^2 + u_4^2}$ & Clifford radii ($\rho_{u,j} > 0$) & Not used \\
+$r_u,\, s_u$ & $r_u := \sqrt{u_2^2 + u_3^2},\; s_u := \sqrt{u_1^2 + u_4^2}$ & Not used & Belt and pole radii ($r_u^2 + s_u^2 = \|u\|^2$) \\
+$\hat{u}$ & Antipodal lift locked to $(u_1, u_2) \neq (0, 0)$ & Fixes phase in $\mathbb{Z}[i]$ & Not used \\
+$\tilde{u}$ & $\varepsilon(u)\,u$, first nonzero in $(u_1, u_4, u_2, u_3)$ is $> 0$ & Not used & Ensures $\tilde{u}_1 \ge 0$ in belt and $\tilde{u}_1 > 0$ on $P_\pm$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ----------------------------- Section 2 ----------------------------------
+\section{The Topological-Closure Coordinate and Boundary Trap}
+
+\keybox{Topological closure preserves diameter and rules out non-measurable Vitali dust. Conversely, an explicit integer sequence on $H_1$ shows that pointwise orthogonality-freeness is insufficient without a uniform integer floor $M(u\cdot v)^2 \ge \|u\|^2\|v\|^2$.}
+
+\begin{proposition}[Borel closure, boundary trap, and uniform integer floor]
+\label{prop:en_add_closure}
+Let $Y \subset X_4$ be compact with $\operatorname{diam}_F(Y) = \sqrt{2}$.
+\begin{enumerate}
+  \item \textbf{No gain from non-measurable pieces:} For every subset $A \subset Y$, $\operatorname{diam}_F(\overline{A}) = \operatorname{diam}_F(A)$. If $Y = \bigcup_{i=1}^k A_i$ with $\operatorname{diam}_F(A_i) < \sqrt{2}$, the inductive Borel peeling
+  \begin{equation}
+    B_1 := \overline{A_1} \cap Y, \qquad
+    B_i := (\overline{A_i} \cap Y) \setminus \bigcup_{j=1}^{i-1} \overline{A_j}
+    \quad (i = 2, \dots, k)
+    \label{eq:en_add_borel}
+  \end{equation}
+  yields pairwise disjoint Borel sets with $\operatorname{diam}_F(B_i) \le \operatorname{diam}_F(A_i) < \sqrt{2}$.
+  \item \textbf{Pointwise orthogonality-freeness is insufficient:} Partition the isotropic slice $H_1$ into eight sign cones by locking the antipode to $u_3 > 0 \lor (u_3 = 0 \land u_4 > 0)$ and splitting on $(u_1 \ge 0,\, u_2 \ge 0,\, u_3 > 0)$. Each cone contains zero orthogonal pairs, yet cone~$0$ contains both $u_{\mathrm{ref}} = (1, 0, 1, 0)^\top$ and the entire sequence
+  \begin{equation}
+    v_m := \bigl(0,\, m^2 + 1,\, 2m,\, m^2 - 1\bigr)^\top \in H_1 \quad (m \ge 2),
+    \qquad
+    \frac{(u_{\mathrm{ref}} \cdot v_m)^2}{\|u_{\mathrm{ref}}\|^2 \|v_m\|^2}
+    = \frac{m^2}{(m^2 + 1)^2} < \frac{1}{m^2} \xrightarrow[m \to \infty]{} 0,
+    \label{eq:en_add_trap}
+  \end{equation}
+  so the cone diameter remains the full $\sqrt{2}$.
+  \item \textbf{Uniform integer floor:} If an integer $M \ge 1$ satisfies $M(u \cdot v)^2 \ge \|u\|^2\|v\|^2$ for all $P_u, P_v \in A_i$ ($i = 1,\dots,k$), then \eqref{eq:en_add_dist} gives $\operatorname{diam}_F^2(\overline{A_i}) \le 2 - \frac{2}{M} < 2$, hence $b(Y) \le k$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~1 follows from continuity of the Frobenius metric on limit points of sequences in $A_i$. In Part~2, $0^2 + (m^2+1)^2 = (2m)^2 + (m^2-1)^2 = m^4 + 2m^2 + 1$ puts $v_m \in H_1$. Any two lifted vectors in the same sign cone satisfy $u_1v_1 \ge 0$, $u_2v_2 \ge 0$, and either $u_3v_3 > 0$ or $u_3 = v_3 = 0$ with $u_4v_4 > 0$, hence $u \cdot v > 0$. Yet $\|u_{\mathrm{ref}}\|^2 = 2$, $\|v_m\|^2 = 2(m^2+1)^2$, and $u_{\mathrm{ref}} \cdot v_m = 2m$ produce \eqref{eq:en_add_trap}. Part~3 follows by passing to closures in the closed inequality $\|P_u - P_v\|_F^2 \le 2 - \frac{2}{M}$.
+\end{proof}
+
+% ----------------------------- Section 3 ----------------------------------
+\section{The Gau\ss{}--Clifford \texorpdfstring{$9$}{9}-Cover Over \texorpdfstring{$\mathbb{Z}[i]$}{Z[i]} for \texorpdfstring{$1 \le \kappa < 3$}{1 <= kappa < 3}}
+
+\keybox{For $1 \le \kappa < 3$, the Clifford balance $\kappa u_1^2 + u_2^2 = u_3^2 + \kappa u_4^2$ keeps both pair radii $\rho_{u,1}, \rho_{u,2}$ strictly positive. The antipode-invariant products $\zeta_+ = \hat{z}_1\hat{z}_2$ and $\zeta_- = \hat{z}_1\overline{\hat{z}_2}$ carry a $9$-part cover right up to the exact hinge $\kappa = 3$.}
+
+The control pair $A = (1, 1, 0, 0)^\top$ and $B = (1, -1, 0, 0)^\top$ shares identical diagonal entries and unsigned off-diagonal weight $|P_{12}| = \frac{1}{2}$, yet flips sign $P_{12} = \pm\frac{1}{2}$ with $A \cdot B = 0$ ($\|P_A - P_B\|_F^2 = 2$). On $X_4 \cap H_\kappa$, equation \eqref{eq:en_add_cone} forces both Clifford radii $\rho_{u,1} = \sqrt{u_1^2 + u_2^2}$ and $\rho_{u,2} = \sqrt{u_3^2 + u_4^2}$ strictly positive, with $\rho_{u,1}^2 / \rho_{u,2}^2 \in [1/\kappa, \kappa]$. Fixing the antipodal lift $\hat{u}$ on $(u_1, u_2) \neq (0, 0)$ and setting
+\begin{equation}
+  \hat{z}_1 := \hat{u}_1 + i\hat{u}_2, \qquad \hat{z}_2 := \hat{u}_3 + i\hat{u}_4,
+  \label{eq:en_add_gauss}
+\end{equation}
+I form the globally well-defined, antipode-invariant Clifford invariants over $\mathbb{Z}[i]$:
+\begin{equation}
+  \zeta_+(P_u) := \hat{z}_1 \hat{z}_2 = (u_1 u_3 - u_2 u_4) + i(u_1 u_4 + u_2 u_3), \qquad
+  \zeta_-(P_u) := \hat{z}_1 \overline{\hat{z}_2} = (u_1 u_3 + u_2 u_4) + i(u_2 u_3 - u_1 u_4).
+  \label{eq:en_add_zeta}
+\end{equation}
+Since $(-u_1)(-u_3) = u_1u_3$ term by term, $\zeta_\pm(P_u)$ does not depend on the choice of $\pm u$, and satisfies $|\zeta_\pm(P_u)| = \rho_{u,1}\rho_{u,2} > 0$.
+
+\begin{proposition}[Clifford $9$-cover on $1 \le \kappa < 3$ and the exact hinge at $\kappa = 3$]
+\label{prop:en_add_clifford}
+Partition $\mathbb{R}^2 \setminus \{0\}$ into the three root-free $120^\circ$ sectors
+\[
+  U_0 := \{p_x > 0 \land p_y^2 \le 3p_x^2\}, \qquad
+  U_1 := \{p_y \ge 0\} \setminus U_0, \qquad
+  U_2 := \{p_y < 0\} \setminus U_0,
+\]
+and define $A_{jk} := \{P_u \in X_4 \cap H_\kappa : \zeta_+(P_u) \in U_j \land \zeta_-(P_u) \in U_k\}$ for $j, k \in \{0, 1, 2\}$.
+\begin{enumerate}
+  \item \textbf{Isotropic lock ($\kappa = 1$):} On $H_1$, $\rho_{u,1}^2 = \rho_{u,2}^2 =: \rho_u^2$ and
+  \begin{equation}
+    \bigl(\rho_u^2 \rho_v^2 + \langle\zeta_+(P_u), \zeta_+(P_v)\rangle\bigr)
+    \bigl(\rho_u^2 \rho_v^2 + \langle\zeta_-(P_u), \zeta_-(P_v)\rangle\bigr)
+    = \rho_u^2 \rho_v^2\,(u \cdot v)^2.
+    \label{eq:en_add_clifford_id}
+  \end{equation}
+  Each of the $9$ pieces (both under $U_j \times U_k$ and under the Pythagorean $(3,4,5)$ sectors in Lean) satisfies the uniform floor $25(u \cdot v)^2 \ge \|u\|^2\|v\|^2$ ($\operatorname{diam}_F^2 \le \frac{48}{25} < 2$).
+  \item \textbf{Universal barrier for $1 \le \kappa < 3$:} For every $1 \le \kappa < 3$, none of the closures $\overline{A_{jk}}$ contains an orthogonal pair. By compactness of $X_4 \cap H_\kappa$, $\inf_{P_u, P_v \in A_{jk}} \frac{|u \cdot v|}{\|u\|\|v\|} > 0$ for all $j, k$, hence $b(X_4 \cap H_\kappa) \le 9$.
+  \item \textbf{Exact hinge at $\kappa = 3$:} Precisely at $\kappa = 3$, the $120^\circ$ boundary is attained simultaneously in both Clifford factors by the orthogonal pair
+  \begin{equation}
+    u_* = \bigl(1,\, \sqrt{3},\, 0,\, \sqrt{2}\bigr)^\top \in H_3, \qquad
+    v_* = \bigl(1,\, -\sqrt{3},\, 0,\, \sqrt{2}\bigr)^\top \in H_3, \qquad
+    u_* \cdot v_* = 0,
+    \label{eq:en_add_hinge}
+  \end{equation}
+  with $\langle\zeta_\pm(P_{u_*}), \zeta_\pm(P_{v_*})\rangle = -4 = -\frac{1}{2}|\zeta_\pm(P_{u_*})||\zeta_\pm(P_{v_*})|$. At $\kappa = 4$, the integer pair $u_4 = (5, 0, 8, 3)^\top \perp v_4 = (-66, -1, 63, -58)^\top$ breaks strictly below $120^\circ$ in both factors simultaneously.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~1 follows by expanding \eqref{eq:en_add_zeta} with $u_1^2 + u_2^2 = u_3^2 + u_4^2 = \rho_u^2$. Every pair in $\overline{U_j}$ spans at most $120^\circ$, so $\langle p, q \rangle \ge -\frac{1}{2}\|p\|\|q\|$. For Part~2, suppose for contradiction that $P_u, P_v \in \overline{A_{jk}}$ satisfy $u \cdot v = 0$. Write $\hat{z}_1(u) = \rho_{u,1} e^{i\alpha_1}$, $\hat{z}_1(v) = \rho_{v,1} e^{i\alpha_2}$, $\hat{z}_2(u) = \rho_{u,2} e^{i\beta_1}$, and $\hat{z}_2(v) = \rho_{v,2} e^{i\beta_2}$. By the symmetry $(u_1, u_2) \leftrightarrow (u_4, u_3)$, I may assume $\eta := \frac{\rho_{u,1}\rho_{v,1}}{\rho_{u,2}\rho_{v,2}} \ge 1$. Set $\tilde{\theta} := \arccos|\cos(\alpha_1 - \alpha_2)| \in [0^\circ, 90^\circ]$ and $\tilde{\psi} := \arccos|\cos(\beta_1 - \beta_2)| \in [0^\circ, 90^\circ]$.
+
+Orthogonality $u \cdot v = 0$ yields $\cos\tilde{\psi} = \eta\cos\tilde{\theta}$. Meanwhile $\cos\Delta\phi_\pm \ge -\frac{1}{2}$ yields $|\cos(\alpha_1 - \alpha_2)\cos(\beta_1 - \beta_2)| + |\sin(\alpha_1 - \alpha_2)\sin(\beta_1 - \beta_2)| \le \frac{1}{2}$, i.e., $\cos(\tilde{\theta} - \tilde{\psi}) \le \frac{1}{2}$. Hence $\tilde{\theta} \ge \tilde{\psi} + 60^\circ$, forcing $\tilde{\psi} \in [0^\circ, 30^\circ)$ and $\tilde{\theta} \in [60^\circ, 90^\circ]$.
+
+On $H_\kappa$, equation \eqref{eq:en_add_cone} yields $\rho_{u,1}^2(\kappa\cos^2\alpha_1 + \sin^2\alpha_1) = \rho_{u,2}^2(\cos^2\beta_1 + \kappa\sin^2\beta_1) \le \kappa\rho_{u,2}^2$, so $\rho_{u,1}^2/\rho_{u,2}^2 \le \frac{\kappa}{\kappa\cos^2\alpha_1 + \sin^2\alpha_1}$. Because $(\kappa\cos\alpha_1\cos\alpha_2 + \sin\alpha_1\sin\alpha_2)^2 \ge 0$, I have
+\[
+  (\kappa\cos^2\alpha_1 + \sin^2\alpha_1)(\kappa\cos^2\alpha_2 + \sin^2\alpha_2)
+  \ge \kappa\sin^2(\alpha_1 - \alpha_2) = \kappa\sin^2\tilde{\theta},
+\]
+whence $\eta \le \frac{\sqrt{\kappa}}{\sin\tilde{\theta}}$. Substituting into $\cos\tilde{\psi} = \eta\cos\tilde{\theta}$ gives
+\[
+  \sqrt{\kappa} \ge \tan\tilde{\theta}\,\cos\tilde{\psi} \ge \tan(\tilde{\psi} + 60^\circ)\cos\tilde{\psi}
+  = \frac{\sin\tilde{\psi} + \sqrt{3}\cos\tilde{\psi}}{\cos\tilde{\psi} - \sqrt{3}\sin\tilde{\psi}}\,\cos\tilde{\psi}.
+\]
+For $\tilde{\psi} \in [0^\circ, 30^\circ)$ the denominator is positive, and clearing it reduces $\tan(\tilde{\psi} + 60^\circ)\cos\tilde{\psi} \ge \sqrt{3}$ to $(3 + \cos\tilde{\psi})\sin\tilde{\psi} \ge \sqrt{3}\cos\tilde{\psi}(1 - \cos\tilde{\psi})$, which holds since $3 + \cos\tilde{\psi} \ge 3 > \sqrt{3}$ and $\sin\tilde{\psi} \ge 1 - \cos\tilde{\psi} \ge \cos\tilde{\psi}(1 - \cos\tilde{\psi})$ on $[0^\circ, 30^\circ)$. Hence $\kappa \ge 3$, contradicting $1 \le \kappa < 3$. For Part~3, direct evaluation of \eqref{eq:en_add_zeta} gives $\zeta_+(P_{u_*}) = -\sqrt{6} + i\sqrt{2}$, $\zeta_-(P_{u_*}) = \sqrt{6} + i\sqrt{2}$, $\zeta_+(P_{v_*}) = \sqrt{6} + i\sqrt{2}$, and $\zeta_-(P_{v_*}) = -\sqrt{6} + i\sqrt{2}$, so $\langle\zeta_\pm(P_{u_*}), \zeta_\pm(P_{v_*})\rangle = -6 + 2 = -4 = -\frac{1}{2}(2\sqrt{2})^2$.
+\end{proof}
+
+% ----------------------------- Section 4 ----------------------------------
+\section{The Hexagonal \texorpdfstring{$8$}{8}-Cover Over \texorpdfstring{$\mathbb{Z}[\sqrt{3}]$}{Z[sqrt(3)]} for \texorpdfstring{$\kappa \ge \frac{29}{10}$}{kappa >= 29/10} and Gluing on \texorpdfstring{$[\frac{29}{10}, 3)$}{[29/10, 3)}}
+
+\keybox{Using the canonical lift $\tilde{u}$ ordered by $(u_1, u_4, u_2, u_3)$, the eight sets $B_0, \dots, B_5, P_+, P_-$ close the entire half-line $\kappa \ge \frac{29}{10}$ including the null seam $u_1 = 0$. The $\mathbb{Z}[i]$ and $\mathbb{Z}[\sqrt{3}]$ covers therefore overlap directly across $[\frac{29}{10}, 3)$ with zero index swap.}
+
+Set $r_u := \sqrt{u_2^2 + u_3^2}$ and $s_u := \sqrt{u_1^2 + u_4^2}$, so $r_u^2 + s_u^2 = \|u\|^2$ and $|u_4^2 - u_1^2| = |u_2^2 - u_3^2|/\kappa \le r_u^2 / \kappa$ on $H_\kappa$. For each $P_u \in X_4$, I choose $\tilde{u} = (\tilde{u}_1, \tilde{u}_2, \tilde{u}_3, \tilde{u}_4) \in \{+u, -u\}$ so that the first nonzero entry in the order $(u_1, u_4, u_2, u_3)$ is strictly positive. Then $\tilde{u}_1 \ge 0$ always holds, $|\tilde{u}\cdot\tilde{v}| = |u\cdot v|$, and on the polar caps (where $u_1 u_4 \neq 0$) I automatically have $\tilde{u}_1 = |u_1| > 0$.
+
+For $\kappa \ge \frac{29}{10}$, I partition $X_4 \cap H_\kappa$ into eight pairwise disjoint sets $B_0, \dots, B_5, P_+, P_-$:
+\begin{itemize}
+  \item \textbf{Belt ($21 r_u^2 \ge 10\|u\|^2$):} Here $(\tilde{u}_2, \tilde{u}_3) \neq (0, 0)$. The full circle of $(\tilde{u}_2, \tilde{u}_3)$ is partitioned into six half-open $60^\circ$ sectors $B_0, \dots, B_5$ bounded by the three root-free $\mathbb{Z}[\sqrt{3}]$ lines $\tilde{u}_3 = 0$ and $3\tilde{u}_2^2 = \tilde{u}_3^2$: on the upper semicircle ($\tilde{u}_3 > 0 \lor (\tilde{u}_3 = 0 \land \tilde{u}_2 > 0)$), $\tilde{u}_2 > 0 \land 3\tilde{u}_2^2 > \tilde{u}_3^2$ gives $B_0$, $3\tilde{u}_2^2 \le \tilde{u}_3^2$ gives $B_1$, and $\tilde{u}_2 < 0 \land 3\tilde{u}_2^2 > \tilde{u}_3^2$ gives $B_2$; the lower semicircle maps antipodally to $B_3, B_4, B_5$.
+  \item \textbf{Polar caps ($21 s_u^2 > 11\|u\|^2$):} Here $u_1 u_4 \neq 0$, so $\tilde{u}_1 > 0$ and $\tilde{u}_4 \neq 0$. I define
+  \[
+    P_\pm := \bigl\{ P_u \in X_4 \cap H_\kappa : 21 s_u^2 > 11\|u\|^2,\; \pm \tilde{u}_4 > 0 \bigr\},
+  \]
+  equivalently characterized antipode-invariantly by $\operatorname{sgn}(u_1 u_4) = \pm 1$.
+\end{itemize}
+
+\begin{lemma}[Root-free bounds for $\kappa \ge \frac{29}{10}$ and sharpened bounds for $\kappa \ge 3$]
+\label{lem:en_add_z3}
+Let $P_u, P_v \in X_4 \cap H_\kappa$ belong to the same set among $B_0, \dots, B_5, P_+, P_-$.
+\begin{enumerate}
+  \item \textbf{For all $\kappa \ge \frac{29}{10}$:}
+  \begin{align*}
+    \text{On } P_\pm&\colon\; 41\,209\,(u \cdot v)^2 > 16\,\|u\|^2\|v\|^2
+      &&\Bigl(|u\cdot v| > \tfrac{4}{203}\|u\|\|v\|\Bigr), \\
+    \text{on } B_j&\colon\; 5\,934\,096\,(u \cdot v)^2 \ge \|u\|^2\|v\|^2
+      &&\Bigl(\tilde{u}\cdot\tilde{v} \ge \tfrac{1}{2\,436}\|u\|\|v\|\Bigr).
+  \end{align*}
+  \item \textbf{Sharpened for all $\kappa \ge 3$:}
+  \begin{align*}
+    \text{On } P_\pm&\colon\; 3\,969\,(u \cdot v)^2 > \|u\|^2\|v\|^2
+      &&\Bigl(|u\cdot v| > \tfrac{1}{63}\|u\|\|v\|\Bigr), \\
+    \text{on } B_j&\colon\; 35\,721\,(u \cdot v)^2 \ge \|u\|^2\|v\|^2
+      &&\Bigl(\tilde{u}\cdot\tilde{v} \ge \tfrac{1}{189}\|u\|\|v\|\Bigr).
+  \end{align*}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Polar caps ($P_\pm$).} With $\tilde{u}, \tilde{v}$ in the same cap, $\tilde{u}_1, \tilde{v}_1 > 0$ and $\tilde{u}_4\tilde{v}_4 > 0$, so both terms of $\tilde{u}_1\tilde{v}_1 + \tilde{u}_4\tilde{v}_4$ are positive. For $\kappa \ge \frac{29}{10}$, $s_u^2 > \frac{11}{21}\|u\|^2$ and $r_u^2 < \frac{10}{21}\|u\|^2$ give $|\tilde{u}_4^2 - \tilde{u}_1^2| \le \frac{10}{29} r_u^2 < \frac{100}{609}\|u\|^2$ and $s_u^2 > \frac{319}{609}\|u\|^2$. From $4\tilde{u}_1^2\tilde{u}_4^2 = s_u^4 - (\tilde{u}_4^2 - \tilde{u}_1^2)^2$,
+\[
+  4\tilde{u}_1^2\tilde{u}_4^2 > \frac{319^2 - 100^2}{609^2}\,\|u\|^4 = \frac{91\,761}{609^2}\,\|u\|^4 > \frac{91\,204}{609^2}\,\|u\|^4 = \left(\frac{302}{609}\,\|u\|^2\right)^2,
+\]
+so $2|\tilde{u}_1\tilde{u}_4| > \frac{302}{609}\|u\|^2$. AM--GM gives $\tilde{u}_1\tilde{v}_1 + \tilde{u}_4\tilde{v}_4 > \frac{302}{609}\|u\|\|v\|$, while Cauchy--Schwarz on $(\tilde{u}_2, \tilde{u}_3)$ gives $|\tilde{u}_2\tilde{v}_2 + \tilde{u}_3\tilde{v}_3| \le r_u r_v < \frac{10}{21}\|u\|\|v\| = \frac{290}{609}\|u\|\|v\|$. Subtracting gives $\frac{302 - 290}{609} = \frac{12}{609} = \frac{4}{203}$, i.e., $41\,209(u\cdot v)^2 > 16\|u\|^2\|v\|^2$. For $\kappa \ge 3$, the same argument gives $33^2 - 10^2 = 989 > 961 = 31^2$ and $\frac{31 - 30}{63} = \frac{1}{63}$.
+
+\emph{Belt ($B_0, \dots, B_5$).} Within each $60^\circ$ sector $B_j$, $\tilde{u}_2\tilde{v}_2 + \tilde{u}_3\tilde{v}_3 \ge \frac{1}{2} r_u r_v$, and $\tilde{u}_1, \tilde{v}_1 \ge 0$ (covering $u_1 = 0$) gives $\tilde{u}_1\tilde{v}_1 \ge 0$. If $\tilde{u}_4\tilde{v}_4 \ge 0$, then $\tilde{u}\cdot\tilde{v} \ge \frac{1}{2} r_u r_v \ge \frac{5}{21}\|u\|\|v\|$. Assume therefore $\tilde{u}_4\tilde{v}_4 < 0$.
+
+In $B_1$ and $B_4$, $\tilde{u}_3^2 \ge 3\tilde{u}_2^2 \ge \tilde{u}_2^2$ gives $\tilde{u}_1^2 - \tilde{u}_4^2 = (\tilde{u}_3^2 - \tilde{u}_2^2)/\kappa \ge 0$, so $|\tilde{u}_4| \le \tilde{u}_1$ and similarly $|\tilde{v}_4| \le \tilde{v}_1$; thus $\tilde{u}_1\tilde{v}_1 + \tilde{u}_4\tilde{v}_4 \ge 0$ and $\tilde{u}\cdot\tilde{v} \ge \frac{5}{21}\|u\|\|v\|$.
+
+In the side sectors $B_0, B_2, B_3, B_5$, combining $10(\tilde{u}_1^2 + \tilde{u}_4^2) \le 11 r_u^2$ with $\tilde{u}_4^2 - \tilde{u}_1^2 \le \frac{10}{29} r_u^2$ ($\kappa \ge \frac{29}{10}$) yields
+\[
+  580\,\tilde{u}_4^2 = 290(\tilde{u}_1^2 + \tilde{u}_4^2) + 290(\tilde{u}_4^2 - \tilde{u}_1^2) \le 319\,r_u^2 + 100\,r_u^2 = 419\,r_u^2.
+\]
+Setting $t_u := 580\tilde{u}_4^2 - 200 r_u^2 \in [0, 219 r_u^2]$ and $t_v := 580\tilde{v}_4^2 - 200 r_v^2 \in [0, 219 r_v^2]$, the exact polynomial identity proved in \texttt{BorsukKappa3ClosureAndAsymmetric220.lean} yields $1\,682(|\tilde{u}_4\tilde{v}_4| - \tilde{u}_1\tilde{v}_1)^2 \le 419\,r_u^2 r_v^2$. Multiplying by $800$ gives
+\[
+  \bigl(1\,160(|\tilde{u}_4\tilde{v}_4| - \tilde{u}_1\tilde{v}_1)\bigr)^2 \le 335\,200\,r_u^2 r_v^2 < 335\,241\,r_u^2 r_v^2 = 579^2\,r_u^2 r_v^2,
+\]
+while $580\,r_u r_v \le 1\,160(\tilde{u}_2\tilde{v}_2 + \tilde{u}_3\tilde{v}_3)$. Subtracting gives $\tilde{u}\cdot\tilde{v} \ge \frac{580 - 579}{1\,160} r_u r_v \ge \frac{1}{1\,160}\cdot\frac{10}{21}\|u\|\|v\| = \frac{1}{2\,436}\|u\|\|v\|$, i.e., $5\,934\,096(u\cdot v)^2 \ge \|u\|^2\|v\|^2$. For $\kappa \ge 3$, the analogous ratio $9 \cdot 20 \cdot 43 = 7\,740 < 7\,744 = 88^2$ gives $\frac{45 - 44}{90}\cdot\frac{10}{21} = \frac{1}{189}$.
+\end{proof}
+
+\begin{theorem}[Unified closure of $X_4 \cap H_\kappa$ for all $\kappa \ge 1$]
+\label{thm:en_add_main}
+For every real $\kappa \ge 1$, the $8$-dimensional hyperplane slice $X_4 \cap H_\kappa$ satisfies Borsuk's bound:
+\begin{equation}
+  b(X_4 \cap H_\kappa) \le 9 \quad (\kappa \ge 1),
+  \qquad
+  b(X_4 \cap H_\kappa) \le 8 \quad \bigl(\kappa \ge \tfrac{29}{10}\bigr).
+  \label{eq:en_add_main}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Proposition~\ref{prop:en_add_clifford} covers $[1, 3)$ with $9$ parts, and Lemma~\ref{lem:en_add_z3} together with Proposition~\ref{prop:en_add_closure}(3) covers $[\frac{29}{10}, \infty)$ with $8$ parts using the exact same equation \eqref{eq:en_add_cone}. The overlap $[\frac{29}{10}, 3)$ is nonempty. (In addition, the rational $(3,2)$ cover in \texttt{BorsukPfaffSO3AndSkewClosure.lean} extends $b \le 8$ down to $\kappa \ge 2$.)
+\end{proof}
+
+% Figure: Overlap along kappa axis
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+  % Axis
+  \draw[-{Stealth[length=2.5mm]}, inkblack, line width=0.9pt] (0,0) -- (11.5,0) node[right] {$\kappa$};
+
+  % Ticks
+  \foreach \x/\lab in {0.6/$1$, 3.6/$2$, 6.1/$\tfrac{29}{10}$, 7.1/$3$, 9.8/$4$}{
+    \draw[inkblack, line width=0.7pt] (\x,-0.12) -- (\x,0.12);
+    \node[below=3pt, inkblack] at (\x,-0.12) {\lab};
+  }
+
+  % Overlap zone [29/10, 3)
+  \fill[cTwo!20] (6.1,0.15) rectangle (7.1,1.38);
+  \draw[cTwo, dashed, line width=0.8pt] (6.1,0.15) -- (6.1,1.88);
+  \draw[cThree, dashed, line width=0.8pt] (7.1,0.15) -- (7.1,1.88);
+
+  % Gauss-Clifford [1, 3)
+  \draw[cOne, line width=3.2pt] (0.6,1.25) -- (7.02,1.25);
+  \fill[cOne] (0.6,1.25) circle (2.6pt);
+  \draw[cOne, fill=white, line width=1.1pt] (7.1,1.25) circle (2.6pt);
+  \node[cOne, anchor=south] at (3.05,1.35) {\textbf{Gau\ss{}--Clifford $\mathbb{Z}[i]$}: $9$ parts ($\hat{u}$, $\rho_{u,1}, \rho_{u,2}$)};
+
+  % Hexagonal belt [29/10, inf)
+  \draw[-{Stealth[length=2.5mm]}, cFour, line width=3.2pt] (6.1,0.62) -- (11.1,0.62);
+  \fill[cFour] (6.1,0.62) circle (2.6pt);
+  \node[cFour, anchor=south] at (8.7,0.72) {\textbf{Hexagonal $\mathbb{Z}[\sqrt{3}]$}: $8$ parts ($\tilde{u}$, $r_u, s_u$)};
+
+  % Hinge & overlap labels
+  \node[cTwo, font=\sffamily\scriptsize\bfseries, align=center] at (6.6,2.22) {overlap\\$[\tfrac{29}{10}, 3)$};
+  \node[cThree, font=\sffamily\scriptsize, align=center] at (7.9,-0.98) {hinge $\kappa = 3$: $u_* \perp v_*$\\($120^\circ$ in $\zeta_\pm$, split by $\tilde{u}_1$)};
+  \draw[cThree, -{Stealth[length=1.8mm]}, line width=0.7pt] (7.5,-0.68) -- (7.14,-0.16);
+\end{tikzpicture}
+\caption{Direct gluing of the Gau\ss{}--Clifford $9$-cover over $\mathbb{Z}[i]$ and the hexagonal $8$-cover over $\mathbb{Z}[\sqrt{3}]$ along $\kappa(u_4^2 - u_1^2) = u_2^2 - u_3^2$. Both regimes use strictly disjoint symbol pairs across $[\frac{29}{10}, 3)$.}
+\label{fig:en_add_overlap}
+\end{figure}
+
+% ----------------------------- Section 5 ----------------------------------
+\section{Machine Verification and Non-Borrowing Boundary}
+
+Table~\ref{tab:en_add_verify} summarizes the executable integer and kernel proofs accompanying this addendum in \texttt{borsuk-projector-separation}.
+
+\begin{table}[H]
+\centering
+\caption{Epistemic boundary and machine checks for Addendum v1.1 (December 21, 2026).}
+\label{tab:en_add_verify}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.3cm} Y Y}
+\toprule
+\textbf{Tier} & \textbf{What I prove here} & \textbf{What stays outside / in \texttt{HOLD}} \\
+\midrule
+\texttt{L0} Lean~4.37.1 & \texttt{harmonized\_z3\_kappa\_29\_10\_}\allowbreak\texttt{full\_circle\_bounds} (plus the $31$ prior theorems): strictly [\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}], $0$ \texttt{sorryAx}, $0$ \texttt{ofReduceBool}. & No claim on complex qutrit projectors $\mathbb{CP}^2 \subset \mathbb{R}^8$ or general Borsuk in $4 \le d \le 8$. \\
+\texttt{L1} ISO~C11 & \texttt{borsuk\_kappa3\_closure\_}\allowbreak\texttt{asymmetric\_verify.c} stages \texttt{S1}--\texttt{S5} (pure \texttt{int64\_t}, $0$ float, $0$ \texttt{div}/\texttt{idiv}, $0$ \texttt{\_\_int128}, \texttt{UBSan+ASan} pass). & Software verifies finite grids and exact identities, not external peer review. \\
+\texttt{HOLD} & Complex traceless Hermitian $3 \times 3$ projectors in $\mathcal{H}_0(\mathbb{C}^3) \cong \mathbb{R}^8$ (\texttt{BORSUK\_8D = OPEN}). & Open research target resting until verified certificates exist. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{verbatim}
+make verify
+make verify-lean
+\end{verbatim}
+
+\end{document}
