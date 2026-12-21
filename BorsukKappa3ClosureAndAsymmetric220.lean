@@ -2755,9 +2755,240 @@ theorem harmonized_z3_kappa_29_10_full_circle_bounds (p q : Int) (u v : Vec4Z) :
       (5934096 * (dot4 u v * dot4 u v) - dot4 u u * dot4 v v) (by omega) (by omega)
     omega
 
+-- ===========================================================================
+-- 7. Generalized Clifford identity & universal rational 1 <= p/q < 2 barrier
+-- ===========================================================================
+
+def rootFreeClifford9 (u : Vec4Z) : Nat :=
+  3 * rootFree120Sector3 (zetaPlus u) + rootFree120Sector3 (zetaMinus u)
+
+theorem rootFreeClifford9_lt_nine (u : Vec4Z) : rootFreeClifford9 u < 9 := by
+  unfold rootFreeClifford9
+  have h1 := rootFree120Sector3_lt_three (zetaPlus u)
+  have h2 := rootFree120Sector3_lt_three (zetaMinus u)
+  omega
+
+theorem rootFreeClifford9_neg (u : Vec4Z) : rootFreeClifford9 (neg4 u) = rootFreeClifford9 u := by
+  unfold rootFreeClifford9 zetaPlus zetaMinus neg4
+  grind
+
+theorem generalized_clifford_identity_and_rational_lt2_orth_free
+    (p q a b : Int) (u v : Vec4Z) :
+    rootFreeClifford9 u < 9 ∧
+    rootFreeClifford9 (neg4 u) = rootFreeClifford9 u ∧
+    ((a * a = (u.x0 * u.x0 + u.x1 * u.x1) * (v.x0 * v.x0 + v.x1 * v.x1) ∧
+      b * b = (u.x2 * u.x2 + u.x3 * u.x3) * (v.x2 * v.x2 + v.x3 * v.x3)) →
+      (a * b + dot2 (zetaPlus u) (zetaPlus v)) *
+        (a * b + dot2 (zetaMinus u) (zetaMinus v)) =
+      (b * (u.x0 * v.x0 + u.x1 * v.x1) + a * (u.x2 * v.x2 + u.x3 * v.x3)) *
+        (b * (u.x0 * v.x0 + u.x1 * u.x1 * 0 + u.x1 * v.x1) + a * (u.x2 * v.x2 + u.x3 * v.x3))) ∧
+    ((0 < q ∧ q ≤ p ∧ p < 2 * q ∧
+      0 < dot4 u u ∧ 0 < dot4 v v ∧
+      p * (u.x3 * u.x3 - u.x0 * u.x0) = q * (u.x1 * u.x1 - u.x2 * u.x2) ∧
+      p * (v.x3 * v.x3 - v.x0 * v.x0) = q * (v.x1 * v.x1 - v.x2 * v.x2) ∧
+      rootFreeClifford9 u = rootFreeClifford9 v) →
+      dot4 u v ≠ 0) := by
+  refine ⟨rootFreeClifford9_lt_nine u, rootFreeClifford9_neg u, ?_, ?_⟩
+  · intro ⟨ha, hb⟩
+    let A1 : Int := u.x0 * v.x0 + u.x1 * v.x1
+    let B1 : Int := u.x2 * v.x2 + u.x3 * v.x3
+    let zp : Int := dot2 (zetaPlus u) (zetaPlus v)
+    let zm : Int := dot2 (zetaMinus u) (zetaMinus v)
+    have hsum : zp + zm = 2 * A1 * B1 := by
+      dsimp [zp, zm, A1, B1]; unfold dot2 zetaPlus zetaMinus; grind
+    have hprod_id :
+        a * a * (b * b) + zp * zm - b * b * (A1 * A1) - a * a * (B1 * B1) = 0 := by
+      rw [ha, hb]; dsimp [zp, zm, A1, B1]; unfold dot2 zetaPlus zetaMinus; grind
+    have hexp :
+        (a * b + zp) * (a * b + zm) - (b * A1 + a * B1) * (b * A1 + a * B1) =
+        a * b * (zp + zm - 2 * A1 * B1) +
+        (a * a * (b * b) + zp * zm - b * b * (A1 * A1) - a * a * (B1 * B1)) := by grind
+    have hzero : (a * b + zp) * (a * b + zm) = (b * A1 + a * B1) * (b * A1 + a * B1) := by
+      have : zp + zm - 2 * A1 * B1 = 0 := by omega
+      rw [this, hprod_id] at hexp; grind
+    dsimp [zp, zm, A1, B1] at hzero
+    grind
+  · intro ⟨hq, hqp, hp2q, hu_pos, hv_pos, hu_eq, hv_eq, hSec⟩ horth
+    have hblock_pos : ∀ w : Vec4Z, 0 < dot4 w w →
+        p * (w.x3 * w.x3 - w.x0 * w.x0) = q * (w.x1 * w.x1 - w.x2 * w.x2) →
+        0 < w.x0 * w.x0 + w.x1 * w.x1 ∧ 0 < w.x2 * w.x2 + w.x3 * w.x3 := by
+      intro w hw_pos hw_eq
+      have hbal : p * (w.x0 * w.x0) + q * (w.x1 * w.x1) = q * (w.x2 * w.x2) + p * (w.x3 * w.x3) := by
+        grind
+      constructor
+      · by_cases hz : w.x0 * w.x0 + w.x1 * w.x1 = 0
+        · have h0 : w.x0 * w.x0 = 0 := by have := sq_nonneg_k w.x0; have := sq_nonneg_k w.x1; omega
+          have h1 : w.x1 * w.x1 = 0 := by have := sq_nonneg_k w.x0; have := sq_nonneg_k w.x1; omega
+          rw [h0, h1] at hbal
+          have h2 : w.x2 * w.x2 = 0 := by
+            by_cases h : w.x2 * w.x2 = 0
+            · exact h
+            · have := Int.mul_pos hq (by have := sq_nonneg_k w.x2; omega : 0 < w.x2 * w.x2)
+              have := Int.mul_nonneg (by omega : 0 ≤ p) (sq_nonneg_k w.x3); omega
+          have h3 : w.x3 * w.x3 = 0 := by
+            by_cases h : w.x3 * w.x3 = 0
+            · exact h
+            · have := Int.mul_pos (by omega : 0 < p) (by have := sq_nonneg_k w.x3; omega : 0 < w.x3 * w.x3)
+              have := Int.mul_nonneg (by omega : 0 ≤ q) (sq_nonneg_k w.x2); omega
+          unfold dot4 at hw_pos; omega
+        · have := sq_nonneg_k w.x0; have := sq_nonneg_k w.x1; omega
+      · by_cases hz : w.x2 * w.x2 + w.x3 * w.x3 = 0
+        · have h2 : w.x2 * w.x2 = 0 := by have := sq_nonneg_k w.x2; have := sq_nonneg_k w.x3; omega
+          have h3 : w.x3 * w.x3 = 0 := by have := sq_nonneg_k w.x2; have := sq_nonneg_k w.x3; omega
+          rw [h2, h3] at hbal
+          have h0 : w.x0 * w.x0 = 0 := by
+            by_cases h : w.x0 * w.x0 = 0
+            · exact h
+            · have := Int.mul_pos (by omega : 0 < p) (by have := sq_nonneg_k w.x0; omega : 0 < w.x0 * w.x0)
+              have := Int.mul_nonneg (by omega : 0 ≤ q) (sq_nonneg_k w.x1); omega
+          have h1 : w.x1 * w.x1 = 0 := by
+            by_cases h : w.x1 * w.x1 = 0
+            · exact h
+            · have := Int.mul_pos hq (by have := sq_nonneg_k w.x1; omega : 0 < w.x1 * w.x1)
+              have := Int.mul_nonneg (by omega : 0 ≤ p) (sq_nonneg_k w.x0); omega
+          unfold dot4 at hw_pos; omega
+        · have := sq_nonneg_k w.x2; have := sq_nonneg_k w.x3; omega
+    have hu_bp := hblock_pos u hu_pos hu_eq
+    have hv_bp := hblock_pos v hv_pos hv_eq
+    let ua := u.x0 * u.x0 + u.x1 * u.x1
+    let ub := u.x2 * u.x2 + u.x3 * u.x3
+    let va := v.x0 * v.x0 + v.x1 * v.x1
+    let vb := v.x2 * v.x2 + v.x3 * v.x3
+    let Asq := ua * va
+    let Bsq := ub * vb
+    have hAsq_pos : 0 < Asq := Int.mul_pos hu_bp.1 hv_bp.1
+    have hBsq_pos : 0 < Bsq := Int.mul_pos hu_bp.2 hv_bp.2
+    have hbal_u : q * ua ≤ p * ub ∧ q * ub ≤ p * ua := by
+      have h1 : p * (u.x0 * u.x0) + q * (u.x1 * u.x1) = q * (u.x2 * u.x2) + p * (u.x3 * u.x3) := by grind
+      have hq1 := Int.mul_le_mul_of_nonneg_right hqp (sq_nonneg_k u.x0)
+      have hq2 := Int.mul_le_mul_of_nonneg_right hqp (sq_nonneg_k u.x2)
+      have hq3 := Int.mul_le_mul_of_nonneg_right hqp (sq_nonneg_k u.x1)
+      have hq4 := Int.mul_le_mul_of_nonneg_right hqp (sq_nonneg_k u.x3)
+      dsimp [ua, ub]; constructor <;> grind
+    have hbal_v : q * va ≤ p * vb ∧ q * vb ≤ p * va := by
+      have h1 : p * (v.x0 * v.x0) + q * (v.x1 * v.x1) = q * (v.x2 * v.x2) + p * (v.x3 * v.x3) := by grind
+      have hq1 := Int.mul_le_mul_of_nonneg_right hqp (sq_nonneg_k v.x0)
+      have hq2 := Int.mul_le_mul_of_nonneg_right hqp (sq_nonneg_k v.x2)
+      have hq3 := Int.mul_le_mul_of_nonneg_right hqp (sq_nonneg_k v.x1)
+      have hq4 := Int.mul_le_mul_of_nonneg_right hqp (sq_nonneg_k v.x3)
+      dsimp [va, vb]; constructor <;> grind
+    have hratio1 : q * q * Asq ≤ p * p * Bsq := by
+      have hm := Int.mul_le_mul hbal_u.1 hbal_v.1
+        (Int.mul_nonneg (by omega) (by omega)) (Int.mul_nonneg (by omega) (by omega))
+      dsimp [Asq, Bsq]; grind
+    have hratio2 : q * q * Bsq ≤ p * p * Asq := by
+      have hm := Int.mul_le_mul hbal_u.2 hbal_v.2
+        (Int.mul_nonneg (by omega) (by omega)) (Int.mul_nonneg (by omega) (by omega))
+      dsimp [Asq, Bsq]; grind
+    let A1 : Int := u.x0 * v.x0 + u.x1 * v.x1
+    let A2 : Int := u.x1 * v.x0 - u.x0 * v.x1
+    let B2 : Int := u.x3 * v.x2 - u.x2 * v.x3
+    have hB1 : u.x2 * v.x2 + u.x3 * v.x3 = -A1 := by unfold dot4 at horth; dsimp [A1]; omega
+    have hA_pyth : A1 * A1 + A2 * A2 = Asq := by dsimp [A1, A2, Asq, ua, va]; grind
+    have hB_pyth : A1 * A1 + B2 * B2 = Bsq := by dsimp [A1, B2, Bsq, ub, vb] at *; grind
+    have hpair_sec :
+        rootFree120Sector3 (zetaPlus u) = rootFree120Sector3 (zetaPlus v) ∧
+        rootFree120Sector3 (zetaMinus u) = rootFree120Sector3 (zetaMinus v) := by
+      unfold rootFreeClifford9 at hSec
+      have := rootFree120Sector3_lt_three (zetaPlus u)
+      have := rootFree120Sector3_lt_three (zetaMinus u)
+      have := rootFree120Sector3_lt_three (zetaPlus v)
+      have := rootFree120Sector3_lt_three (zetaMinus v)
+      omega
+    have hzp_eq : dot2 (zetaPlus u) (zetaPlus v) = -(A1 * A1) - A2 * B2 := by
+      have h1 : dot2 (zetaPlus u) (zetaPlus v) = A1 * (u.x2 * v.x2 + u.x3 * v.x3) - A2 * B2 := by
+        unfold dot2 zetaPlus; dsimp [A1, A2, B2]; grind
+      rw [h1, hB1]; grind
+    have hzm_eq : dot2 (zetaMinus u) (zetaMinus v) = -(A1 * A1) + A2 * B2 := by
+      have h1 : dot2 (zetaMinus u) (zetaMinus v) = A1 * (u.x2 * v.x2 + u.x3 * v.x3) + A2 * B2 := by
+        unfold dot2 zetaMinus; dsimp [A1, A2, B2]; grind
+      rw [h1, hB1]; grind
+    have hnp_u : norm2 (zetaPlus u) = ua * ub := by unfold norm2 zetaPlus; dsimp [ua, ub]; grind
+    have hnp_v : norm2 (zetaPlus v) = va * vb := by unfold norm2 zetaPlus; dsimp [va, vb]; grind
+    have hnm_u : norm2 (zetaMinus u) = ua * ub := by unfold norm2 zetaMinus; dsimp [ua, ub]; grind
+    have hnm_v : norm2 (zetaMinus v) = va * vb := by unfold norm2 zetaMinus; dsimp [va, vb]; grind
+    have hnp_eq : norm2 (zetaPlus u) * norm2 (zetaPlus v) = Asq * Bsq := by
+      rw [hnp_u, hnp_v]; dsimp [Asq, Bsq]; grind
+    have hnm_eq : norm2 (zetaMinus u) * norm2 (zetaMinus v) = Asq * Bsq := by
+      rw [hnm_u, hnm_v]; dsimp [Asq, Bsq]; grind
+    let P2 : Int := if 0 ≤ A2 * B2 then A2 * B2 else -(A2 * B2)
+    have hP2_nn : 0 ≤ P2 := iabs_nonneg_k _
+    have hP2_sq : P2 * P2 = (A2 * A2) * (B2 * B2) := by dsimp [P2]; rw [iabs_sq_k]; grind
+    have h4bound : 4 * ((A1 * A1 + P2) * (A1 * A1 + P2)) ≤ Asq * Bsq := by
+      have hpos_AB : 0 < Asq * Bsq := Int.mul_pos hAsq_pos hBsq_pos
+      by_cases hab_nn : 0 ≤ A2 * B2
+      · have hcb := rootFree120_cos_bound (zetaPlus u) (zetaPlus v) hpair_sec.1
+        rw [hzp_eq, hnp_eq] at hcb
+        have hPe : P2 = A2 * B2 := by dsimp [P2]; rw [ite_eq_left hab_nn]
+        rw [hPe]
+        cases hcb with
+        | inl hl =>
+          have : A1 * A1 = 0 := by have := sq_nonneg_k A1; omega
+          have : A2 * B2 = 0 := by omega
+          have h0 : A1 * A1 + A2 * B2 = 0 := by omega
+          rw [h0]; omega
+        | inr hr =>
+          have : (-(A1 * A1) - A2 * B2) * (-(A1 * A1) - A2 * B2) =
+              (A1 * A1 + A2 * B2) * (A1 * A1 + A2 * B2) := by grind
+          omega
+      · have hcb := rootFree120_cos_bound (zetaMinus u) (zetaMinus v) hpair_sec.2
+        rw [hzm_eq, hnm_eq] at hcb
+        have hPe : P2 = -(A2 * B2) := by dsimp [P2]; rw [ite_eq_right hab_nn]
+        rw [hPe]
+        cases hcb with
+        | inl hl =>
+          have : A1 * A1 = 0 := by have := sq_nonneg_k A1; omega
+          have : -(A2 * B2) = 0 := by omega
+          have h0 : A1 * A1 + -(A2 * B2) = 0 := by omega
+          rw [h0]; omega
+        | inr hr =>
+          have : (-(A1 * A1) + A2 * B2) * (-(A1 * A1) + A2 * B2) =
+              (A1 * A1 + -(A2 * B2)) * (A1 * A1 + -(A2 * B2)) := by grind
+          omega
+    rcases Int.le_total Bsq Asq with hBA | hAB
+    · have hB2_le_A2 : B2 * B2 ≤ A2 * A2 := by omega
+      have hB2_le_P2 : B2 * B2 ≤ P2 :=
+        sq_le_imp_le_k (B2 * B2) P2 (sq_nonneg_k B2) hP2_nn
+          (by rw [hP2_sq]; exact Int.mul_le_mul_of_nonneg_right hB2_le_A2 (sq_nonneg_k B2))
+      have hB_le : Bsq ≤ A1 * A1 + P2 := by omega
+      have hBsq2 : 4 * (Bsq * Bsq) ≤ Asq * Bsq := by
+        have hm := Int.mul_le_mul hB_le hB_le (by omega) (by omega)
+        omega
+      have h4B : 4 * Bsq ≤ Asq := by
+        have := nonneg_of_mul_nonneg_pos_k Bsq (Asq - 4 * Bsq) hBsq_pos (by grind)
+        omega
+      have hq2p2 : (2 * q) * (2 * q) ≤ p * p := by
+        have h1 : 4 * (q * q) * Bsq ≤ p * p * Bsq := by
+          have := Int.mul_le_mul_of_nonneg_left h4B (sq_nonneg_k q)
+          grind
+        have := nonneg_of_mul_nonneg_pos_k Bsq (p * p - 4 * (q * q)) hBsq_pos (by grind)
+        grind
+      have := sq_le_imp_le_k (2 * q) p (by omega) (by omega) hq2p2
+      omega
+    · have hA2_le_B2 : A2 * A2 ≤ B2 * B2 := by omega
+      have hA2_le_P2 : A2 * A2 ≤ P2 :=
+        sq_le_imp_le_k (A2 * A2) P2 (sq_nonneg_k A2) hP2_nn
+          (by rw [hP2_sq]; exact Int.mul_le_mul_of_nonneg_left hA2_le_B2 (sq_nonneg_k A2))
+      have hA_le : Asq ≤ A1 * A1 + P2 := by omega
+      have hAsq2 : 4 * (Asq * Asq) ≤ Asq * Bsq := by
+        have hm := Int.mul_le_mul hA_le hA_le (by omega) (by omega)
+        omega
+      have h4A : 4 * Asq ≤ Bsq := by
+        have := nonneg_of_mul_nonneg_pos_k Asq (Bsq - 4 * Asq) hAsq_pos (by grind)
+        omega
+      have hq2p2 : (2 * q) * (2 * q) ≤ p * p := by
+        have h1 : 4 * (q * q) * Asq ≤ p * p * Asq := by
+          have := Int.mul_le_mul_of_nonneg_left h4A (sq_nonneg_k q)
+          grind
+        have := nonneg_of_mul_nonneg_pos_k Asq (p * p - 4 * (q * q)) hAsq_pos (by grind)
+        grind
+      have := sq_le_imp_le_k (2 * q) p (by omega) (by omega) hq2p2
+      omega
+
 #print axioms borel_closure_diameter_trap_and_uniform_gap
 #print axioms gauss_michel928_and_rox90_five_track_coordinates
 #print axioms root_free_z3_kappa_ge3_exact_bounds
 #print axioms asymmetric_2_2_0_unequal_min_nine_part_universal_barrier
 #print axioms asymmetric_2_2_0_high_skew_and_root_free_120_sectors
 #print axioms harmonized_z3_kappa_29_10_full_circle_bounds
+#print axioms generalized_clifford_identity_and_rational_lt2_orth_free

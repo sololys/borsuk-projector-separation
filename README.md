@@ -35,7 +35,7 @@ Alle kjørbare bevis, trykte artikler og kilde-filer ligger side om side i topp-
 | [`BorsukLorentzAndCliffordClosure.lean`](BorsukLorentzAndCliffordClosure.lean) | Universelt `Lean 4.37.1` bevis for `Pi_4^B`, `Clifford` 9-sektor, `Pell` forskjøvet isotrop, `Lorentz (3,1,0)` og degenerert `(2,1,1)` |
 | [`BorsukGrunbaumMemoryAndSkew.lean`](BorsukGrunbaumMemoryAndSkew.lean) | `Lean 4.37.1` bevis for `3D` `Grunbaum` i `Z[sqrt(3)]`, `9D` `Hodge`-minnetrapp og `8D` skjev `H_kappa`-barriere |
 | [`BorsukPfaffSO3AndSkewClosure.lean`](BorsukPfaffSO3AndSkewClosure.lean) | Universelt `Lean 4.37.1` bevis for `Pfaff`-`SO(3)`-isomorfi, alle `(1,1,2)`-snitt og hele `H_kappa`-familien |
-| [`BorsukKappa3ClosureAndAsymmetric220.lean`](BorsukKappa3ClosureAndAsymmetric220.lean) | Universelt `Lean 4.37.1` bevis for luknings-koordinat, `Gauss` og `ROX-90`, rotfritt `kappa >= 3`-lemma, asymmetrisk `(2,2,0)`-lukking og harmonisert `kappa >= 29/10`-overlapp |
+| [`BorsukKappa3ClosureAndAsymmetric220.lean`](BorsukKappa3ClosureAndAsymmetric220.lean) | Universelt `Lean 4.37.1` bevis for luknings-koordinat, `Gauß-planet` og `ROX-90`, rotfritt `kappa >= 3`-lemma, asymmetrisk `(2,2,0)`-lukking, harmonisert `kappa >= 29/10`-overlapp og generell `Clifford`-identitet |
 | [`borsuk_projector_separation_verify.py`](borsuk_projector_separation_verify.py) | Ren `Python` sjekk for `5D`, `8D`, `9D` og fire skille-vitner uten flyttall |
 | [`borsuk_projector_verify.py`](borsuk_projector_verify.py) | Uavhengig `Python` sjekk for `Peres` stigen `5`, `8` og `9` |
 | [`verify_8d_projection_level_sets.py`](verify_8d_projection_level_sets.py) | Kontroll av alle 276 `Peres` par, nivå-mengde-lov og 26 689 skrå `8D` normaler uten flyttall |
@@ -44,17 +44,17 @@ Alle kjørbare bevis, trykte artikler og kilde-filer ligger side om side i topp-
 | [`borsuk_8d_slice_closure_verify.c`](borsuk_8d_slice_closure_verify.c) | `ISO C11`-sjekk uten flyttall og deling for `Pi_4^B`, 209 628 `Clifford`-par, `Pell` og `Lorentz`-kjegler |
 | [`borsuk_memory_skew_verify.c`](borsuk_memory_skew_verify.c) | `ISO C11`-sjekk uten flyttall og deling for `3D` `Cramer`-bevis, `9D` minnetrapp og `8D` `H_4`-vitne |
 | [`borsuk_pfaff_so3_skew_closure_verify.c`](borsuk_pfaff_so3_skew_closure_verify.c) | `ISO C11`-sjekk uten flyttall og deling for `Pfaff`-`SO(3)`, `(1,1,2)`, `H_kappa` og `5D` `Z[phi]`-kontroll |
-| [`borsuk_kappa3_closure_asymmetric_verify.c`](borsuk_kappa3_closure_asymmetric_verify.c) | `ISO C11`-sjekk uten flyttall, deling eller `__int128` for luknings-koordinat, `Michel 928`, `ROX-90`, `kappa >= 3`, asymmetriske `(2,2,0)`-kjegler og `kappa >= 29/10` |
+| [`borsuk_kappa3_closure_asymmetric_verify.c`](borsuk_kappa3_closure_asymmetric_verify.c) | `ISO C11`-sjekk uten flyttall, deling eller `__int128` for `S1` til `S6` inkludert `M = 225` på `[1, 2]` og `Pell`-stråler i `Z[i]` |
 | [`TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.pdf`](TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.pdf) | Engelsk sær-artikkel om skille mellom fortegnstap og spenning |
 | [`TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.tex`](TORJUSEN_BORSUK_PROJECTOR_STRESS_SEPARATION.tex) | `LaTeX`-kilde til den engelske sær-artikkelen |
 | [`PERES_LADDER_5_8_9_EN.pdf`](PERES_LADDER_5_8_9_EN.pdf) | Engelsk utgave av `Peres`-stigen `5`, `8` og `9` på `Zenodo` |
 | [`PERES_LADDER_5_8_9_EN.tex`](PERES_LADDER_5_8_9_EN.tex) | `LaTeX`-kilde til den engelske `Peres`-utgaven |
 | [`PERES_LADDER_5_8_9_NO.pdf`](PERES_LADDER_5_8_9_NO.pdf) | Norsk utgave av `Peres`-stigen `5`, `8` og `9` på `Zenodo` |
 | [`PERES_LADDER_5_8_9_NO.tex`](PERES_LADDER_5_8_9_NO.tex) | `LaTeX`-kilde til den norske `Peres`-utgaven |
-| [`PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_NO.pdf`](PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_NO.pdf) | Datert norsk tillegg for `Z[i]` mot `Z[sqrt(3)]` med overlapp over `[29/10, 3)` |
-| [`PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_NO.tex`](PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_NO.tex) | `XeLaTeX`-kilde til det daterte norske tillegget |
-| [`PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_EN.pdf`](PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_EN.pdf) | Datert engelsk tillegg for `Z[i]` mot `Z[sqrt(3)]` med overlapp over `[29/10, 3)` |
-| [`PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_EN.tex`](PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_EN.tex) | `XeLaTeX`-kilde til det daterte engelske tillegget |
+| [`PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_NO.pdf`](PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_NO.pdf) | Datert norsk tillegg `v1.2` for `Gauß-planet`, `M = 225`, sekskantbeltet og samlet `8D`-sats |
+| [`PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_NO.tex`](PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_NO.tex) | `XeLaTeX`-kilde til det daterte norske tillegget `v1.2` |
+| [`PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_EN.pdf`](PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_EN.pdf) | Datert engelsk tillegg `v1.2` for `Gauß` plane, `M = 225`, hexagonal belt and unified `8D` theorem |
+| [`PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_EN.tex`](PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_EN.tex) | `XeLaTeX`-kilde til det daterte engelske tillegget `v1.2` |
 | [`lean-toolchain`](lean-toolchain) | Låst `Lean 4.37.1`-versjon for frakoblet `lake build` |
 | [`lakefile.lean`](lakefile.lean) | Enkel pakke-definisjon uten eksterne avhengigheter |
 | [`SHA256SUMS.txt`](SHA256SUMS.txt) | `SHA-256` kontrollsummer over alle 33 filene i mappen |
@@ -70,7 +70,7 @@ Alle kjørbare bevis, trykte artikler og kilde-filer ligger side om side i topp-
 * **`Pfaff`-`SO(3)`-isomorfi, `(1,1,2)`-lukking og hele `H_kappa`-familien:** [`BorsukPfaffSO3AndSkewClosure.lean`](BorsukPfaffSO3AndSkewClosure.lean) og [`borsuk_pfaff_so3_skew_closure_verify.c`](borsuk_pfaff_so3_skew_closure_verify.c) identifiserer `X_4` eksakt med `SO(3)` i `R^{3x3}` via ni symmetriske `{-1, 0, +1}`-matriser med Gram-matrise `4 * I_9`, der diameterkanter svarer til halve omdreininger på 180 grader. Alle rang-2 ubestemte `(1,1,2)`-snitt og sentralt kryss-snitt `Q_01 = 0` lukkes universelt med 8 rasjonale biter (`25 * ||y||^2 * ||y'||^2 <= 1 521 * (y . y')^2`), og hele `H_kappa`-familien for heltall `kappa >= 1` lukkes med høyst 9 biter (`8` biter for `kappa >= 2`, `Clifford` 9-sektor for `kappa = 1`).
 * **Luknings-koordinat, `Gauss`-bro, rotfritt `kappa >= 3`-lemma og asymmetriske `(2,2,0)`-snitt:** [`BorsukKappa3ClosureAndAsymmetric220.lean`](BorsukKappa3ClosureAndAsymmetric220.lean) og [`borsuk_kappa3_closure_asymmetric_verify.c`](borsuk_kappa3_closure_asymmetric_verify.c) stenger ikke-målbart støv ute med `diam(cl(A)) = diam(A)` og viser konkret på `H_1` hvorfor 8 punktvise koner krever et uniformt heltallsgap (`v_m` presser vinkel-produktet mot null). Samtidig knyttes `zetaPlus` og `zetaMinus` eksakt til `z_a * z_b` og `z_a * conj(z_b)` i `Z[i]`, kordene `121/61` og `9/149` på `Michel 928` og den lineære `ROX-90`-regelen over `Peres`-24 bekreftes (`4` kollisjoner og `6` bytter som senker `d^2` fra `32` til `24`), og det rotfrie `kappa >= 3`-lemmaet (`3 * tu1^2 <= tu2^2`, belte `>= 1/189`, pol `> 1/63`) bevises universelt i ren `int64_t` og `Lean 4.37.1`. For generelle asymmetriske fire-parameters `(2,2,0)`-kjegler lukkes hele området `lambda_2 != mu_3` universelt i `9` biter, høy-skjevheten `lambda_1^2 > 2 * mu_4^2` lukkes universelt i `8` biter, og nær-isotrope snitt får rotfri `120`-graders tredeling i rent heltall. Åpent `8D`-spor står nå skarpt ved komplekse qutriter `CP^2` i `R^8` under `BORSUK_8D = OPEN`.
 
-* **Harmonisert `H_kappa`-overlapp over `[29/10, 3)` og daterte tillegg:** [`PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_NO.pdf`](PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_NO.pdf) og [`PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_EN.pdf`](PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_EN.pdf) står ved siden av de frosne `v1.0`-filene og samkjører hele familien `kappa * (u4^2 - u1^2) = u2^2 - u3^2` uten indeksbytte, med eget `Clifford`-løft og kanonisk `(u1, u4, u2, u3)`-løft som lukker `u1 = 0`. Siste teorem `harmonized_z3_kappa_29_10_full_circle_bounds` og `S5`-porten i `C11` bekrefter polklaringen `4/203` og belteklaringen `1/2436` for alle rasjonale `kappa >= 29/10` i direkte overlapp mot `Z[i]` på `[29/10, 3)`.
+* **Kompakthetsfri `v1.2`-lukking og samlet `8D`-sats:** [`PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_NO.pdf`](PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_NO.pdf) og [`PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_EN.pdf`](PERES_LADDER_5_8_9_ADDENDUM_2026_12_21_EN.pdf) står ved siden av de frosne `v1.0`-filene og samler hele `Gauß-planet` mot sekskantbeltet med eksplisitt heltallsgulv `M = 225` på `[1, 2]`, `45`-graders-splitt med `M = 1 331 200` for `kappa >= 2`, `M = 5 934 096` for `kappa >= 29/10`, `M = 35 721` for `kappa >= 3` og samlet sats `4 <= b(Y_H) <= 9` for alle sentrale snitt av `X_4`. Siste teorem `generalized_clifford_identity_and_rational_lt2_orth_free` og `S6`-porten i `C11` bekrefter den generelle `Clifford`-identiteten, `M = 225` på `185 296` monokromatiske par og `Pell`-strålene i `Z[i]`.
 
 ## Kjør og etterprøv lokalt
 
@@ -83,7 +83,7 @@ make
 # Kjør Python, ISO C11 (-mgeneral-regs-only) og SHA-256-kontroll:
 make verify
 
-# Kjør full Lean 4.37.1 kjernekontroll av alle 32 teoremene:
+# Kjør full Lean 4.37.1 kjernekontroll av alle 33 teoremene:
 make verify-lean
 ```
 

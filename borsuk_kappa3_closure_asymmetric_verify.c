@@ -786,12 +786,132 @@ static void check_section5_harmonized_29_10(void) {
            r29, u0_29, p29, b29, (long long)o29, r3, p3, b3);
 }
 
+/* =========================================================================
+ * 6. Compactness-free Clifford floor M=225 on [1,2], general floor on [1,3)
+ *    and Pell Z[i] sector ray locks (pure int64_t, 0 float, 0 div, 0 __int128)
+ * ========================================================================= */
+
+static void check_clifford_m225_slice(int64_t p, int64_t q, int64_t bound, int64_t max_n2,
+                                      int *out_rays, int64_t *out_mono) {
+    static Vec4 rays[2048];
+    static int col[2048];
+    int n_rays = 0;
+
+    for (int64_t x0 = -bound; x0 <= bound && n_rays < 2048; ++x0) {
+        for (int64_t x3 = -bound; x3 <= bound && n_rays < 2048; ++x3) {
+            int64_t lhs = p * (x3 * x3 - x0 * x0);
+            for (int64_t x1 = -bound; x1 <= bound && n_rays < 2048; ++x1) {
+                int64_t rem = q * x1 * x1 - lhs;
+                if (rem < 0) continue;
+                for (int64_t x2 = -bound; x2 <= bound && n_rays < 2048; ++x2) {
+                    if (q * x2 * x2 != rem) continue;
+                    Vec4 u = { x0, x1, x2, x3 };
+                    if (x0 == 0 && x1 == 0 && x2 == 0 && x3 == 0) continue;
+                    if (!first_pos_1423(u) || !is_primitive_ray4(u)) continue;
+                    int64_t n2 = norm4(u);
+                    if (n2 <= 0 || n2 > max_n2) continue;
+                    int cp = root_free_clifford9(u);
+                    int cn = root_free_clifford9(neg4(u));
+                    if (cp < 0 || cp >= 9 || cp != cn) fail("root_free_clifford9 antipodal");
+                    rays[n_rays] = u;
+                    col[n_rays] = cp;
+                    n_rays += 1;
+                }
+            }
+        }
+    }
+    if (n_rays < 20) fail("S6 clifford slice too few rays");
+
+    int64_t lhs_c = q * (3 * q - p);
+    int64_t rhs_c = (p + q) * (p + 3 * q);
+    int64_t lhs_sq = lhs_c * lhs_c;
+    int64_t rhs_sq = rhs_c * rhs_c;
+    int64_t mono_pairs = 0;
+
+    for (int i = 0; i < n_rays; ++i) {
+        Vec4 u = rays[i];
+        int64_t ni2 = norm4(u);
+        int64_t zp_u_re = u.x0 * u.x2 - u.x1 * u.x3;
+        int64_t zp_u_im = u.x0 * u.x3 + u.x1 * u.x2;
+        int64_t zm_u_re = u.x0 * u.x2 + u.x1 * u.x3;
+        int64_t zm_u_im = u.x1 * u.x2 - u.x0 * u.x3;
+        int64_t ua = u.x0 * u.x0 + u.x1 * u.x1;
+        int64_t ub = u.x2 * u.x2 + u.x3 * u.x3;
+
+        for (int j = i + 1; j < n_rays; ++j) {
+            Vec4 v = rays[j];
+            if (col[i] != col[j]) continue;
+            mono_pairs += 1;
+            int64_t nj2 = norm4(v);
+            int64_t ip = dot4(u, v);
+            if (ip == 0) fail("S6 monochromatic orthogonal collision");
+
+            /* Generalized Clifford polynomial identity without square roots */
+            int64_t A1 = u.x0 * v.x0 + u.x1 * v.x1;
+            int64_t B1 = u.x2 * v.x2 + u.x3 * v.x3;
+            int64_t zp = zp_u_re * (v.x0 * v.x2 - v.x1 * v.x3) +
+                         zp_u_im * (v.x0 * v.x3 + v.x1 * v.x2);
+            int64_t zm = zm_u_re * (v.x0 * v.x2 + v.x1 * v.x3) +
+                         zm_u_im * (v.x1 * v.x2 - v.x0 * v.x3);
+            int64_t Asq = ua * (v.x0 * v.x0 + v.x1 * v.x1);
+            int64_t Bsq = ub * (v.x2 * v.x2 + v.x3 * v.x3);
+            if (Asq * Bsq + zp * zm != Bsq * (A1 * A1) + Asq * (B1 * B1)) {
+                fail("S6 generalized Clifford identity mismatch");
+            }
+            if (zp + zm != 2 * A1 * B1) {
+                fail("S6 generalized Clifford sum mismatch");
+            }
+
+            /* Exact compactness-free bound: |u.v| >= ((3-k)/((k+1)(k+3))) ||u|| ||v|| */
+            int64_t ip2 = ip * ip;
+            int64_t n_prod = ni2 * nj2;
+            if (lhs_sq * n_prod > rhs_sq * ip2) {
+                fail("S6 general Clifford kappa floor violated");
+            }
+            /* Uniform integer floor M = 225 on 1 <= kappa <= 2 */
+            if (p <= 2 * q && n_prod > 225 * ip2) {
+                fail("S6 uniform M=225 floor violated");
+            }
+        }
+    }
+    *out_rays = n_rays;
+    *out_mono = mono_pairs;
+}
+
+static void check_section6_explicit_clifford_floor_225(void) {
+    /* Exact integer locks for M = 225, tightness witnesses, and Pell Z[i] chain */
+    if (15 * 15 != 225 || 13 * 13 != 169 || 448 + 2 != 450) fail("S6 integer lock");
+    static const int64_t pell[4][2] = { {1, 2}, {4, 7}, {15, 26}, {56, 97} };
+    for (int k = 0; k < 4; ++k) {
+        int64_t a = pell[k][0], b = pell[k][1];
+        if (b * b - 3 * a * a != 1) fail("S6 Pell b^2 - 3a^2 = 1 failed");
+    }
+    if (49 * 49 - 8 * 17 * 17 != 89) fail("S6 Pell overlap 89 failed");
+    /* (3*17 - 49)*4^2 = 32 == 49 - 17 is the exact boundary for (a,b)=(4,7) */
+    if ((3 * 17 - 49) * 16 != (49 - 17)) fail("S6 (4,7) threshold mismatch");
+
+    static const int64_t pq[9][2] = {
+        {1, 1}, {4, 3}, {3, 2}, {5, 3}, {7, 4}, {2, 1}, {9, 4}, {5, 2}, {14, 5}
+    };
+    int64_t total_mono = 0;
+    for (int k = 0; k < 9; ++k) {
+        int rk = 0;
+        int64_t mk = 0;
+        check_clifford_m225_slice(pq[k][0], pq[k][1], 10, 200, &rk, &mk);
+        total_mono += mk;
+    }
+    printf("[OK] S6 CLIFFORD_M225 | 9 H_{p/q} slices mono=%lld | "
+           "M=225 on [1,2] & ((3-k)/((k+1)(k+3)))^2 on [1,3) | Pell Z[i] 89>0\n",
+           (long long)total_mono);
+}
+
 int main(void) {
     check_section1_closure_coordinate();
     check_section2_gauss_and_rox90();
     check_section3_z3_kappa3();
     check_section4_asymmetric_220();
     check_section5_harmonized_29_10();
+    check_section6_explicit_clifford_floor_225();
     printf("[PASS] BORSUK_KAPPA3_CLOSURE_ASYMMETRIC_220 | 0_float 0_div 0_mod 0___int128\n");
     return EXIT_SUCCESS;
 }

@@ -31,4 +31,4 @@ verify-lean:
 	@ELAN_OFFLINE=1 PATH="$$HOME/.elan/bin:$$PATH" lake env lean BorsukGrunbaumMemoryAndSkew.lean
 	@ELAN_OFFLINE=1 PATH="$$HOME/.elan/bin:$$PATH" lake env lean BorsukPfaffSO3AndSkewClosure.lean
 	@ELAN_OFFLINE=1 PATH="$$HOME/.elan/bin:$$PATH" lake env lean BorsukKappa3ClosureAndAsymmetric220.lean
-	@echo "[LEAN4_GATE=PASS] Lake build, 32 standalone theorems across seven Lean 4.37.1 modules verified (0 sorry, 0 ofReduceBool)."
+	@echo "[LEAN4_GATE=PASS] Lake build, 33 standalone theorems across seven Lean 4.37.1 modules verified (0 sorry, 0 ofReduceBool)."
