@@ -1,0 +1,198 @@
+\documentclass[10pt,a4paper,oneside]{article}
+
+\usepackage[left=22mm,right=22mm,top=21mm,bottom=21mm,headheight=18pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}[Scale=0.92]
+\setsansfont{DejaVu Sans}[Scale=0.90]
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\definecolor{inkblack}{RGB}{22,26,31}
+\definecolor{slate}{RGB}{75,85,99}
+\definecolor{sandbg}{RGB}{245,242,235}
+\definecolor{sandline}{RGB}{204,196,180}
+\definecolor{cOne}{RGB}{43,76,111}
+\definecolor{cThree}{RGB}{140,59,43}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=cOne,
+  urlcolor=cOne,
+  citecolor=cOne,
+  pdftitle={Addendum v4.0: Exact b(Y_{D_1}) = 7 and Skew 9-Ball Closure b(CP^2) <= 9 in R^8},
+  pdfauthor={Marius Egerhei Torjusen (ORCID 0009-0006-0431-6637)},
+  pdfsubject={Combinatorial and discrete geometry; dated addendum v4.0 to the Projector Ladder},
+  pdfkeywords={Borsuk problem, Clifford torus, complex qutrits, CP^2, Gaussian integers, Lean 4}
+}
+
+\color{inkblack}
+\linespread{1.20}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.16}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}
+  {\large\bfseries\sffamily\color{inkblack}}
+  {\thesection.}{0.55em}{}[\vspace{2pt}\color{sandline}\titlerule]
+\titlespacing*{\section}{0pt}{12pt plus 2pt minus 1pt}{4pt plus 1pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\keybox}[1]{%
+  \vspace{2pt}
+  \noindent\fcolorbox{sandline}{sandbg}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \vspace{2pt}\small\sffamily\textcolor{cOne}{\textbf{Key:}}\enspace\rmfamily\color{inkblack}#1\vspace{2pt}
+    \end{minipage}%
+  }\par\vspace{4pt}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sandline}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\scriptsize\sffamily\textcolor{slate}{PROJECTOR LADDER $d \in \{5, 8, 9\}$ \quad $\cdot$ \quad DATED ADDENDUM v4.0}}
+\fancyhead[R]{\scriptsize\sffamily\textcolor{slate}{2026-12-28}}
+\fancyfoot[L]{\scriptsize\sffamily\textcolor{slate}{Marius Egerhei Torjusen $\cdot$ ORCID 0009-0006-0431-6637 $\cdot$ Risør, Norway}}
+\fancyfoot[R]{\scriptsize\sffamily\textcolor{slate}{\thepage}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\sffamily Exact $b(Y_{D_1}) = 7$ on the Clifford Torus\\[0.16em]
+  and Skew $9$-Ball Closure $b(\mathbb{C}P^2) \le 9$ in $\mathbb{R}^8$}\\[0.5em]
+  {\normalsize\sffamily\textcolor{cThree}{Dated Addendum v4.0 to \emph{The Peres Ladder 5, 8, and 9} (Concept DOI \texttt{10.5281/zenodo.25427606})}}\\[0.65em]
+  {\large Marius Egerhei Torjusen}\\[0.2em]
+  {\small Independent Researcher, Risør, Norway \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0006-0431-6637}{\texttt{0009-0006-0431-6637}}}\\[0.18em]
+  {\small 28 December 2026 \quad $\cdot$ \quad License: CC-BY-4.0}
+\end{center}
+
+\vspace{3pt}
+\noindent\color{sandline}\rule{\textwidth}{0.8pt}\color{inkblack}
+
+\begin{abstract}
+\noindent This dated addendum stands alongside earlier SHA-256-frozen releases without modifying a single byte in the root archive or prior addenda. Here I resolve two open $8$D sub-theorems of the projector ladder using purely float-free and division-free integer mathematics. First, I prove that the central isotropic Clifford-torus section $Y_{D_1} \subset X_4$ has the \emph{exact} Borsuk number $b(Y_{D_1}) = 7$: the lower bound $b(Y_{D_1}) \ge 7$ follows from the co-normal product $C_{2m+1} * C_{2m+1}$ via the fiber bound $6m + 3 \le km$ for all $m \ge 1$, while $7$ axis-aligned squares of width $3/7 < 1/2$ tighten the cosine margin from $\sin^2(\pi/42)$ to $\sin^2(\pi/14)$. Second, I close the step from $10$ down to $9$ for the complex qutrit projectors $\mathbb{C}P^2 \subset H_0(\mathbb{C}^3) \cong \mathbb{R}^8$, establishing $5 \le b(\mathbb{C}P^2) \le 9$. Breaking the symmetry of the packing-optimal Hesse-SIC-9 yields nine explicit Gaussian-integer rays $v_0, \dots, v_8 \in \mathbb{Z}[i]^3$ with coordinates $\le 10$ whose covering overlap strictly exceeds $101/200 > 1/2$ across all three homogeneous charts of compact $\mathbb{C}P^2$. All $11$ theorems for $Y_{D_1}$ and $\mathbb{C}P^2$ soundness are kernel-checked in standalone Lean~4.37.1 (\texttt{0 Mathlib}, \texttt{0 sorryAx}, \texttt{0 ofReduceBool}), and the exhaustive $8\,302$-leaf $3$-chart integer certificate passes with bit-exact \texttt{XOR == 0x0} (\texttt{0xd74b0b459a2dd3cc}) across Python and strict ISO~C11.
+\end{abstract}
+
+\keybox{Both sub-theorems are closed at $\mathsf{L0}$ and $\mathsf{L1}$: $b(Y_{D_1}) = 7$ and $5 \le b(\mathbb{C}P^2) \le 9$ in $\mathbb{R}^8$. Arbitrary bounded sets in the open Borsuk window $4 \le d \le 8$ are untouched by these two manifolds and remain open in \texttt{HOLD}.}
+
+\section{Exact Borsuk Number $b(Y_{D_1}) = 7$ on the Clifford Torus}
+
+The central isotropic hyperplane section $Y_{D_1} = \{P_u = uu^\top - \tfrac{1}{4}I_4 \colon u \in S^3,\; u_0^2 + u_1^2 = u_2^2 + u_3^2 = \tfrac{1}{2}\}$ is parametrized bijectively by the torus $T^2 = (\mathbb{R}/2\pi\mathbb{Z})^2$ via $\theta_+ = \alpha + \beta$ and $\theta_- = \alpha - \beta$, with $u(\theta_+, \theta_-) = \tfrac{1}{\sqrt{2}}(\cos\alpha, \sin\alpha, \cos\beta, \sin\beta)$ where $\alpha = (\theta_+ + \theta_-)/2$ and $\beta = (\theta_+ - \theta_-)/2$. Shifting either $\theta_+$ or $\theta_-$ by $2\pi$ sends $u \mapsto -u$ and preserves $P_u = P_{-u}$, so $T^2 \xrightarrow{\cong} Y_{D_1}$ is a homeomorphism satisfying
+\begin{equation}
+  u(\theta_+, \theta_-) \cdot u(\theta'_+, \theta'_-)
+  \;=\; \frac{1}{2}\bigl(\cos(\alpha - \alpha') + \cos(\beta - \beta')\bigr)
+  \;=\; \cos\!\left(\frac{\theta_+ - \theta'_+}{2}\right)\cos\!\left(\frac{\theta_- - \theta'_-}{2}\right).
+\end{equation}
+Maximum Frobenius distance $\|P_u - P_v\|_F = \sqrt{2}$ therefore occurs if and only if $\Delta\theta_+ \equiv \pi \pmod{2\pi}$ or $\Delta\theta_- \equiv \pi \pmod{2\pi}$, giving the exact co-normal product structure on $S^1 \times S^1$.
+
+\begin{theorem}[Exact Borsuk number of $Y_{D_1}$]\label{thm:yd1_en}
+The central isotropic Clifford-torus section $Y_{D_1} \subset \operatorname{Sym}_0(\mathbb{R}^4)$ satisfies $b(Y_{D_1}) = 7$ exactly.
+\end{theorem}
+
+\begin{proof}
+\emph{Lower bound $b(Y_{D_1}) \ge 7$.} Suppose $Y_{D_1} = A_1 \cup \dots \cup A_k$ with maximum diameter $D := \max_i \operatorname{diam}(A_i) < \sqrt{2}$, so $1 - D^2/2 > 0$. Choose an integer $m \ge 1$ such that $\pi^2 < 4(2m+1)^2(1 - D^2/2)$ and embed the grid $(a, b) \mapsto P_{u(2\pi a/(2m+1),\, 2\pi b/(2m+1))}$ for $(a, b) \in \mathbb{Z}_{2m+1}^2$ into $Y_{D_1}$. Every edge of the co-normal product $C_{2m+1} * C_{2m+1}$ where $a' \equiv a + m$ or $b' \equiv b + m \pmod{2m+1}$ satisfies $|u \cdot v| \le \sin\!\bigl(\frac{\pi}{2(2m+1)}\bigr) \le \frac{\pi}{2(2m+1)}$, hence $\|P_u - P_v\|_F^2 \ge 2\bigl(1 - \frac{\pi^2}{4(2m+1)^2}\bigr) > D^2$. The partition thus induces a proper $k$-coloring of $C_{2m+1} * C_{2m+1}$. For every color $c$, both row and column projections are independent sets in the odd cycle $C_{2m+1}$ (since $m(2m-1) \equiv 1 \pmod{2m+1}$), forcing at most $m$ rows and $m$ columns per color. Every row $a$ must cover all $2m+1$ columns and therefore requires at least $3$ active colors because $2m < 2m+1$. Double counting active pairs $(a, c)$ yields
+\begin{equation}
+  6m + 3 \;=\; 3(2m + 1) \;\le\; \sum_{a=0}^{2m} |I(a)| \;=\; \sum_{c=0}^{k-1} |R_c| \;\le\; k m,
+\end{equation}
+which forces $k \ge 7$ for every $m \ge 1$ (universally verified as \texttt{conormal\_odd\_cycle\_chromatic\_ge\_7} in \texttt{BorsukYD1Exact7.lean}).
+
+\emph{Tightened upper bound $b(Y_{D_1}) \le 7$.} On the normalized torus $[0, 1)^2$, the seven closed squares $Q_r = \bigl[\frac{r}{7}, \frac{r+3}{7}\bigr] \times \bigl[\frac{2r}{7}, \frac{2r+3}{7}\bigr] \pmod{1}$ ($r = 0, \dots, 6$) cover every point of $[0, 1)^2$: with $j = \lfloor 7x \rfloor$, the indices $r \in \{j, j-1, j-2\} \pmod{7}$ cover $x$, while their $y$-intervals shifted by $-2j/7$ form $[0, 3/7] \cup [3/7, 6/7] \cup [5/7, 8/7] \supseteq [0, 1]$ (proved for all scales $S > 0$ in \texttt{yd1\_7square\_cover\_universal}). Each square has coordinate width $3/7 < 1/2$ (vs.\ $10/21$ for the $A_2$ hexagon), yielding $|\Delta\theta_\pm| \le 6\pi/7$ and $|u \cdot v| \ge \cos^2(3\pi/7) = \sin^2(\pi/14) > 0$.
+\end{proof}
+
+\section{Skew $9$-Ball Closure $b(\mathbb{C}P^2) \le 9$ in $H_0(\mathbb{C}^3) \cong \mathbb{R}^8$}
+
+The complex qutrit projectors $\mathbb{C}P^2 \cong \{P_u = uu^\dagger/\|u\|^2 - \tfrac{1}{3}I_3 \colon 0 \neq u \in \mathbb{C}^3\}$ span all eight real dimensions of $H_0(\mathbb{C}^3)$ with Frobenius diameter $\sqrt{2}$ attained precisely when $u \perp w$. The symmetric Hesse-SIC-9 configuration is packing-optimal as a $2$-design ($\sum p_i = 3$, $\sum p_i^2 = 3/2$), yet locks at covering overlap $\max_i |\langle s_i, u\rangle|^2 = 1/2$ at the twelve MUB states, where $AG(2,3)$ incidence blocks cyclic absorption at $10$.
+
+Breaking Hesse symmetry lifts the minimum covering overlap across all of $\mathbb{C}P^2$ strictly above $1/2$. Table~\ref{tab:rays_en} lists nine explicit Gaussian-integer rays $v_0, \dots, v_8 \in \mathbb{Z}[i]^3$ with coordinates $\le 10$.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{ccccr}
+\toprule
+Index $m$ & $v_{m,0}$ & $v_{m,1}$ & $v_{m,2}$ & $\|v_m\|^2$ \\
+\midrule
+$0$ & $-1 - i$ & $-8 - i$ & $9$ & $148$ \\
+$1$ & $i$ & $3 + 7i$ & $9$ & $140$ \\
+$2$ & $-2$ & $5 - 7i$ & $9$ & $159$ \\
+$3$ & $10$ & $-2i$ & $-7$ & $153$ \\
+$4$ & $9$ & $1$ & $4 + 7i$ & $147$ \\
+$5$ & $9$ & $-1 + i$ & $4 - 7i$ & $148$ \\
+$6$ & $-8 - i$ & $9$ & $-1 - i$ & $148$ \\
+$7$ & $3 + 7i$ & $9$ & $2 + i$ & $144$ \\
+$8$ & $5 - 6i$ & $9$ & $0$ & $142$ \\
+\bottomrule
+\end{tabular}
+\caption{Nine explicit Gaussian-integer rays $v_0, \dots, v_8 \in \mathbb{Z}[i]^3$ covering $\mathbb{C}P^2$ in nine balls with overlap $> 101/200$.}
+\label{tab:rays_en}
+\end{table}
+
+\begin{lemma}[$3 \times 3$ Gram--Parseval diameter gap]\label{lem:gram_en}
+Let $u, w, v \in \mathbb{C}^3$ be nonzero vectors satisfying $200\,|\langle v, u\rangle|^2 \ge 101\,\|v\|^2\|u\|^2$ and $200\,|\langle v, w\rangle|^2 \ge 101\,\|v\|^2\|w\|^2$. Then
+\begin{equation}
+  10\,201\,|\langle u, w\rangle|^2 \;\ge\; \|u\|^2\|w\|^2,
+  \qquad
+  \|P_u - P_w\|_F^2 \;\le\; 2\left(1 - \frac{1}{10\,201}\right) \;=\; \frac{20\,400}{10\,201} \;<\; 2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $N_u = \|u\|^2$, $N_w = \|w\|^2$, $N_v = \|v\|^2$, $P_2 = |\langle v, u\rangle|^2$, $Q_2 = |\langle w, v\rangle|^2$, $C_2 = |\langle u, w\rangle|^2$, and $T = \operatorname{Re}(\langle u, w\rangle \langle w, v\rangle \langle v, u\rangle)$. Via the Schur complement $w' = N_u w - \langle u, w\rangle u$, $v' = N_u v - \langle u, v\rangle u$ and the $3$D complex Lagrange identity $\|w'\|^2\|v'\|^2 - |\langle w', v'\rangle|^2 = \sum_{j<l}|w'_j v'_l - w'_l v'_j|^2 \ge 0$, I obtain $0 \le \det G(u,w,v) = N_u N_w N_v - N_v C_2 - N_w P_2 - N_u Q_2 + 2T$. Writing $X = N_w P_2 + N_u Q_2$ and $Y = N_u N_w N_v$, the hypotheses give $100X \ge 101Y$, hence $0 < X - Y \le 2T$ and $X \le 101(X - Y)$. Squaring, using $T^2 \le C_2 P_2 Q_2$ and AM--GM ($4 N_u N_w P_2 Q_2 \le X^2$), gives
+\begin{equation}
+  N_u N_w (X - Y)^2 \;\le\; 4 N_u N_w C_2 P_2 Q_2 \;\le\; C_2 X^2 \;\le\; 10\,201\,C_2 (X - Y)^2.
+\end{equation}
+Cancelling $(X - Y)^2 > 0$ yields $N_u N_w \le 10\,201\,C_2$ (proved universally over $\mathbb{Z}[i]^3$ in \texttt{BorsukCP2NineBalls.lean}, \texttt{gram3\_parseval\_diameter\_gap}, extending to all of $\mathbb{C}^3$ by homogeneity and density).
+\end{proof}
+
+\begin{theorem}[Nine-ball cover of $\mathbb{C}P^2$ in $\mathbb{R}^8$]\label{thm:cp2_en}
+Every nonzero ray $u \in \mathbb{C}P^2$ satisfies $200\,|\langle v_m, u\rangle|^2 > 101\,\|v_m\|^2\|u\|^2$ for at least one $m \in \{0, \dots, 8\}$ in Table~\ref{tab:rays_en}. Consequently, the nine closed balls $B_m = \{P_u \in \mathbb{C}P^2 \colon 200\,|\langle v_m, u\rangle|^2 \ge 101\,\|v_m\|^2\|u\|^2\}$ cover all of $\mathbb{C}P^2$ with diameter $\le \sqrt{20\,400/10\,201} < \sqrt{2}$, establishing $5 \le b(\mathbb{C}P^2) \le 9$.
+\end{theorem}
+
+\begin{proof}
+Every ray $[w] \in \mathbb{C}P^2$ has a coordinate $k \in \{0, 1, 2\}$ of maximum modulus. Scaling by $w_k^{-1}$ places $[w]$ in one of three compact homogeneous charts $u_k = 1$, $|u_j|^2 \le 1$ ($j \neq k$) contained in $[-1, 1]^4$. On any scaled dyadic $4$D box centered at $U$ (with $U_k = S$ and half-widths $h_0, h_1, h_2, h_3$), expanding the exact quadratic form $F_m(U + \delta) = 200\,|\langle v_m, U + \delta\rangle|^2 - 101\,\|v_m\|^2\|U + \delta\|^2$ (with $\delta_k = 0$ and $|\delta_r| \le h_r$) gives
+\begin{equation}
+  F_m(U + \delta) \;\ge\; F_m(U) - 2\sum_{r=0}^{3}|g_{m,r}|\,h_r - 101\,\|v_m\|^2\sum_{r=0}^{3}h_r^2
+\end{equation}
+where $g_m = 200\,\langle v_m, U\rangle v_m - 101\,\|v_m\|^2 U$ (\texttt{cp2\_box\_quadratic\_soundness}). Boxes lying strictly outside the unit disks $|u_j|^2 \le 1$ are pruned exactly via \texttt{cp2\_disk\_prune\_soundness}, and round-robin binary splitting along axis $d \bmod 4$ preserves coverage exactly (\texttt{cp2\_binary\_split\_complete}). Exhaustive execution across all three charts in both zero-float Python and strict ISO~C11 (\texttt{int64\_t}, \texttt{0 \_\_int128}, \texttt{0 xmm}, \texttt{0 div}) closes all charts with $8\,302$ certified leaves, $259$ disk-pruned branches, $0$ unresolved boxes, \texttt{max\_depth = 25}, and bit-identical digest \texttt{PARITY\_HASH = 0xd74b0b459a2dd3cc}. Combining with Lemma~\ref{lem:gram_en} yields $b(\mathbb{C}P^2) \le 9$.
+\end{proof}
+
+\section{Verification Matrix and Evidence Boundary}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l Y}
+\toprule
+Module / tool & Level & Verified output \\
+\midrule
+\texttt{BorsukYD1Exact7.lean} & $\mathsf{L0}$ & $6$ kernel-checked theorems in Lean~4.37.1 (\texttt{0 Mathlib}, \texttt{0 sorryAx}, \texttt{0 ofReduceBool}); locks $b(Y_{D_1}) = 7$. \\
+\texttt{BorsukCP2NineBalls.lean} & $\mathsf{L0}$ & $5$ kernel-checked theorems in Lean~4.37.1 (\texttt{0 Mathlib}, \texttt{0 sorryAx}, \texttt{0 ofReduceBool}); Gram--Parseval, box soundness, disk pruning, and binary splitting. \\
+\texttt{verify\_yd1\_and\_cp2\_borsuk.py} & $\mathsf{L1}$ & AST-clean \texttt{0 float} / \texttt{0 div}: $C_7*C_7$, $8\,820$ torus points, and $8\,302$ certified $\mathbb{C}P^2$ leaves (\texttt{0xd74b0b459a2dd3cc}). \\
+\texttt{verify\_cp2\_9balls\_c11.c} & $\mathsf{L1}$ & Strict ISO~C11 (\texttt{UBSan+ASan}, \texttt{-mgeneral-regs-only}, \texttt{0 xmm}, \texttt{0 div}): bit-exact \texttt{XOR == 0x0} (\texttt{0xd74b0b459a2dd3cc}). \\
+\bottomrule
+\end{tabularx}
+\caption{Machine verification ledger for Addendum v4.0 (\texttt{2026-12-28}).}
+\end{table}
+
+\begin{remark}[Evidence boundary]
+Under $\texttt{INSPIRED\_BY} \neq \texttt{IMPLEMENTS} \neq \texttt{PROVES}$, this addendum closes two concrete $8$D manifolds ($b(Y_{D_1}) = 7$ and $5 \le b(\mathbb{C}P^2) \le 9$). The algebraic soundness theorems are proved in the Lean~4.37.1 kernel while the $8\,302$-leaf $3$-chart tree is exhaustively executed with bit-exact parity across Python and ISO~C11 (in-kernel Lean reflection of the leaf tree remains an optional strengthening). The open Borsuk window for arbitrary bounded sets in $4 \le d \le 8$ and the exact value of $b(\mathbb{C}P^2) \in \{5, 6, 7, 8, 9\}$ remain open in \texttt{HOLD}.
+\end{remark}
+
+\end{document}

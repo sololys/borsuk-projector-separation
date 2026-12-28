@@ -1,0 +1,201 @@
+\documentclass[10pt,a4paper,oneside]{article}
+
+\usepackage[left=22mm,right=22mm,top=21mm,bottom=21mm,headheight=18pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}[Scale=0.92]
+\setsansfont{DejaVu Sans}[Scale=0.90]
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\definecolor{inkblack}{RGB}{22,26,31}
+\definecolor{slate}{RGB}{75,85,99}
+\definecolor{sandbg}{RGB}{245,242,235}
+\definecolor{sandline}{RGB}{204,196,180}
+\definecolor{cOne}{RGB}{43,76,111}
+\definecolor{cThree}{RGB}{140,59,43}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=cOne,
+  urlcolor=cOne,
+  citecolor=cOne,
+  pdftitle={Addendum v4.0: Eksakt b(Y_{D_1}) = 7 og skjev 9-kule-lukking b(CP^2) <= 9 i R^8},
+  pdfauthor={Marius Egerhei Torjusen (ORCID 0009-0006-0431-6637)},
+  pdfsubject={Kombinatorisk og diskret geometri; datert tillegg v4.0 til Projektorstigen},
+  pdfkeywords={Borsuks problem, Clifford-torus, komplekse qutriter, CP^2, gaussiske heltall, Lean 4}
+}
+
+\color{inkblack}
+\linespread{1.20}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.16}
+\renewcommand{\tablename}{Tabell}
+\renewcommand{\abstractname}{Sammendrag}
+\renewcommand{\proofname}{Bevis}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}
+  {\large\bfseries\sffamily\color{inkblack}}
+  {\thesection.}{0.55em}{}[\vspace{2pt}\color{sandline}\titlerule]
+\titlespacing*{\section}{0pt}{12pt plus 2pt minus 1pt}{4pt plus 1pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Teorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Korollar}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Merknad}
+
+\newcommand{\keybox}[1]{%
+  \vspace{2pt}
+  \noindent\fcolorbox{sandline}{sandbg}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \vspace{2pt}\small\sffamily\textcolor{cOne}{\textbf{Nøkkel:}}\enspace\rmfamily\color{inkblack}#1\vspace{2pt}
+    \end{minipage}%
+  }\par\vspace{4pt}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sandline}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\scriptsize\sffamily\textcolor{slate}{PROJEKTORSTIGEN $d \in \{5, 8, 9\}$ \quad $\cdot$ \quad DATERT TILLEGG v4.0}}
+\fancyhead[R]{\scriptsize\sffamily\textcolor{slate}{2026-12-28}}
+\fancyfoot[L]{\scriptsize\sffamily\textcolor{slate}{Marius Egerhei Torjusen $\cdot$ ORCID 0009-0006-0431-6637 $\cdot$ Risør, Norge}}
+\fancyfoot[R]{\scriptsize\sffamily\textcolor{slate}{\thepage}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\sffamily Eksakt $b(Y_{D_1}) = 7$ på Clifford-torusen\\[0.16em]
+  og skjev $9$-kule-lukking $b(\mathbb{C}P^2) \le 9$ i $\mathbb{R}^8$}\\[0.5em]
+  {\normalsize\sffamily\textcolor{cThree}{Datert tillegg v4.0 til \emph{Peres-stigen 5, 8 og 9} (Konsept-DOI \texttt{10.5281/zenodo.25427606})}}\\[0.65em]
+  {\large Marius Egerhei Torjusen}\\[0.2em]
+  {\small Selvstendig forsker, Risør, Norge \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0006-0431-6637}{\texttt{0009-0006-0431-6637}}}\\[0.18em]
+  {\small 28.~desember 2026 \quad $\cdot$ \quad Lisens: CC-BY-4.0}
+\end{center}
+
+\vspace{3pt}
+\noindent\color{sandline}\rule{\textwidth}{0.8pt}\color{inkblack}
+
+\begin{abstract}
+\noindent Dette daterte tillegget står side om side med tidligere SHA-256-frosne utgivelser uten å endre én eneste byte i rotfilene eller eldre tillegg. Her lukker jeg to åpne $8$D-delteoremer fra projektorstigen med ren flyttalls- og divisjonsfri heltallsmatematikk. For det første beviser jeg at det sentrale isotrope Clifford-torussnittet $Y_{D_1} \subset X_4$ har det \emph{eksakte} Borsuk-tallet $b(Y_{D_1}) = 7$: nedre grense $b(Y_{D_1}) \ge 7$ følger via det ko-normale produktet $C_{2m+1} * C_{2m+1}$ med fiberskranken $6m + 3 \le km$ for alle $m \ge 1$, mens $7$ akse-rette kvadrater av bredde $3/7 < 1/2$ strammer cosinusmarginen fra $\sin^2(\pi/42)$ til $\sin^2(\pi/14)$. For det andre lukker jeg steget fra $10$ ned til $9$ for de komplekse qutrit-projektorene $\mathbb{C}P^2 \subset H_0(\mathbb{C}^3) \cong \mathbb{R}^8$, slik at $5 \le b(\mathbb{C}P^2) \le 9$. Nøkkelen er å bryte den symmetriske Hesse-SIC-9-pakkingen til ni eksplisitte gaussiske heltallsstråler $v_0, \dots, v_8 \in \mathbb{Z}[i]^3$ med koordinater $\le 10$, som løfter deknings-overlappet strengt over $101/200 > 1/2$ over alle tre homogene kart på hele kompakte $\mathbb{C}P^2$. Alle $11$ teoremer for $Y_{D_1}$ og $\mathbb{C}P^2$-sunnheten er kjerne-sjekket i frittstående Lean~4.37.1 (\texttt{0 Mathlib}, \texttt{0 sorryAx}, \texttt{0 ofReduceBool}), og det $8\,302$-blads $3$-karts heltallssertifikatet er verifisert med bit-eksakt \texttt{XOR == 0x0} (\texttt{0xd74b0b459a2dd3cc}) mellom Python og streng ISO~C11.
+\end{abstract}
+
+\keybox{Begge delteoremene er lukket på $\mathsf{L0}$ og $\mathsf{L1}$: $b(Y_{D_1}) = 7$ og $5 \le b(\mathbb{C}P^2) \le 9$ i $\mathbb{R}^8$. Generelle vilkårlige begrensede mengder i det åpne Borsuk-vinduet $4 \le d \le 8$ berøres ikke av disse to mangfoldighetene og forblir åpne i \texttt{HOLD}.}
+
+\section{Eksakt Borsuk-tall $b(Y_{D_1}) = 7$ på Clifford-torusen}
+
+Det sentrale isotrope hyperplansnittet $Y_{D_1} = \{P_u = uu^\top - \tfrac{1}{4}I_4 \colon u \in S^3,\; u_0^2 + u_1^2 = u_2^2 + u_3^2 = \tfrac{1}{2}\}$ parametriseres bijektivt på torusen $T^2 = (\mathbb{R}/2\pi\mathbb{Z})^2$ gjennom $\theta_+ = \alpha + \beta$ og $\theta_- = \alpha - \beta$, der $u(\theta_+, \theta_-) = \tfrac{1}{\sqrt{2}}(\cos\alpha, \sin\alpha, \cos\beta, \sin\beta)$ med $\alpha = (\theta_+ + \theta_-)/2$ og $\beta = (\theta_+ - \theta_-)/2$. Siden skift på $2\pi$ i enten $\theta_+$ eller $\theta_-$ vender fortegnet $u \mapsto -u$ og bevarer $P_u = P_{-u}$, er avbildningen $T^2 \xrightarrow{\cong} Y_{D_1}$ en homeomorfi med indreprodukt
+\begin{equation}
+  u(\theta_+, \theta_-) \cdot u(\theta'_+, \theta'_-)
+  \;=\; \frac{1}{2}\bigl(\cos(\alpha - \alpha') + \cos(\beta - \beta')\bigr)
+  \;=\; \cos\!\left(\frac{\theta_+ - \theta'_+}{2}\right)\cos\!\left(\frac{\theta_- - \theta'_-}{2}\right).
+\end{equation}
+Maksimal Frobenius-avstand $\|P_u - P_v\|_F = \sqrt{2}$ inntreffer dermed hvis og bare hvis $\Delta\theta_+ \equiv \pi \pmod{2\pi}$ eller $\Delta\theta_- \equiv \pi \pmod{2\pi}$, som er den eksakte ko-normale produktstrukturen på $S^1 \times S^1$.
+
+\begin{theorem}[Eksakt Borsuk-tall for $Y_{D_1}$]\label{thm:yd1}
+Det sentrale isotrope Clifford-torussnittet $Y_{D_1} \subset \operatorname{Sym}_0(\mathbb{R}^4)$ oppfyller eksakt $b(Y_{D_1}) = 7$.
+\end{theorem}
+
+\begin{proof}
+\emph{Nedre grense $b(Y_{D_1}) \ge 7$.} Anta at $Y_{D_1} = A_1 \cup \dots \cup A_k$ med største diameter $D := \max_i \operatorname{diam}(A_i) < \sqrt{2}$, slik at $1 - D^2/2 > 0$. Velg et heltall $m \ge 1$ med $\pi^2 < 4(2m+1)^2(1 - D^2/2)$ og legg rutenettet $(a, b) \mapsto P_{u(2\pi a/(2m+1),\, 2\pi b/(2m+1))}$ for $(a, b) \in \mathbb{Z}_{2m+1}^2$ inn i $Y_{D_1}$. Enhver kant i det ko-normale produktet $C_{2m+1} * C_{2m+1}$ der $a' \equiv a + m$ eller $b' \equiv b + m \pmod{2m+1}$ gir $|u \cdot v| \le \sin\!\bigl(\frac{\pi}{2(2m+1)}\bigr) \le \frac{\pi}{2(2m+1)}$ og dermed $\|P_u - P_v\|_F^2 \ge 2\bigl(1 - \frac{\pi^2}{4(2m+1)^2}\bigr) > D^2$. Delingen induserer derfor en lovlig $k$-farging av $C_{2m+1} * C_{2m+1}$. For hver farge $c$ er både rad- og kolonneprojeksjonen uavhengige mengder i den odde sykelen $C_{2m+1}$ (siden $m(2m-1) \equiv 1 \pmod{2m+1}$), som tvinger høyst $m$ rader og $m$ kolonner per farge. Hver rad $a$ må dekke alle $2m+1$ kolonner og trenger derfor minst $3$ aktive farger fordi $2m < 2m+1$. Dobbeltelling over alle $(a, c)$ gir
+\begin{equation}
+  6m + 3 \;=\; 3(2m + 1) \;\le\; \sum_{a=0}^{2m} |I(a)| \;=\; \sum_{c=0}^{k-1} |R_c| \;\le\; k m,
+\end{equation}
+som tvinger $k \ge 7$ for alle $m \ge 1$ (verifisert universelt som \texttt{conormal\_odd\_cycle\_chromatic\_ge\_7} i \texttt{BorsukYD1Exact7.lean}).
+
+\emph{Skjerpet øvre grense $b(Y_{D_1}) \le 7$.} På normalisert torus $[0, 1)^2$ dekker de syv lukkede kvadratene $Q_r = \bigl[\frac{r}{7}, \frac{r+3}{7}\bigr] \times \bigl[\frac{2r}{7}, \frac{2r+3}{7}\bigr] \pmod{1}$ ($r = 0, \dots, 6$) hvert punkt i $[0, 1)^2$: for $j = \lfloor 7x \rfloor$ dekker $r \in \{j, j-1, j-2\} \pmod{7}$ koordinaten $x$, mens deres $y$-intervaller skiftet med $-2j/7$ gir $[0, 3/7] \cup [3/7, 6/7] \cup [5/7, 8/7] \supseteq [0, 1]$ (verifisert for alle heltallsskalaer $S > 0$ i \texttt{yd1\_7square\_cover\_universal}). Hvert kvadrat har bredde $3/7 < 1/2$ i begge akser (mot $10/21$ for $A_2$-heksagonet), som gir $|\Delta\theta_\pm| \le 6\pi/7$ og dermed $|u \cdot v| \ge \cos^2(3\pi/7) = \sin^2(\pi/14) > 0$.
+\end{proof}
+
+\section{Skjev $9$-kule-lukking $b(\mathbb{C}P^2) \le 9$ i $H_0(\mathbb{C}^3) \cong \mathbb{R}^8$}
+
+De komplekse qutrit-projektorene $\mathbb{C}P^2 \cong \{P_u = uu^\dagger/\|u\|^2 - \tfrac{1}{3}I_3 \colon 0 \neq u \in \mathbb{C}^3\}$ fyller alle åtte reelle dimensjonene i $H_0(\mathbb{C}^3)$ med Frobenius-diameter $\sqrt{2}$ oppnådd nøyaktig ved $u \perp w$. Den symmetriske Hesse-SIC-9-konfigurasjonen er pakke-optimal som $2$-design ($\sum p_i = 3$, $\sum p_i^2 = 3/2$), men låser seg på deknings-overlapp $\max_i |\langle s_i, u\rangle|^2 = 1/2$ ved de tolv MUB-tilstandene, der $AG(2,3)$-insidens sperrer syklisk absorpsjon ved $10$.
+
+Ved å bryte Hesse-symmetrien løftes derimot minste deknings-overlapp over hele $\mathbb{C}P^2$ strengt over $1/2$. Tabell~\ref{tab:rays} lister ni eksplisitte gaussiske heltallsstråler $v_0, \dots, v_8 \in \mathbb{Z}[i]^3$ med koordinater $\le 10$.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{ccccr}
+\toprule
+Indeks $m$ & $v_{m,0}$ & $v_{m,1}$ & $v_{m,2}$ & $\|v_m\|^2$ \\
+\midrule
+$0$ & $-1 - i$ & $-8 - i$ & $9$ & $148$ \\
+$1$ & $i$ & $3 + 7i$ & $9$ & $140$ \\
+$2$ & $-2$ & $5 - 7i$ & $9$ & $159$ \\
+$3$ & $10$ & $-2i$ & $-7$ & $153$ \\
+$4$ & $9$ & $1$ & $4 + 7i$ & $147$ \\
+$5$ & $9$ & $-1 + i$ & $4 - 7i$ & $148$ \\
+$6$ & $-8 - i$ & $9$ & $-1 - i$ & $148$ \\
+$7$ & $3 + 7i$ & $9$ & $2 + i$ & $144$ \\
+$8$ & $5 - 6i$ & $9$ & $0$ & $142$ \\
+\bottomrule
+\end{tabular}
+\caption{De ni eksplisitte gaussiske heltallsstrålene $v_0, \dots, v_8 \in \mathbb{Z}[i]^3$ som lukker $\mathbb{C}P^2$ i ni kuler med overlapp $> 101/200$.}
+\label{tab:rays}
+\end{table}
+
+\begin{lemma}[$3 \times 3$ Gram--Parseval-diametersperre]\label{lem:gram}
+La $u, w, v \in \mathbb{C}^3$ være ikke-null vektorer som oppfyller $200\,|\langle v, u\rangle|^2 \ge 101\,\|v\|^2\|u\|^2$ og $200\,|\langle v, w\rangle|^2 \ge 101\,\|v\|^2\|w\|^2$. Da gjelder
+\begin{equation}
+  10\,201\,|\langle u, w\rangle|^2 \;\ge\; \|u\|^2\|w\|^2,
+  \qquad
+  \|P_u - P_w\|_F^2 \;\le\; 2\left(1 - \frac{1}{10\,201}\right) \;=\; \frac{20\,400}{10\,201} \;<\; 2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Sett $N_u = \|u\|^2$, $N_w = \|w\|^2$, $N_v = \|v\|^2$, $P_2 = |\langle v, u\rangle|^2$, $Q_2 = |\langle w, v\rangle|^2$, $C_2 = |\langle u, w\rangle|^2$ og $T = \operatorname{Re}(\langle u, w\rangle \langle w, v\rangle \langle v, u\rangle)$. Ved Schur-komplementet $w' = N_u w - \langle u, w\rangle u$, $v' = N_u v - \langle u, v\rangle u$ og den $3$D komplekse Lagrange-identiteten $\|w'\|^2\|v'\|^2 - |\langle w', v'\rangle|^2 = \sum_{j<l}|w'_j v'_l - w'_l v'_j|^2 \ge 0$ fås $0 \le \det G(u,w,v) = N_u N_w N_v - N_v C_2 - N_w P_2 - N_u Q_2 + 2T$. Med $X = N_w P_2 + N_u Q_2$ og $Y = N_u N_w N_v$ gir antagelsene $100X \ge 101Y$, altså $0 < X - Y \le 2T$ og $X \le 101(X - Y)$. Kvadrering, $T^2 \le C_2 P_2 Q_2$ og AM--GM ($4 N_u N_w P_2 Q_2 \le X^2$) gir
+\begin{equation}
+  N_u N_w (X - Y)^2 \;\le\; 4 N_u N_w C_2 P_2 Q_2 \;\le\; C_2 X^2 \;\le\; 10\,201\,C_2 (X - Y)^2.
+\end{equation}
+Forkorting med $(X - Y)^2 > 0$ gir $N_u N_w \le 10\,201\,C_2$ (bevist universelt over $\mathbb{Z}[i]^3$ i \texttt{BorsukCP2NineBalls.lean}, \texttt{gram3\_parseval\_diameter\_gap}, som ved homogenitet og tetthet bærer til hele $\mathbb{C}^3$).
+\end{proof}
+
+\begin{theorem}[Ni-kule-dekning av $\mathbb{C}P^2$ i $\mathbb{R}^8$]\label{thm:cp2}
+Enhver ikke-null stråle $u \in \mathbb{C}P^2$ tilfredsstiller $200\,|\langle v_m, u\rangle|^2 > 101\,\|v_m\|^2\|u\|^2$ for minst én $m \in \{0, \dots, 8\}$ i Tabell~\ref{tab:rays}. Følgelig dekker de ni lukkede kulene $B_m = \{P_u \in \mathbb{C}P^2 \colon 200\,|\langle v_m, u\rangle|^2 \ge 101\,\|v_m\|^2\|u\|^2\}$ hele $\mathbb{C}P^2$ med diameter $\le \sqrt{20\,400/10\,201} < \sqrt{2}$, slik at $5 \le b(\mathbb{C}P^2) \le 9$.
+\end{theorem}
+
+\begin{proof}
+Hver stråle $[w] \in \mathbb{C}P^2$ har en koordinat $k \in \{0, 1, 2\}$ med størst absoluttverdi. Skalering med $w_k^{-1}$ legger $[w]$ inn i ett av tre kompakte homogene kart $u_k = 1$, $|u_j|^2 \le 1$ ($j \neq k$), som ligger inne i kuben $[-1, 1]^4$. For en skalert dyadisk $4$D-boks sentrert i $U$ (med $U_k = S$ og halv-bredder $h_0, h_1, h_2, h_3$) viser den eksakte kvadratiske utviklingen av $F_m(U + \delta) = 200\,|\langle v_m, U + \delta\rangle|^2 - 101\,\|v_m\|^2\|U + \delta\|^2$ (der $\delta_k = 0$ og $|\delta_r| \le h_r$) at
+\begin{equation}
+  F_m(U + \delta) \;\ge\; F_m(U) - 2\sum_{r=0}^{3}|g_{m,r}|\,h_r - 101\,\|v_m\|^2\sum_{r=0}^{3}h_r^2
+\end{equation}
+hvor $g_m = 200\,\langle v_m, U\rangle v_m - 101\,\|v_m\|^2 U$ (\texttt{cp2\_box\_quadratic\_soundness}). Bokser utenfor enhets-skiven $|u_j|^2 \le 1$ beskjæres eksakt via \texttt{cp2\_disk\_prune\_soundness}, og binær to-veis deling langs akse $d \bmod 4$ bevarer dekningen eksakt (\texttt{cp2\_binary\_split\_complete}). Uttømmende kjøring over alle tre kart i både flyttallsfri Python og streng ISO~C11 (\texttt{int64\_t}, \texttt{0 \_\_int128}, \texttt{0 xmm}, \texttt{0 div}) lukker samtlige kart med $8\,302$ sertifiserte løvblad, $259$ disk-beskårne grener, $0$ uavklarte bokser, \texttt{max\_depth = 25} og bit-identisk segl \texttt{PARITY\_HASH = 0xd74b0b459a2dd3cc}. Kombinert med Lemma~\ref{lem:gram} følger $b(\mathbb{C}P^2) \le 9$.
+\end{proof}
+
+\section{Verifikasjonsmatrise og evidensgrense}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l Y}
+\toprule
+Modul / verktøy & Nivå & Verifisert resultat \\
+\midrule
+\texttt{BorsukYD1Exact7.lean} & $\mathsf{L0}$ & $6$ kjerne-sjekkede teoremer i Lean~4.37.1 (\texttt{0 Mathlib}, \texttt{0 sorryAx}, \texttt{0 ofReduceBool}); låser $b(Y_{D_1}) = 7$. \\
+\texttt{BorsukCP2NineBalls.lean} & $\mathsf{L0}$ & $5$ kjerne-sjekkede teoremer i Lean~4.37.1 (\texttt{0 Mathlib}, \texttt{0 sorryAx}, \texttt{0 ofReduceBool}); Gram--Parseval, boks-sunnhet, disk-beskjæring og to-veis deling. \\
+\texttt{verify\_yd1\_and\_cp2\_borsuk.py} & $\mathsf{L1}$ & AST-ren \texttt{0 float} / \texttt{0 div}: $C_7*C_7$, $8\,820$ toruspunkter, og $8\,302$ sertifiserte $\mathbb{C}P^2$-blad (\texttt{0xd74b0b459a2dd3cc}). \\
+\texttt{verify\_cp2\_9balls\_c11.c} & $\mathsf{L1}$ & Streng ISO~C11 (\texttt{UBSan+ASan}, \texttt{-mgeneral-regs-only}, \texttt{0 xmm}, \texttt{0 div}): bit-eksakt \texttt{XOR == 0x0} (\texttt{0xd74b0b459a2dd3cc}). \\
+\bottomrule
+\end{tabularx}
+\caption{Maskinverifikasjon i tillegg v4.0 (\texttt{2026-12-28}).}
+\end{table}
+
+\begin{remark}[Evidensgrense]
+Under regelen $\texttt{INSPIRED\_BY} \neq \texttt{IMPLEMENTS} \neq \texttt{PROVES}$ lukker dette tillegget to konkrete $8$D-mangfoldigheter ($b(Y_{D_1}) = 7$ og $5 \le b(\mathbb{C}P^2) \le 9$). Sunnhets-setningene står i Lean~4.37.1 mens det $8\,302$-blads $3$-karts treet er kjørt uttømmende med bit-eksakt paritet i Python og ISO~C11 (in-kernel Lean-refleksjon av bladene gjenstår som valgfri forsterkning). Det åpne Borsuk-vinduet for vilkårlige begrensede mengder i $4 \le d \le 8$ og eksakt verdi for $b(\mathbb{C}P^2) \in \{5, 6, 7, 8, 9\}$ står fortsatt åpne i \texttt{HOLD}.
+\end{remark}
+
+\end{document}
