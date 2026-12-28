@@ -1,0 +1,225 @@
+\documentclass[10pt,a4paper,oneside]{article}
+
+\usepackage[left=22mm,right=22mm,top=21mm,bottom=21mm,headheight=18pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}[Scale=0.92]
+\setsansfont{DejaVu Sans}[Scale=0.90]
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\definecolor{inkblack}{RGB}{22,26,31}
+\definecolor{slate}{RGB}{75,85,99}
+\definecolor{sandbg}{RGB}{245,242,235}
+\definecolor{sandline}{RGB}{204,196,180}
+\definecolor{cOne}{RGB}{43,76,111}
+\definecolor{cThree}{RGB}{140,59,43}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=cOne,
+  urlcolor=cOne,
+  citecolor=cOne,
+  pdftitle={Addendum v4.1: All SU(3) Coadjoint Orbits <= 9 in R^8 and Projective Ball Lower Bound N_ball(CP^2, t > 1/2) >= 6},
+  pdfauthor={Marius Egerhei Torjusen (ORCID 0009-0006-0431-6637)},
+  pdfsubject={Combinatorial and discrete geometry; dated addendum v4.1 to the Projector Ladder},
+  pdfkeywords={Borsuk problem, SU(3) coadjoint orbits, flag manifold, CP^2, Lusternik-Schnirelmann, Bessel inequality, Lean 4}
+}
+
+\color{inkblack}
+\linespread{1.20}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.16}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}
+  {\large\bfseries\sffamily\color{inkblack}}
+  {\thesection.}{0.55em}{}[\vspace{2pt}\color{sandline}\titlerule]
+\titlespacing*{\section}{0pt}{12pt plus 2pt minus 1pt}{4pt plus 1pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\keybox}[1]{%
+  \vspace{2pt}
+  \noindent\fcolorbox{sandline}{sandbg}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \vspace{2pt}\small\sffamily\textcolor{cOne}{\textbf{Key:}}\enspace\rmfamily\color{inkblack}#1\vspace{2pt}
+    \end{minipage}%
+  }\par\vspace{4pt}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sandline}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\scriptsize\sffamily\textcolor{slate}{PROJECTOR LADDER $d \in \{5, 8, 9\}$ \quad $\cdot$ \quad DATED ADDENDUM v4.1}}
+\fancyhead[R]{\scriptsize\sffamily\textcolor{slate}{2026-12-28}}
+\fancyfoot[L]{\scriptsize\sffamily\textcolor{slate}{Marius Egerhei Torjusen $\cdot$ ORCID 0009-0006-0431-6637 $\cdot$ Risør, Norway}}
+\fancyfoot[R]{\scriptsize\sffamily\textcolor{slate}{\thepage}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\sffamily Universal $9$-Part Closure of All $\mathrm{SU}(3)$ Orbits in $\mathbb{R}^8$\\[0.16em]
+  and Projective Ball Lower Bound $N_{\mathrm{ball}}(\mathbb{C}P^2, t > \tfrac{1}{2}) \ge 6$}\\[0.5em]
+  {\normalsize\sffamily\textcolor{cThree}{Dated Addendum v4.1 to \emph{The Peres Ladder 5, 8, and 9} (Concept DOI \texttt{10.5281/zenodo.25427606})}}\\[0.65em]
+  {\large Marius Egerhei Torjusen}\\[0.2em]
+  {\small Independent Researcher, Risør, Norway \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0006-0431-6637}{\texttt{0009-0006-0431-6637}}}\\[0.18em]
+  {\small 28 December 2026 \quad $\cdot$ \quad License: CC-BY-4.0}
+\end{center}
+
+\vspace{3pt}
+\noindent\color{sandline}\rule{\textwidth}{0.8pt}\color{inkblack}
+
+\begin{abstract}
+\noindent This dated addendum stands alongside earlier SHA-256-frozen releases and Addendum v4.0 without modifying a single byte in the $38$ frozen root files or prior addenda. Building directly on the nine-ball Gaussian-integer covering of $\mathbb{C}P^2$ established in Addendum v4.0, I prove two universal $8$D theorems in $H_0(\mathbb{C}^3) \cong \mathbb{R}^8$ using purely float-free and division-free integer algebra. First, I prove that \emph{every} nonzero coadjoint $\mathrm{SU}(3)$ orbit $\mathcal{O}_\lambda \subset H_0(\mathbb{C}^3)$ satisfies $b(\mathcal{O}_\lambda) \le 9$, covering the entire family of $6$-dimensional flag manifolds $\mathrm{SU}(3)/T^2$ as well as both signed copies $\pm\mathbb{C}P^2$. The proof replaces Birkhoff--von Neumann permutation decompositions with one elementary three-term trace identity over doubly stochastic overlap matrices. Second, I prove a sharp projective lower bound $N_{\mathrm{ball}}(\mathbb{C}P^2, t > \tfrac{1}{2}) \ge 6$ for covering $\mathbb{C}P^2$ by Fubini--Study balls of overlap threshold $t > 1/2$: for any two ball centers, their midpoint orthogonal line $L_w = w^\perp \cong S^2$ misses both balls strictly and admits no antipodal pair inside any remaining ball, forcing $k - 2 \ge 4$ by Lusternik--Schnirelmann and squeezing pure ball covers into $\{6, 7, 8, 9\}$. All $10$ theorems are kernel-checked in standalone Lean~4.37.1 (\texttt{0 Mathlib}, \texttt{0 sorryAx}, \texttt{0 ofReduceBool}), bringing the combined \texttt{2026-12-28} suite (v4.0 + v4.1) to $21$ Lean theorems, verified with bit-exact \texttt{XOR == 0x0} (\texttt{0x1ecb715605e4f5ef}) across zero-float Python and strict ISO~C11.
+\end{abstract}
+
+\keybox{Every nonzero coadjoint $\mathrm{SU}(3)$ orbit in $\mathbb{R}^8$ satisfies $b(\mathcal{O}_\lambda) \le 9$, and pure ball covers of $\mathbb{C}P^2$ with overlap $t > 1/2$ satisfy $6 \le N_{\mathrm{ball}}(\mathbb{C}P^2, t > \tfrac{1}{2}) \le 9$. Arbitrary bounded sets in $4 \le d \le 8$ and the exact value of $b(\mathbb{C}P^2) \in \{5, 6, 7, 8, 9\}$ remain open in \texttt{HOLD}.}
+
+\section{Universal $9$-Part Closure of All $\mathrm{SU}(3)$ Coadjoint Orbits in $\mathbb{R}^8$}
+
+Let $H_0(\mathbb{C}^3) \cong \mathbb{R}^8$ be the space of $3 \times 3$ traceless Hermitian matrices with Frobenius inner product $\langle X, Y\rangle_F = \operatorname{Tr}(XY)$ and squared norm $\|X\|_F^2 = \operatorname{Tr}(X^2)$. Given any nonzero ordered spectrum $\lambda = (\lambda_1, \lambda_2, \lambda_3) \in \mathbb{R}^3$ satisfying $\lambda_1 \ge \lambda_2 \ge \lambda_3$ and $\lambda_1 + \lambda_2 + \lambda_3 = 0$, the coadjoint orbit
+\begin{equation}
+  \mathcal{O}_\lambda \;=\; \{U \operatorname{diag}(\lambda_1, \lambda_2, \lambda_3) U^\dagger \colon U \in \mathrm{SU}(3)\} \;\subset\; H_0(\mathbb{C}^3)
+\end{equation}
+is either a scaled projective plane $\pm\mathbb{C}P^2$ (real dimension $4$, when $\lambda_1 = \lambda_2$ or $\lambda_2 = \lambda_3$) or a full $6$-dimensional flag manifold $\mathrm{SU}(3)/T^2$ (when $\lambda_1 > \lambda_2 > \lambda_3$). For any $X, Y \in \mathcal{O}_\lambda$ with orthonormal eigenbases $\{u_1, u_2, u_3\}$ and $\{v_1, v_2, v_3\}$, the overlap matrix $M_{ij} = |\langle u_i, v_j\rangle|^2$ is doubly stochastic ($\sum_j M_{ij} = \sum_i M_{ij} = 1$, $M_{ij} \ge 0$) and satisfies
+\begin{equation}
+  \operatorname{Tr}(XY) \;=\; \sum_{i=1}^{3}\sum_{j=1}^{3} \lambda_i \lambda_j M_{ij},
+  \qquad
+  \|X - Y\|_F^2 \;=\; 2(\lambda_1^2 + \lambda_2^2 + \lambda_3^2) - 2\operatorname{Tr}(XY).
+\end{equation}
+The minimum trace on $\mathcal{O}_\lambda$ is $2\lambda_1\lambda_3 + \lambda_2^2$ (attained when $u_1 \leftrightarrow v_3$ and $u_3 \leftrightarrow v_1$), giving the exact squared Frobenius diameter $\operatorname{diam}_F(\mathcal{O}_\lambda)^2 = 2(\lambda_1 - \lambda_3)^2$ (\texttt{su3\_orbit\_frob\_diam\_exact}).
+
+\begin{lemma}[Elementary trace identities without Birkhoff--von Neumann]\label{lem:su3_ident_en}
+Let $\lambda_1 + \lambda_2 + \lambda_3 = 0$ and let $M = (m_{ij})_{1\le i,j\le 3}$ have all row sums and all column sums equal to $D$. Then identically:
+{\small
+\begin{align}
+  D\bigl(\operatorname{Tr}_M(XY) - (2\lambda_1\lambda_3 + \lambda_2^2)\bigr)
+  &= 3(-\lambda_3)(\lambda_1 - \lambda_2)m_{11}
+     + (\lambda_2 - \lambda_3)^2 m_{33}
+     + (\lambda_1 - \lambda_2)(\lambda_2 - \lambda_3)(m_{12} + m_{21}), \label{eq:top_id_en} \\
+  D\bigl(\operatorname{Tr}_M(XY) - (2\lambda_1\lambda_3 + \lambda_2^2)\bigr)
+  &= 3\lambda_1(\lambda_2 - \lambda_3)m_{33}
+     + (\lambda_1 - \lambda_2)^2 m_{11}
+     + (\lambda_1 - \lambda_2)(\lambda_2 - \lambda_3)(m_{23} + m_{32}). \label{eq:bot_id_en}
+\end{align}}
+\end{lemma}
+
+\begin{proof}
+Substituting $m_{13} = D - m_{11} - m_{12}$, $m_{31} = D - m_{11} - m_{21}$, $m_{22} = D - m_{12} - m_{32}$, $m_{23} = m_{11} + m_{12} - m_{33}$ (and $\lambda_1 + \lambda_2 = -\lambda_3$) reduces the left-hand side of \eqref{eq:top_id_en} directly to the right-hand side by ring arithmetic without invoking Birkhoff--von Neumann permutation decomposition (\texttt{su3\_orbit\_trace\_identity\_top}). Exchanging indices $1 \leftrightarrow 3$ gives the bottom mirror \eqref{eq:bot_id_en} (\texttt{su3\_orbit\_trace\_identity\_bottom}).
+\end{proof}
+
+\begin{theorem}[Universal $9$-part closure of all $\mathrm{SU}(3)$ coadjoint orbits]\label{thm:su3_en}
+For every nonzero ordered traceless spectrum $\lambda = (\lambda_1, \lambda_2, \lambda_3)$, the coadjoint orbit $\mathcal{O}_\lambda \subset H_0(\mathbb{C}^3) \cong \mathbb{R}^8$ satisfies $b(\mathcal{O}_\lambda) \le 9$.
+\end{theorem}
+
+\begin{proof}
+Every nonzero ordered traceless triple satisfies either $\lambda_1 > \lambda_2 \ge \lambda_3$ with $-\lambda_3 > 0$, or $\lambda_1 = \lambda_2 > \lambda_3$ with $\lambda_1 > 0$ (\texttt{su3\_orbit\_all\_nonzero\_covered}).
+
+\emph{Case 1 ($\lambda_1 > \lambda_2 \ge \lambda_3$).} The top eigenspace of every $X \in \mathcal{O}_\lambda$ is one-dimensional, defining the continuous projection $\pi_1 \colon \mathcal{O}_\lambda \to \mathbb{C}P^2$, $\pi_1(X) = [u_1]$. Pull back the nine closed balls $B_0, \dots, B_8$ of Addendum v4.0 to $A_m := \pi_1^{-1}(B_m)$ ($m = 0, \dots, 8$). For any $X, Y \in A_m$, Lemma~2.1 of Addendum v4.0 guarantees $10\,201\,m_{11} \ge D$. Since every term on the right-hand side of \eqref{eq:top_id_en} is nonnegative, dropping the last two terms yields (\texttt{su3\_orbit\_strict\_gap\_top}):
+\begin{align}
+  10\,201\,D\bigl(\operatorname{Tr}(XY) - (2\lambda_1\lambda_3 + \lambda_2^2)\bigr)
+  &\;\ge\; 3(-\lambda_3)(\lambda_1 - \lambda_2)\,D \;>\; 0, \\
+  \|X - Y\|_F^2
+  &\;\le\; 2(\lambda_1 - \lambda_3)^2 - \frac{6(-\lambda_3)(\lambda_1 - \lambda_2)}{10\,201}
+  \;<\; \operatorname{diam}_F(\mathcal{O}_\lambda)^2.
+\end{align}
+
+\emph{Case 2 ($\lambda_1 = \lambda_2 > \lambda_3$).} The bottom eigenspace is one-dimensional, defining $\pi_3 \colon \mathcal{O}_\lambda \to \mathbb{C}P^2$, $\pi_3(X) = [u_3]$. Pulling back $B_0, \dots, B_8$ along $\pi_3$ guarantees $10\,201\,m_{33} \ge D$, and identity \eqref{eq:bot_id_en} gives (\texttt{su3\_orbit\_strict\_gap\_bottom}):
+\begin{align}
+  10\,201\,D\bigl(\operatorname{Tr}(XY) - (2\lambda_1\lambda_3 + \lambda_2^2)\bigr)
+  &\;\ge\; 3\lambda_1(\lambda_2 - \lambda_3)\,D \;>\; 0, \\
+  \|X - Y\|_F^2
+  &\;\le\; 2(\lambda_1 - \lambda_3)^2 - \frac{6\lambda_1(\lambda_2 - \lambda_3)}{10\,201}
+  \;<\; \operatorname{diam}_F(\mathcal{O}_\lambda)^2.
+\end{align}
+In both cases the nine sets $A_0, \dots, A_8$ cover $\mathcal{O}_\lambda$ with diameter strictly below $\operatorname{diam}_F(\mathcal{O}_\lambda)$.
+\end{proof}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l l r r r l}
+\toprule
+Orbit type & Spectrum $\lambda$ & Real dim & $\operatorname{diam}_F^2$ & Gap coeff. & Pullback map \\
+\midrule
+Generic flag $\mathrm{SU}(3)/T^2$ & $(3, -1, -2)$ & $6$ & $50$ & $24$ & Top ray $\pi_1$ ($m_{11}$) \\
+Symmetric flag $\mathrm{SU}(3)/T^2$ & $(1, 0, -1)$ & $6$ & $8$ & $3$ & $\pi_1$ or $\pi_3$ (symmetric) \\
+Positive qutrits $+\mathbb{C}P^2$ & $(2, -1, -1)$ & $4$ & $18$ & $9$ & Top ray $\pi_1$ ($m_{11}$) \\
+Negative qutrits $-\mathbb{C}P^2$ & $(1, 1, -2)$ & $4$ & $18$ & $9$ & Bottom ray $\pi_3$ ($m_{33}$) \\
+\bottomrule
+\end{tabular}
+\caption{Representative $\mathrm{SU}(3)$ coadjoint orbits closed to $\le 9$ parts by Theorem~\ref{thm:su3_en} (verified in \texttt{su3\_and\_midpoint\_witnesses\_verified}).}
+\end{table}
+
+\section{Projective Midpoint-Line Obstruction: $N_{\mathrm{ball}}(\mathbb{C}P^2, t > \tfrac{1}{2}) \ge 6$}
+
+Addendum v4.0 showed that nine Fubini--Study balls $B(u_j, t) = \{[v] \in \mathbb{C}P^2 \colon |\langle v, u_j\rangle|^2 \ge t\,\|v\|^2\|u_j\|^2\}$ with $t = 101/200 > 1/2$ suffice to cover $\mathbb{C}P^2$. I now prove that no asymmetric placement of $k \le 5$ such balls can ever cover $\mathbb{C}P^2$.
+
+\begin{lemma}[Orthogonal two-vector Bessel inequality in {$\mathbb{Z}[i]^3$}]\label{lem:bessel_en}
+For all $v, w, u \in \mathbb{Z}[i]^3$ with $\|v\|^2 > 0$, $\|w\|^2 > 0$, and $\langle v, w\rangle = 0$:
+\begin{equation}
+  \|w\|^2\,|\langle v, u\rangle|^2 + \|v\|^2\,|\langle w, u\rangle|^2 \;\le\; \|v\|^2\,\|w\|^2\,\|u\|^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Forming the exact integer residual $r = (\|v\|^2\|w\|^2)u - (\|w\|^2\langle v, u\rangle)v - (\|v\|^2\langle w, u\rangle)w$ yields the exact identity $\|r\|^2 = (\|v\|^2\|w\|^2)\bigl(\|v\|^2\|w\|^2\|u\|^2 - \|w\|^2|\langle v, u\rangle|^2 - \|v\|^2|\langle w, u\rangle|^2\bigr) \ge 0$, and dividing by $\|v\|^2\|w\|^2 > 0$ gives the inequality (\texttt{bessel2\_orth\_pair}). By homogeneity and density the inequality holds across all of $\mathbb{C}^3$.
+\end{proof}
+
+\begin{theorem}[Projective ball lower bound on $\mathbb{C}P^2$]\label{thm:ball6_en}
+Let $t = \mathrm{num}/\mathrm{den} > 1/2$ ($\mathrm{den} > 0$, $2\,\mathrm{num} > \mathrm{den}$). Any covering of $\mathbb{C}P^2$ by $k$ closed Fubini--Study balls $B(u_1, t), \dots, B(u_k, t)$ requires $k \ge 6$. Combined with Addendum v4.0, $N_{\mathrm{ball}}(\mathbb{C}P^2, t > \tfrac{1}{2}) \in \{6, 7, 8, 9\}$.
+\end{theorem}
+
+\begin{proof}
+Normalize the first two center vectors to equal norm $\|u_1\|^2 = \|u_2\|^2 = N > 0$ and align their relative phase so $\operatorname{Re}\langle u_1, u_2\rangle \ge 0$. Set their midpoint $w := u_1 + u_2$. Expanding $\|w\|^2 = 2(N + \operatorname{Re}\langle u_1, u_2\rangle) > 0$ and $|\langle w, u_j\rangle|^2 = (N + \operatorname{Re}\langle u_1, u_2\rangle)^2 + (\operatorname{Im}\langle u_1, u_2\rangle)^2$ gives
+\begin{equation}
+  2\,|\langle w, u_j\rangle|^2 - \|w\|^2\|u_j\|^2
+  \;=\; 2\,\operatorname{Re}\langle u_1, u_2\rangle\,(N + \operatorname{Re}\langle u_1, u_2\rangle) + 2\,(\operatorname{Im}\langle u_1, u_2\rangle)^2 \;\ge\; 0
+  \qquad (j = 1, 2).
+\end{equation}
+Consider the complex projective line $L_w := \{[v] \in \mathbb{C}P^2 \colon \langle v, w\rangle = 0\} \cong \mathbb{C}P^1 \cong S^2$. For every $v \in L_w$, Lemma~\ref{lem:bessel_en} yields $2|\langle v, u_j\rangle|^2 \le \|v\|^2\|u_j\|^2$. Since $2\,\mathrm{num} > \mathrm{den}$, \texttt{cp2\_midpoint\_misses\_two\_balls} gives $\mathrm{den}\,|\langle v, u_j\rangle|^2 < \mathrm{num}\,\|v\|^2\|u_j\|^2$, so both $B(u_1, t)$ and $B(u_2, t)$ are completely disjoint from $L_w \cong S^2$.
+
+The remaining $k - 2$ closed balls $B(u_3, t), \dots, B(u_k, t)$ must cover $L_w \cong S^2$. On $L_w$, orthogonal rays $v_1 \perp v_2$ correspond precisely to antipodal points of $S^2$. For any single center $u$, Lemma~\ref{lem:bessel_en} forbids both $v_1$ and $v_2$ from lying inside $B(u, t)$ since $2t > 1$ (\texttt{cp2\_ball\_antipode\_free\_on\_line}). By the Lusternik--Schnirelmann / Borsuk--Ulam covering theorem on $S^2$, every closed antipode-free cover of $S^2$ requires at least $4$ sets, forcing $k - 2 \ge 4$ and therefore $k \ge 6$.
+\end{proof}
+
+\section{Consolidated \texttt{2026-12-28} Panorama and Evidence Boundary}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l l Y}
+\toprule
+Object / tool & Level & Result & Verification anchor \\
+\midrule
+$Y_{D_1} \subset X_4$ (Clifford torus) & $\mathsf{L0}$ & $b(Y_{D_1}) = 7$ exact & \texttt{BorsukYD1Exact7.lean} ($6$ theorems, v4.0) \\
+$\mathbb{C}P^2 \subset H_0(\mathbb{C}^3) \cong \mathbb{R}^8$ & $\mathsf{L0}$/$\mathsf{L1}$ & $5 \le b(\mathbb{C}P^2) \le 9$ & \texttt{BorsukCP2NineBalls.lean} ($5$ thms) + $8\,302$ leaves (\texttt{0xd74b0b459a2dd3cc}) \\
+All $\mathrm{SU}(3)$ orbits $\mathcal{O}_\lambda \subset \mathbb{R}^8$ & $\mathsf{L0}$ & $b(\mathcal{O}_\lambda) \le 9$ ($\forall \lambda \neq 0$) & \texttt{SU3OrbitsAndCP2BallLower.lean} (thms 1--6, v4.1) \\
+Pure ball cover of $\mathbb{C}P^2$ ($t > \tfrac{1}{2}$) & $\mathsf{L0}$ & $6 \le N_{\mathrm{ball}} \le 9$ & \texttt{SU3OrbitsAndCP2BallLower.lean} (thms 7--10, v4.1) \\
+Python + ISO~C11 parity (v4.1) & $\mathsf{L1}$ & \texttt{XOR == 0x0}, \texttt{0 xmm}, \texttt{0 div} & $90$ $\mathrm{SU}(3)$ cases, $66$ midpoints, $594$ antipodes (\texttt{0x1ecb715605e4f5ef}) \\
+\bottomrule
+\end{tabularx}
+\caption{Unified \texttt{2026-12-28} verification ledger (v4.0 + v4.1: $21$ Lean~4.37.1 theorems, \texttt{0 Mathlib}, \texttt{0 sorryAx}, \texttt{0 ofReduceBool}).}
+\end{table}
+
+\begin{remark}[Evidence boundary]
+Under $\texttt{INSPIRED\_BY} \neq \texttt{IMPLEMENTS} \neq \texttt{PROVES}$, this addendum establishes universal algebraic bounds for all coadjoint $\mathrm{SU}(3)$ orbits in $\mathbb{R}^8$ and for Fubini--Study ball covers of $\mathbb{C}P^2$ with $t > 1/2$, leaving all $38$ SHA-256-frozen root files and v4.0 untouched. Structured $16$-start numerical probes for $k = 8$ balls halted near $0.441 < 1/2$ and remain strictly in \texttt{HOLD} (not a proof). The general Borsuk problem for arbitrary bounded sets in $4 \le d \le 8$, the exact value of $b(\mathbb{C}P^2) \in \{5, 6, 7, 8, 9\}$, and $N_{\mathrm{ball}}(\mathbb{C}P^2, t > \tfrac{1}{2}) \in \{6, 7, 8, 9\}$ remain open in \texttt{HOLD}.
+\end{remark}
+
+\end{document}

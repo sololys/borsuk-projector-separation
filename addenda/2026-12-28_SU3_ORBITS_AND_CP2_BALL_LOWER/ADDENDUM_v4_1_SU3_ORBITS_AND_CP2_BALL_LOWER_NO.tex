@@ -1,0 +1,229 @@
+\documentclass[10pt,a4paper,oneside]{article}
+
+\usepackage[left=22mm,right=22mm,top=21mm,bottom=21mm,headheight=18pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}[Scale=0.92]
+\setsansfont{DejaVu Sans}[Scale=0.90]
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\definecolor{inkblack}{RGB}{22,26,31}
+\definecolor{slate}{RGB}{75,85,99}
+\definecolor{sandbg}{RGB}{245,242,235}
+\definecolor{sandline}{RGB}{204,196,180}
+\definecolor{cOne}{RGB}{43,76,111}
+\definecolor{cThree}{RGB}{140,59,43}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=cOne,
+  urlcolor=cOne,
+  citecolor=cOne,
+  pdftitle={Addendum v4.1: Alle SU(3)-baner <= 9 i R^8 og projektiv kulegrense N_ball(CP^2, t > 1/2) >= 6},
+  pdfauthor={Marius Egerhei Torjusen (ORCID 0009-0006-0431-6637)},
+  pdfsubject={Kombinatorisk og diskret geometri; datert tillegg v4.1 til Projektorstigen},
+  pdfkeywords={Borsuks problem, SU(3)-baner, flaggmangfoldighet, CP^2, Lusternik-Schnirelmann, Bessel-ulikhet, Lean 4}
+}
+
+\color{inkblack}
+\linespread{1.20}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.16}
+\renewcommand{\tablename}{Tabell}
+\renewcommand{\abstractname}{Sammendrag}
+\renewcommand{\proofname}{Bevis}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}
+  {\large\bfseries\sffamily\color{inkblack}}
+  {\thesection.}{0.55em}{}[\vspace{2pt}\color{sandline}\titlerule]
+\titlespacing*{\section}{0pt}{12pt plus 2pt minus 1pt}{4pt plus 1pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Teorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Korollar}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Merknad}
+
+\newcommand{\keybox}[1]{%
+  \vspace{2pt}
+  \noindent\fcolorbox{sandline}{sandbg}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \vspace{2pt}\small\sffamily\textcolor{cOne}{\textbf{Nøkkel:}}\enspace\rmfamily\color{inkblack}#1\vspace{2pt}
+    \end{minipage}%
+  }\par\vspace{4pt}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sandline}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\scriptsize\sffamily\textcolor{slate}{PROJEKTORSTIGEN $d \in \{5, 8, 9\}$ \quad $\cdot$ \quad DATERT TILLEGG v4.1}}
+\fancyhead[R]{\scriptsize\sffamily\textcolor{slate}{2026-12-28}}
+\fancyfoot[L]{\scriptsize\sffamily\textcolor{slate}{Marius Egerhei Torjusen $\cdot$ ORCID 0009-0006-0431-6637 $\cdot$ Risør, Norge}}
+\fancyfoot[R]{\scriptsize\sffamily\textcolor{slate}{\thepage}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\sffamily Universell $9$-deling av alle koadjungerte $\mathrm{SU}(3)$-baner\\[0.16em]
+  og projektiv kulegrense $N_{\mathrm{ball}}(\mathbb{C}P^2, t > \tfrac{1}{2}) \ge 6$ i $\mathbb{R}^8$}\\[0.5em]
+  {\normalsize\sffamily\textcolor{cThree}{Datert tillegg v4.1 til \emph{Peres-stigen 5, 8 og 9} (Konsept-DOI \texttt{10.5281/zenodo.25427606})}}\\[0.65em]
+  {\large Marius Egerhei Torjusen}\\[0.2em]
+  {\small Selvstendig forsker, Risør, Norge \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0006-0431-6637}{\texttt{0009-0006-0431-6637}}}\\[0.18em]
+  {\small 28.~desember 2026 \quad $\cdot$ \quad Lisens: CC-BY-4.0}
+\end{center}
+
+\vspace{3pt}
+\noindent\color{sandline}\rule{\textwidth}{0.8pt}\color{inkblack}
+
+\begin{abstract}
+\noindent Dette daterte tillegget står side om side med tidligere SHA-256-frosne utgivelser og tillegg v4.0 uten å endre én eneste byte i de $38$ frosne rotfilene eller eldre tillegg. Med direkte utgangspunkt i den skjeve $9$-kule-dekningen av $\mathbb{C}P^2$ fra tillegg v4.0 beviser jeg to universelle $8$D-teoremer i $H_0(\mathbb{C}^3) \cong \mathbb{R}^8$ med ren flyttalls- og divisjonsfri heltallsalgebra. For det første beviser jeg at \emph{hver eneste} ikke-null koadjungert $\mathrm{SU}(3)$-bane $\mathcal{O}_\lambda \subset H_0(\mathbb{C}^3)$ oppfyller $b(\mathcal{O}_\lambda) \le 9$, som lukker hele familien av $6$-dimensjonale flaggmangfoldigheter $\mathrm{SU}(3)/T^2$ og begge fortegnskopiene $\pm\mathbb{C}P^2$. Beviset erstatter Birkhoff--von Neumann-dekomposisjon med én elementær tre-ledds sporidentitet over dobbelt-stokastiske overlappmatriser. For det andre beviser jeg en skarp projektiv nedre grense $N_{\mathrm{ball}}(\mathbb{C}P^2, t > \tfrac{1}{2}) \ge 6$ for ren kuledekning av $\mathbb{C}P^2$ ved overlappterskel $t > 1/2$: for ethvert par kulesentre bommer begge kulene strengt på hele midtpunktlinjen $L_w = w^\perp \cong S^2$, og ingen gjenværende kule kan fange motpoler på $S^2$, som tvinger $k - 2 \ge 4$ ved Lusternik--Schnirelmann og låser ren kuledekning til $\{6, 7, 8, 9\}$. Alle $10$ teoremer er kjerne-sjekket i frittstående Lean~4.37.1 (\texttt{0 Mathlib}, \texttt{0 sorryAx}, \texttt{0 ofReduceBool}), som løfter den samlede \texttt{2026-12-28}-pakken (v4.0 + v4.1) til $21$ Lean-teoremer, med bit-eksakt \texttt{XOR == 0x0} (\texttt{0x1ecb715605e4f5ef}) mellom Python og streng ISO~C11.
+\end{abstract}
+
+\keybox{Hver ikke-null koadjungert $\mathrm{SU}(3)$-bane i $\mathbb{R}^8$ oppfyller $b(\mathcal{O}_\lambda) \le 9$, og ren kuledekning av $\mathbb{C}P^2$ ved $t > 1/2$ ligger i $6 \le N_{\mathrm{ball}}(\mathbb{C}P^2, t > \tfrac{1}{2}) \le 9$. Vilkårlige begrensede mengder i $4 \le d \le 8$ og eksakt $b(\mathbb{C}P^2) \in \{5, 6, 7, 8, 9\}$ forblir åpne i \texttt{HOLD}.}
+
+\section{Universell $9$-deling av alle koadjungerte $\mathrm{SU}(3)$-baner i $\mathbb{R}^8$}
+
+La $H_0(\mathbb{C}^3) \cong \mathbb{R}^8$ være rommet av $3 \times 3$ sporløse hermiteske matriser med Frobenius-indreprodukt $\langle X, Y\rangle_F = \operatorname{Tr}(XY)$ og normkvadrat $\|X\|_F^2 = \operatorname{Tr}(X^2)$. For ethvert ikke-null ordnet spektrum $\lambda = (\lambda_1, \lambda_2, \lambda_3) \in \mathbb{R}^3$ med $\lambda_1 \ge \lambda_2 \ge \lambda_3$ og $\lambda_1 + \lambda_2 + \lambda_3 = 0$ danner den koadjungerte banen
+\begin{equation}
+  \mathcal{O}_\lambda \;=\; \{U \operatorname{diag}(\lambda_1, \lambda_2, \lambda_3) U^\dagger \colon U \in \mathrm{SU}(3)\} \;\subset\; H_0(\mathbb{C}^3)
+\end{equation}
+enten en skalert projektiv plan $\pm\mathbb{C}P^2$ (reell dimensjon $4$ når $\lambda_1 = \lambda_2$ eller $\lambda_2 = \lambda_3$) eller en full $6$-dimensjonal flaggmangfoldighet $\mathrm{SU}(3)/T^2$ (når $\lambda_1 > \lambda_2 > \lambda_3$). For vilkårlige $X, Y \in \mathcal{O}_\lambda$ med ortonormerte egenbaser $\{u_1, u_2, u_3\}$ og $\{v_1, v_2, v_3\}$ er overlappmatrisen $M_{ij} = |\langle u_i, v_j\rangle|^2$ dobbelt-stokastisk ($\sum_j M_{ij} = \sum_i M_{ij} = 1$, $M_{ij} \ge 0$) og gir
+\begin{equation}
+  \operatorname{Tr}(XY) \;=\; \sum_{i=1}^{3}\sum_{j=1}^{3} \lambda_i \lambda_j M_{ij},
+  \qquad
+  \|X - Y\|_F^2 \;=\; 2(\lambda_1^2 + \lambda_2^2 + \lambda_3^2) - 2\operatorname{Tr}(XY).
+\end{equation}
+Minste spor på $\mathcal{O}_\lambda$ er $2\lambda_1\lambda_3 + \lambda_2^2$ (nådd ved ombyttet egenbasis $u_1 \leftrightarrow v_3$ og $u_3 \leftrightarrow v_1$), med eksakt kvadratisk Frobenius-diameter $\operatorname{diam}_F(\mathcal{O}_\lambda)^2 = 2(\lambda_1 - \lambda_3)^2$ (\texttt{su3\_orbit\_frob\_diam\_exact}).
+
+\newpage
+\begin{lemma}[Elementære sporidentiteter uten Birkhoff--von Neumann]\label{lem:su3_ident_no}
+La $\lambda_1 + \lambda_2 + \lambda_3 = 0$ og la $M = (m_{ij})_{1\le i,j\le 3}$ ha alle radsummer og alle kolonnesummer lik $D$. Da gjelder eksakt:
+{\small
+\begin{align}
+  D\bigl(\operatorname{Tr}_M(XY) - (2\lambda_1\lambda_3 + \lambda_2^2)\bigr)
+  &= 3(-\lambda_3)(\lambda_1 - \lambda_2)m_{11}
+     + (\lambda_2 - \lambda_3)^2 m_{33}
+     + (\lambda_1 - \lambda_2)(\lambda_2 - \lambda_3)(m_{12} + m_{21}), \label{eq:top_id_no} \\
+  D\bigl(\operatorname{Tr}_M(XY) - (2\lambda_1\lambda_3 + \lambda_2^2)\bigr)
+  &= 3\lambda_1(\lambda_2 - \lambda_3)m_{33}
+     + (\lambda_1 - \lambda_2)^2 m_{11}
+     + (\lambda_1 - \lambda_2)(\lambda_2 - \lambda_3)(m_{23} + m_{32}). \label{eq:bot_id_no}
+\end{align}}
+\end{lemma}
+
+\begin{proof}
+Innsetting av $m_{13} = D - m_{11} - m_{12}$, $m_{31} = D - m_{11} - m_{21}$, $m_{22} = D - m_{12} - m_{32}$, $m_{23} = m_{11} + m_{12} - m_{33}$ samt $\lambda_1 + \lambda_2 = -\lambda_3$ reduserer venstresiden i \eqref{eq:top_id_no} direkte til høyresiden ved ren ringalgebra uten Birkhoff--von Neumann (\texttt{su3\_orbit\_trace\_identity\_top}). Ombytte av indeksene $1 \leftrightarrow 3$ gir bunnspeilet \eqref{eq:bot_id_no} (\texttt{su3\_orbit\_trace\_identity\_bottom}).
+\end{proof}
+
+\begin{theorem}[Universell $9$-deling av alle koadjungerte $\mathrm{SU}(3)$-baner]\label{thm:su3_no}
+For ethvert ikke-null ordnet sporløst spektrum $\lambda = (\lambda_1, \lambda_2, \lambda_3)$ oppfyller den koadjungerte banen $\mathcal{O}_\lambda \subset H_0(\mathbb{C}^3) \cong \mathbb{R}^8$ skranken $b(\mathcal{O}_\lambda) \le 9$.
+\end{theorem}
+
+\begin{proof}
+Ethvert ikke-null ordnet sporløst trippel faller i nøyaktig ett av to tilfeller: $\lambda_1 > \lambda_2 \ge \lambda_3$ med $-\lambda_3 > 0$, eller $\lambda_1 = \lambda_2 > \lambda_3$ med $\lambda_1 > 0$ (\texttt{su3\_orbit\_all\_nonzero\_covered}).
+
+\emph{Tilfelle 1 ($\lambda_1 > \lambda_2 \ge \lambda_3$).} Toppegenrommet til hver $X \in \mathcal{O}_\lambda$ er éndimensjonalt og gir projeksjonen $\pi_1 \colon \mathcal{O}_\lambda \to \mathbb{C}P^2$, $\pi_1(X) = [u_1]$. Trekk de ni lukkede kulene $B_0, \dots, B_8$ fra tillegg v4.0 tilbake til $A_m := \pi_1^{-1}(B_m)$ ($m = 0, \dots, 8$). For alle $X, Y \in A_m$ sikrer Lemma~2.1 i tillegg v4.0 at $10\,201\,m_{11} \ge D$. Siden hvert ledd på høyresiden i \eqref{eq:top_id_no} er ikke-negativt, gir bortkast av de to siste leddene (\texttt{su3\_orbit\_strict\_gap\_top}):
+\begin{align}
+  10\,201\,D\bigl(\operatorname{Tr}(XY) - (2\lambda_1\lambda_3 + \lambda_2^2)\bigr)
+  &\;\ge\; 3(-\lambda_3)(\lambda_1 - \lambda_2)\,D \;>\; 0, \\
+  \|X - Y\|_F^2
+  &\;\le\; 2(\lambda_1 - \lambda_3)^2 - \frac{6(-\lambda_3)(\lambda_1 - \lambda_2)}{10\,201}
+  \;<\; \operatorname{diam}_F(\mathcal{O}_\lambda)^2.
+\end{align}
+
+\emph{Tilfelle 2 ($\lambda_1 = \lambda_2 > \lambda_3$).} Bunnegenrommet er éndimensjonalt og gir $\pi_3 \colon \mathcal{O}_\lambda \to \mathbb{C}P^2$, $\pi_3(X) = [u_3]$. Tilbaketrekking av $B_0, \dots, B_8$ langs $\pi_3$ sikrer $10\,201\,m_{33} \ge D$, slik at \eqref{eq:bot_id_no} gir den strenge skranken (\texttt{su3\_orbit\_strict\_gap\_bottom}):
+\begin{align}
+  10\,201\,D\bigl(\operatorname{Tr}(XY) - (2\lambda_1\lambda_3 + \lambda_2^2)\bigr)
+  &\;\ge\; 3\lambda_1(\lambda_2 - \lambda_3)\,D \;>\; 0, \\
+  \|X - Y\|_F^2
+  &\;\le\; 2(\lambda_1 - \lambda_3)^2 - \frac{6\lambda_1(\lambda_2 - \lambda_3)}{10\,201}
+  \;<\; \operatorname{diam}_F(\mathcal{O}_\lambda)^2.
+\end{align}
+I begge tilfeller dekker de ni mengdene $A_0, \dots, A_8$ hele $\mathcal{O}_\lambda$ med diameter strengt under $\operatorname{diam}_F(\mathcal{O}_\lambda)$.
+\end{proof}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l l r r r l}
+\toprule
+Banetype & Spektrum $\lambda$ & Reell dim & $\operatorname{diam}_F^2$ & Gap-koeff. & Tilbaketrekking \\
+\midrule
+Generisk flagg $\mathrm{SU}(3)/T^2$ & $(3, -1, -2)$ & $6$ & $50$ & $24$ & Toppstråle $\pi_1$ ($m_{11}$) \\
+Symmetrisk flagg $\mathrm{SU}(3)/T^2$ & $(1, 0, -1)$ & $6$ & $8$ & $3$ & $\pi_1$ eller $\pi_3$ (symmetrisk) \\
+Positive qutriter $+\mathbb{C}P^2$ & $(2, -1, -1)$ & $4$ & $18$ & $9$ & Toppstråle $\pi_1$ ($m_{11}$) \\
+Negative qutriter $-\mathbb{C}P^2$ & $(1, 1, -2)$ & $4$ & $18$ & $9$ & Bunnstråle $\pi_3$ ($m_{33}$) \\
+\bottomrule
+\end{tabular}
+\caption{Utvalgte koadjungerte $\mathrm{SU}(3)$-baner lukket til høyst $9$ biter ved Teorem~\ref{thm:su3_no} (verifisert i \texttt{su3\_and\_midpoint\_witnesses\_verified}).}
+\end{table}
+
+\section{Projektiv midtpunkt-sperre: $N_{\mathrm{ball}}(\mathbb{C}P^2, t > \tfrac{1}{2}) \ge 6$}
+
+Tillegg v4.0 viste at ni Fubini--Study-kuler $B(u_j, t) = \{[v] \in \mathbb{C}P^2 \colon |\langle v, u_j\rangle|^2 \ge t\,\|v\|^2\|u_j\|^2\}$ med $t = 101/200 > 1/2$ dekker hele $\mathbb{C}P^2$. Jeg beviser nå at ingen skjev plassering av $k \le 5$ slike kuler kan dekke $\mathbb{C}P^2$.
+
+\begin{lemma}[Ortogonal to-vektors Bessel-ulikhet i {$\mathbb{Z}[i]^3$}]\label{lem:bessel_no}
+For alle $v, w, u \in \mathbb{Z}[i]^3$ med $\|v\|^2 > 0$, $\|w\|^2 > 0$ og $\langle v, w\rangle = 0$ gjelder
+\begin{equation}
+  \|w\|^2\,|\langle v, u\rangle|^2 + \|v\|^2\,|\langle w, u\rangle|^2 \;\le\; \|v\|^2\,\|w\|^2\,\|u\|^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Det eksakte heltallsresidualet $r = (\|v\|^2\|w\|^2)u - (\|w\|^2\langle v, u\rangle)v - (\|v\|^2\langle w, u\rangle)w$ oppfyller identiteten $\|r\|^2 = (\|v\|^2\|w\|^2)\bigl(\|v\|^2\|w\|^2\|u\|^2 - \|w\|^2|\langle v, u\rangle|^2 - \|v\|^2|\langle w, u\rangle|^2\bigr) \ge 0$. Forkorting med $\|v\|^2\|w\|^2 > 0$ gir ulikheten (\texttt{bessel2\_orth\_pair}), som utvides til hele $\mathbb{C}^3$ ved homogenitet og tetthet.
+\end{proof}
+
+\begin{theorem}[Projektiv nedre kulegrense på $\mathbb{C}P^2$]\label{thm:ball6_no}
+La $t = \mathrm{num}/\mathrm{den} > 1/2$ ($\mathrm{den} > 0$, $2\,\mathrm{num} > \mathrm{den}$). Enhver dekning av $\mathbb{C}P^2$ med $k$ lukkede Fubini--Study-kuler $B(u_1, t), \dots, B(u_k, t)$ krever $k \ge 6$. Sammen med tillegg v4.0 er $N_{\mathrm{ball}}(\mathbb{C}P^2, t > \tfrac{1}{2}) \in \{6, 7, 8, 9\}$.
+\end{theorem}
+
+\begin{proof}
+Skaler de to første sentervektorene til samme norm $\|u_1\|^2 = \|u_2\|^2 = N > 0$ og drei relativ fase slik at $\operatorname{Re}\langle u_1, u_2\rangle \ge 0$. Sett midtpunktet $w := u_1 + u_2$. Utregning av $\|w\|^2 = 2(N + \operatorname{Re}\langle u_1, u_2\rangle) > 0$ og $|\langle w, u_j\rangle|^2 = (N + \operatorname{Re}\langle u_1, u_2\rangle)^2 + (\operatorname{Im}\langle u_1, u_2\rangle)^2$ gir
+\begin{equation}
+  2\,|\langle w, u_j\rangle|^2 - \|w\|^2\|u_j\|^2
+  \;=\; 2\,\operatorname{Re}\langle u_1, u_2\rangle\,(N + \operatorname{Re}\langle u_1, u_2\rangle) + 2\,(\operatorname{Im}\langle u_1, u_2\rangle)^2 \;\ge\; 0
+  \qquad (j = 1, 2).
+\end{equation}
+Betrakt den komplekse projektive linjen $L_w := \{[v] \in \mathbb{C}P^2 \colon \langle v, w\rangle = 0\} \cong \mathbb{C}P^1 \cong S^2$. For enhver $v \in L_w$ gir Lemma~\ref{lem:bessel_no} at $2|\langle v, u_j\rangle|^2 \le \|v\|^2\|u_j\|^2$, altså $\mathrm{den}\,|\langle v, u_j\rangle|^2 < \mathrm{num}\,\|v\|^2\|u_j\|^2$ (\texttt{cp2\_midpoint\_misses\_two\_balls}). Både $B(u_1, t)$ og $B(u_2, t)$ er dermed helt tomme på hele linjen $L_w \cong S^2$.
+
+De gjenværende $k - 2$ lukkede kulene $B(u_3, t), \dots, B(u_k, t)$ må derfor dekke $L_w \cong S^2$. På $L_w$ svarer ortogonale stråler $v_1 \perp v_2$ nøyaktig til antipodale punkter på $S^2$. For ethvert senter $u$ forbyr Lemma~\ref{lem:bessel_no} at både $v_1$ og $v_2$ ligger i $B(u, t)$ siden $2t > 1$ (\texttt{cp2\_ball\_antipode\_free\_on\_line}). Ved Lusternik--Schnirelmann / Borsuk--Ulam på $S^2$ krever enhver lukket motpolsfri dekning av $S^2$ minst $4$ mengder, som tvinger $k - 2 \ge 4$ og dermed $k \ge 6$.
+\end{proof}
+
+\section{Samlet \texttt{2026-12-28}-oversikt og evidensgrense}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l l Y}
+\toprule
+Objekt / verktøy & Nivå & Resultat & Verifikasjonsanker \\
+\midrule
+$Y_{D_1} \subset X_4$ (Clifford-torus) & $\mathsf{L0}$ & $b(Y_{D_1}) = 7$ eksakt & \texttt{BorsukYD1Exact7.lean} ($6$ teoremer, v4.0) \\
+$\mathbb{C}P^2 \subset H_0(\mathbb{C}^3) \cong \mathbb{R}^8$ & $\mathsf{L0}$/$\mathsf{L1}$ & $5 \le b(\mathbb{C}P^2) \le 9$ & \texttt{BorsukCP2NineBalls.lean} ($5$ thm) + $8\,302$ blad (\texttt{0xd74b0b459a2dd3cc}) \\
+Alle $\mathrm{SU}(3)$-baner $\mathcal{O}_\lambda \subset \mathbb{R}^8$ & $\mathsf{L0}$ & $b(\mathcal{O}_\lambda) \le 9$ ($\forall \lambda \neq 0$) & \texttt{SU3OrbitsAndCP2BallLower.lean} (thm 1--6, v4.1) \\
+Ren kuledekning av $\mathbb{C}P^2$ ($t > \tfrac{1}{2}$) & $\mathsf{L0}$ & $6 \le N_{\mathrm{ball}} \le 9$ & \texttt{SU3OrbitsAndCP2BallLower.lean} (thm 7--10, v4.1) \\
+Python + ISO~C11-paritet (v4.1) & $\mathsf{L1}$ & \texttt{XOR == 0x0}, \texttt{0 xmm}, \texttt{0 div} & $90$ $\mathrm{SU}(3)$-tilfeller, $66$ midtpunkt, $594$ motpoler (\texttt{0x1ecb715605e4f5ef}) \\
+\bottomrule
+\end{tabularx}
+\caption{Samlet \texttt{2026-12-28}-verifikasjonsmatrise (v4.0 + v4.1: $21$ Lean~4.37.1-teoremer, \texttt{0 Mathlib}, \texttt{0 sorryAx}, \texttt{0 ofReduceBool}).}
+\end{table}
+
+\begin{remark}[Evidensgrense]
+Under $\texttt{INSPIRED\_BY} \neq \texttt{IMPLEMENTS} \neq \texttt{PROVES}$ låser dette tillegget universelle algebraiske skranker for samtlige koadjungerte $\mathrm{SU}(3)$-baner i $\mathbb{R}^8$ og for Fubini--Study-kuledekning av $\mathbb{C}P^2$ ved $t > 1/2$, mens alle $38$ SHA-256-frosne rotfiler og tillegg v4.0 står helt urørt. Strukturert $16$-starts numerisk sondering for $k = 8$ kuler stoppet nær $0{,}441 < 1/2$ og forblir strengt i \texttt{HOLD} (ikke et bevis). Det generelle Borsuk-problemet for vilkårlige begrensede mengder i $4 \le d \le 8$, eksakt $b(\mathbb{C}P^2) \in \{5, 6, 7, 8, 9\}$ og $N_{\mathrm{ball}}(\mathbb{C}P^2, t > \tfrac{1}{2}) \in \{6, 7, 8, 9\}$ forblir åpne i \texttt{HOLD}.
+\end{remark}
+
+\end{document}

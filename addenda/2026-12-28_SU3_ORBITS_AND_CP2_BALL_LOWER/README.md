@@ -25,6 +25,8 @@ Dette daterte tillegget står side om side med de `SHA-256`-frosne rot-filene og
 | [`SU3OrbitsAndCP2BallLower.lean`](SU3OrbitsAndCP2BallLower.lean) | `10` kjerne-sjekkede teoremer i `Lean 4.37.1` med `0` `Mathlib`, `0` `sorryAx` og `0` `ofReduceBool` for alle `SU(3)`-baner `O_\lambda <= 9` og midtpunkt-grensen `k >= 6` |
 | [`verify_su3_orbits_and_midpoint.py`](verify_su3_orbits_and_midpoint.py) | `AST`-ren `0`-flyttalls og `0`-divisjons verifikator over `90` `SU(3)`-tilfeller, `66` midtpunkt-par og `594` motpol-prøver |
 | [`verify_su3_orbits_and_midpoint_c11.c`](verify_su3_orbits_and_midpoint_c11.c) | Streng `ISO C11` i `int64_t` uten `__int128`, `UBSan`, `ASan`, `0` `xmm` og `0` `div`, bit-eksakt `XOR == 0x0` mot Python |
+| [`ADDENDUM_v4_1_SU3_ORBITS_AND_CP2_BALL_LOWER_NO.pdf`](ADDENDUM_v4_1_SU3_ORBITS_AND_CP2_BALL_LOWER_NO.pdf) | Datert norsk `v4.1`-tillegg i `XeLaTeX` med kilde [`ADDENDUM_v4_1_SU3_ORBITS_AND_CP2_BALL_LOWER_NO.tex`](ADDENDUM_v4_1_SU3_ORBITS_AND_CP2_BALL_LOWER_NO.tex) |
+| [`ADDENDUM_v4_1_SU3_ORBITS_AND_CP2_BALL_LOWER_EN.pdf`](ADDENDUM_v4_1_SU3_ORBITS_AND_CP2_BALL_LOWER_EN.pdf) | Datert engelsk `v4.1`-tillegg i `XeLaTeX` med kilde [`ADDENDUM_v4_1_SU3_ORBITS_AND_CP2_BALL_LOWER_EN.tex`](ADDENDUM_v4_1_SU3_ORBITS_AND_CP2_BALL_LOWER_EN.tex) |
 | [`verify_addendum.sh`](verify_addendum.sh) | Samlet kontroll-skript over `Lean 4.37.1`, Python, `ISO C11` og `SHA-256` |
 | [`SHA256SUMS.txt`](SHA256SUMS.txt) | `SHA-256` kontroll-summer for tillegget |
 
