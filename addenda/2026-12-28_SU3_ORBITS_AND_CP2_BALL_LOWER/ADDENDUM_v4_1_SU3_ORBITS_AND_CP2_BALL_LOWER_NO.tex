@@ -41,6 +41,7 @@
 \setlength{\emergencystretch}{2em}
 \renewcommand{\arraystretch}{1.16}
 \renewcommand{\tablename}{Tabell}
+\renewcommand{\refname}{Referanser}
 \renewcommand{\abstractname}{Sammendrag}
 \renewcommand{\proofname}{Bevis}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
@@ -80,7 +81,7 @@
 \begin{center}
   {\LARGE\bfseries\sffamily Universell $9$-deling av alle koadjungerte $\mathrm{SU}(3)$-baner\\[0.16em]
   og projektiv kulegrense $N_{\mathrm{ball}}(\mathbb{C}P^2, t > \tfrac{1}{2}) \ge 6$ i $\mathbb{R}^8$}\\[0.5em]
-  {\normalsize\sffamily\textcolor{cThree}{Datert tillegg v4.1 til \emph{Peres-stigen 5, 8 og 9} (Konsept-DOI \texttt{10.5281/zenodo.25427606})}}\\[0.65em]
+  {\small\sffamily\textcolor{cThree}{Datert tillegg v4.1 til \emph{Projektorstigen 5, 8 og 9} (Konsept-DOI \texttt{10.5281/zenodo.25427605}, v3.0 \texttt{25592427})}}\\[0.65em]
   {\large Marius Egerhei Torjusen}\\[0.2em]
   {\small Selvstendig forsker, Risør, Norge \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0006-0431-6637}{\texttt{0009-0006-0431-6637}}}\\[0.18em]
   {\small 28.~desember 2026 \quad $\cdot$ \quad Lisens: CC-BY-4.0}
@@ -101,7 +102,7 @@ La $H_0(\mathbb{C}^3) \cong \mathbb{R}^8$ være rommet av $3 \times 3$ sporløse
 \begin{equation}
   \mathcal{O}_\lambda \;=\; \{U \operatorname{diag}(\lambda_1, \lambda_2, \lambda_3) U^\dagger \colon U \in \mathrm{SU}(3)\} \;\subset\; H_0(\mathbb{C}^3)
 \end{equation}
-enten en skalert projektiv plan $\pm\mathbb{C}P^2$ (reell dimensjon $4$ når $\lambda_1 = \lambda_2$ eller $\lambda_2 = \lambda_3$) eller en full $6$-dimensjonal flaggmangfoldighet $\mathrm{SU}(3)/T^2$ (når $\lambda_1 > \lambda_2 > \lambda_3$). For vilkårlige $X, Y \in \mathcal{O}_\lambda$ med ortonormerte egenbaser $\{u_1, u_2, u_3\}$ og $\{v_1, v_2, v_3\}$ er overlappmatrisen $M_{ij} = |\langle u_i, v_j\rangle|^2$ dobbelt-stokastisk ($\sum_j M_{ij} = \sum_i M_{ij} = 1$, $M_{ij} \ge 0$) og gir
+enten et skalert projektivt plan $\pm\mathbb{C}P^2$ (reell dimensjon $4$ når $\lambda_1 = \lambda_2$ eller $\lambda_2 = \lambda_3$) eller en full $6$-dimensjonal flaggmangfoldighet $\mathrm{SU}(3)/T^2$ (når $\lambda_1 > \lambda_2 > \lambda_3$). For vilkårlige $X, Y \in \mathcal{O}_\lambda$ med ortonormerte egenbaser $\{u_1, u_2, u_3\}$ og $\{v_1, v_2, v_3\}$ er overlappmatrisen $M_{ij} = |\langle u_i, v_j\rangle|^2$ dobbelt-stokastisk ($\sum_j M_{ij} = \sum_i M_{ij} = 1$, $M_{ij} \ge 0$) og gir
 \begin{equation}
   \operatorname{Tr}(XY) \;=\; \sum_{i=1}^{3}\sum_{j=1}^{3} \lambda_i \lambda_j M_{ij},
   \qquad
@@ -111,14 +112,14 @@ Minste spor på $\mathcal{O}_\lambda$ er $2\lambda_1\lambda_3 + \lambda_2^2$ (n�
 
 \newpage
 \begin{lemma}[Elementære sporidentiteter uten Birkhoff--von Neumann]\label{lem:su3_ident_no}
-La $\lambda_1 + \lambda_2 + \lambda_3 = 0$ og la $M = (m_{ij})_{1\le i,j\le 3}$ ha alle radsummer og alle kolonnesummer lik $D$. Da gjelder eksakt:
+La $\lambda_1 + \lambda_2 + \lambda_3 = 0$, la $M = (m_{ij})_{1\le i,j\le 3}$ ha alle radsummer og alle kolonnesummer lik $D$, og sett $T_m := \sum_{i,j=1}^{3} \lambda_i \lambda_j m_{ij}$ (slik at $T_m = D\operatorname{Tr}(XY)$ når $m_{ij} = D\,|\langle u_i, v_j\rangle|^2$). Da gjelder eksakt:
 {\small
 \begin{align}
-  D\bigl(\operatorname{Tr}_M(XY) - (2\lambda_1\lambda_3 + \lambda_2^2)\bigr)
+  T_m - D(2\lambda_1\lambda_3 + \lambda_2^2)
   &= 3(-\lambda_3)(\lambda_1 - \lambda_2)m_{11}
      + (\lambda_2 - \lambda_3)^2 m_{33}
      + (\lambda_1 - \lambda_2)(\lambda_2 - \lambda_3)(m_{12} + m_{21}), \label{eq:top_id_no} \\
-  D\bigl(\operatorname{Tr}_M(XY) - (2\lambda_1\lambda_3 + \lambda_2^2)\bigr)
+  T_m - D(2\lambda_1\lambda_3 + \lambda_2^2)
   &= 3\lambda_1(\lambda_2 - \lambda_3)m_{33}
      + (\lambda_1 - \lambda_2)^2 m_{11}
      + (\lambda_1 - \lambda_2)(\lambda_2 - \lambda_3)(m_{23} + m_{32}). \label{eq:bot_id_no}
@@ -126,7 +127,7 @@ La $\lambda_1 + \lambda_2 + \lambda_3 = 0$ og la $M = (m_{ij})_{1\le i,j\le 3}$ 
 \end{lemma}
 
 \begin{proof}
-Innsetting av $m_{13} = D - m_{11} - m_{12}$, $m_{31} = D - m_{11} - m_{21}$, $m_{22} = D - m_{12} - m_{32}$, $m_{23} = m_{11} + m_{12} - m_{33}$ samt $\lambda_1 + \lambda_2 = -\lambda_3$ reduserer venstresiden i \eqref{eq:top_id_no} direkte til høyresiden ved ren ringalgebra uten Birkhoff--von Neumann (\texttt{su3\_orbit\_trace\_identity\_top}). Ombytte av indeksene $1 \leftrightarrow 3$ gir bunnspeilet \eqref{eq:bot_id_no} (\texttt{su3\_orbit\_trace\_identity\_bottom}).
+Ved å bruke rad- og kolonnesummene til å uttrykke fem elementer ved $(m_{11}, m_{33}, m_{12}, m_{21})$ --- nemlig $m_{13} = D - m_{11} - m_{12}$, $m_{31} = D - m_{11} - m_{21}$, $m_{23} = m_{11} + m_{12} - m_{33}$, $m_{32} = m_{11} + m_{21} - m_{33}$ og $m_{22} = D - m_{11} - m_{12} - m_{21} + m_{33}$ --- sammen med $\lambda_1 + \lambda_2 = -\lambda_3$, reduseres venstresiden i \eqref{eq:top_id_no} identisk til høyresiden ved ren ringalgebra uten Birkhoff--von Neumann (\texttt{su3\_orbit\_trace\_identity\_top}). Ombytte av indeksene $1 \leftrightarrow 3$ gir bunnspeilet \eqref{eq:bot_id_no} (\texttt{su3\_orbit\_trace\_identity\_bottom}).
 \end{proof}
 
 \begin{theorem}[Universell $9$-deling av alle koadjungerte $\mathrm{SU}(3)$-baner]\label{thm:su3_no}
@@ -136,19 +137,19 @@ For ethvert ikke-null ordnet sporløst spektrum $\lambda = (\lambda_1, \lambda_2
 \begin{proof}
 Ethvert ikke-null ordnet sporløst trippel faller i nøyaktig ett av to tilfeller: $\lambda_1 > \lambda_2 \ge \lambda_3$ med $-\lambda_3 > 0$, eller $\lambda_1 = \lambda_2 > \lambda_3$ med $\lambda_1 > 0$ (\texttt{su3\_orbit\_all\_nonzero\_covered}).
 
-\emph{Tilfelle 1 ($\lambda_1 > \lambda_2 \ge \lambda_3$).} Toppegenrommet til hver $X \in \mathcal{O}_\lambda$ er éndimensjonalt og gir projeksjonen $\pi_1 \colon \mathcal{O}_\lambda \to \mathbb{C}P^2$, $\pi_1(X) = [u_1]$. Trekk de ni lukkede kulene $B_0, \dots, B_8$ fra tillegg v4.0 tilbake til $A_m := \pi_1^{-1}(B_m)$ ($m = 0, \dots, 8$). For alle $X, Y \in A_m$ sikrer Lemma~2.1 i tillegg v4.0 at $10\,201\,m_{11} \ge D$. Siden hvert ledd på høyresiden i \eqref{eq:top_id_no} er ikke-negativt, gir bortkast av de to siste leddene (\texttt{su3\_orbit\_strict\_gap\_top}):
+\emph{Tilfelle 1 ($\lambda_1 > \lambda_2 \ge \lambda_3$).} Siden $\lambda_1$ er en enkel egenverdi, er toppegenrommet til hver $X \in \mathcal{O}_\lambda$ éndimensjonalt og definerer projeksjonen $\pi_1 \colon \mathcal{O}_\lambda \to \mathbb{C}P^2$, $\pi_1(X) = [u_1]$. Trekk de ni lukkede kulene $B_0, \dots, B_8$ fra tillegg v4.0 tilbake til $A_m := \pi_1^{-1}(B_m)$ ($m = 0, \dots, 8$). For alle $X, Y \in A_m$ sikrer Lemma~2.1 i tillegg v4.0 at $10\,201\,M_{11} = 10\,201\,|\langle u_1, v_1\rangle|^2 \ge 1$ (ekvivalent $10\,201\,m_{11} \ge D$ for skalerte $m_{ij} = D M_{ij}$, $D > 0$). Siden hvert ledd på høyresiden i \eqref{eq:top_id_no} er ikke-negativt, gir bortkast av de to siste leddene (\texttt{su3\_orbit\_strict\_gap\_top}):
 \begin{align}
-  10\,201\,D\bigl(\operatorname{Tr}(XY) - (2\lambda_1\lambda_3 + \lambda_2^2)\bigr)
-  &\;\ge\; 3(-\lambda_3)(\lambda_1 - \lambda_2)\,D \;>\; 0, \\
+  10\,201\,\bigl(\operatorname{Tr}(XY) - (2\lambda_1\lambda_3 + \lambda_2^2)\bigr)
+  &\;\ge\; 3(-\lambda_3)(\lambda_1 - \lambda_2) \;>\; 0, \\
   \|X - Y\|_F^2
   &\;\le\; 2(\lambda_1 - \lambda_3)^2 - \frac{6(-\lambda_3)(\lambda_1 - \lambda_2)}{10\,201}
   \;<\; \operatorname{diam}_F(\mathcal{O}_\lambda)^2.
 \end{align}
 
-\emph{Tilfelle 2 ($\lambda_1 = \lambda_2 > \lambda_3$).} Bunnegenrommet er éndimensjonalt og gir $\pi_3 \colon \mathcal{O}_\lambda \to \mathbb{C}P^2$, $\pi_3(X) = [u_3]$. Tilbaketrekking av $B_0, \dots, B_8$ langs $\pi_3$ sikrer $10\,201\,m_{33} \ge D$, slik at \eqref{eq:bot_id_no} gir den strenge skranken (\texttt{su3\_orbit\_strict\_gap\_bottom}):
+\emph{Tilfelle 2 ($\lambda_1 = \lambda_2 > \lambda_3$).} Siden $\lambda_3$ er en enkel egenverdi, definerer bunnegenrommet $\pi_3 \colon \mathcal{O}_\lambda \to \mathbb{C}P^2$, $\pi_3(X) = [u_3]$. Tilbaketrekking av $B_0, \dots, B_8$ langs $\pi_3$ sikrer $10\,201\,M_{33} \ge 1$ ($10\,201\,m_{33} \ge D$), slik at \eqref{eq:bot_id_no} gir den strenge skranken (\texttt{su3\_orbit\_strict\_gap\_bottom}):
 \begin{align}
-  10\,201\,D\bigl(\operatorname{Tr}(XY) - (2\lambda_1\lambda_3 + \lambda_2^2)\bigr)
-  &\;\ge\; 3\lambda_1(\lambda_2 - \lambda_3)\,D \;>\; 0, \\
+  10\,201\,\bigl(\operatorname{Tr}(XY) - (2\lambda_1\lambda_3 + \lambda_2^2)\bigr)
+  &\;\ge\; 3\lambda_1(\lambda_2 - \lambda_3) \;>\; 0, \\
   \|X - Y\|_F^2
   &\;\le\; 2(\lambda_1 - \lambda_3)^2 - \frac{6\lambda_1(\lambda_2 - \lambda_3)}{10\,201}
   \;<\; \operatorname{diam}_F(\mathcal{O}_\lambda)^2.
@@ -225,5 +226,13 @@ Python + ISO~C11-paritet (v4.1) & $\mathsf{L1}$ & \texttt{XOR == 0x0}, \texttt{0
 \begin{remark}[Evidensgrense]
 Under $\texttt{INSPIRED\_BY} \neq \texttt{IMPLEMENTS} \neq \texttt{PROVES}$ låser dette tillegget universelle algebraiske skranker for samtlige koadjungerte $\mathrm{SU}(3)$-baner i $\mathbb{R}^8$ og for Fubini--Study-kuledekning av $\mathbb{C}P^2$ ved $t > 1/2$, mens alle $38$ SHA-256-frosne rotfiler og tillegg v4.0 står helt urørt. Strukturert $16$-starts numerisk sondering for $k = 8$ kuler stoppet nær $0{,}441 < 1/2$ og forblir strengt i \texttt{HOLD} (ikke et bevis). Det generelle Borsuk-problemet for vilkårlige begrensede mengder i $4 \le d \le 8$, eksakt $b(\mathbb{C}P^2) \in \{5, 6, 7, 8, 9\}$ og $N_{\mathrm{ball}}(\mathbb{C}P^2, t > \tfrac{1}{2}) \in \{6, 7, 8, 9\}$ forblir åpne i \texttt{HOLD}.
 \end{remark}
+
+\small
+\begin{thebibliography}{4}
+\bibitem{Borsuk1933} K.~Borsuk, \emph{Drei S\"atze \"uber die $n$-dimensionale euklidische Sph\"are}, Fundamenta Mathematicae \textbf{20} (1933), 177--190.
+\bibitem{LS1930} L.~Lusternik og L.~Schnirelmann, \emph{M\'ethodes topologiques dans les probl\`emes variationnels}, Hermann, Paris, 1934 (russisk original 1930).
+\bibitem{Peres1991} A.~Peres, \emph{Two simple proofs of the Kochen--Specker theorem}, J.~Phys.~A: Math.~Gen.~\textbf{24} (1991), L175--L178.
+\bibitem{Torjusen2026} M.~E.~Torjusen, \emph{Spherical Parity, Traceless Projector Sections, and Noncentral Borsuk Bounds Across Dimensions 5, 8, and 9}, Zenodo Konsept-DOI \href{https://doi.org/10.5281/zenodo.25427605}{\texttt{10.5281/zenodo.25427605}} (v1.0: \texttt{25427606}; v2.0: \texttt{25492030}; v3.0: \texttt{25592427}), 2026.
+\end{thebibliography}
 
 \end{document}
