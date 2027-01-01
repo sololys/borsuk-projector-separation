@@ -1,10 +1,12 @@
 /*
- * verify_cp2_polar5_and_cp3_mub20_c11.c
+ * verify_cp2_polar5_and_cp3_mub20_c11.c (v4.2.1)
  * Strict ISO C11 (0-FP, 0-div, -mgeneral-regs-only, UBSan + ASan).
  * Reproduces the exact 64-bit FNV-1a PARITY_HASH of verify_cp2_polar5_and_cp3_mub20.py
  * across all 20 C^4 MUB rays, the 16-MUB B_4 failure, (0, 0, 1, 1) boundary ties (6),
  * the norm-13 dead-zone witness u_* = (2, -1, 2, 2) (7 hits at 25/52 < 1/2),
- * and the Fubini-Study volume wall 2^(m - 1) + 1 > m^2 for m = 7..24.
+ * the Fubini-Study volume wall 2^(m - 1) + 1 > m^2 for m = 7..24,
+ * the 15D 2-design tight-frame identity in H_0(C^4) (sum <Z, E_k><Z, E_l> = 16 ||E_k||^2 delta),
+ * and the exact 5-basis rational counter-vector to 1/4 + sqrt(3/80) (7220 < 7500).
  */
 #include <inttypes.h>
 #include <stdint.h>
@@ -53,6 +55,38 @@ static void check(int cond, const char *msg) {
         fprintf(stderr, "FAIL: %s\n", msg);
         exit(1);
     }
+}
+
+static void lift15_proj(CVec4 u, int64_t out[15]) {
+    static const int pair_a[6] = { 0, 0, 0, 1, 1, 2 };
+    static const int pair_b[6] = { 1, 2, 3, 2, 3, 3 };
+    int64_t nu = norm4(u);
+    int64_t s = (nu == 1) ? 4 : 1;
+    check(s * nu == 4, "division-free scale4");
+    int64_t z[4];
+    int64_t tr = 0;
+    for (int k = 0; k < 4; ++k) {
+        z[k] = s * (u.c[k].re * u.c[k].re + u.c[k].im * u.c[k].im) - 1;
+        tr += z[k];
+    }
+    check(tr == 0, "Z(u) traceless");
+    out[0] = z[0] + z[1] - z[2] - z[3];
+    out[1] = z[0] - z[1] + z[2] - z[3];
+    out[2] = z[0] - z[1] - z[2] + z[3];
+    for (int p = 0; p < 6; ++p) {
+        int a = pair_a[p];
+        int b = pair_b[p];
+        int64_t ar = u.c[a].re, ai = u.c[a].im;
+        int64_t br = u.c[b].re, bi = u.c[b].im;
+        out[3 + p] = 2 * s * (ar * br + ai * bi);
+        out[9 + p] = 2 * s * (ai * br - ar * bi);
+    }
+    int64_t off_sq = 0;
+    for (int k = 3; k < 15; ++k) {
+        off_sq += out[k] * out[k];
+    }
+    int64_t scaled_norm4 = out[0] * out[0] + out[1] * out[1] + out[2] * out[2] + 2 * off_sq;
+    check(scaled_norm4 == 48, "4 * ||Z(u)||_F^2 == 48");
 }
 
 int main(void) {
@@ -164,10 +198,71 @@ int main(void) {
         h = fnv_mix(h, borsuk_ub);
     }
 
+    /* 6. 15D 2-design tight-frame identity in H_0(C^4) */
+    int64_t projs[20][15];
+    int idx = 0;
+    for (int bi = 0; bi < 5; ++bi) {
+        for (int ai = 0; ai < 4; ++ai) {
+            lift15_proj(bases[bi][ai], projs[idx]);
+            for (int k = 0; k < 15; ++k) {
+                h = fnv_mix(h, projs[idx][k]);
+            }
+            idx += 1;
+        }
+    }
+    static const int64_t e_norm2[15] = { 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 };
+    for (int k = 0; k < 15; ++k) {
+        for (int l = 0; l < 15; ++l) {
+            int64_t g = 0;
+            for (int j = 0; j < 20; ++j) {
+                g += projs[j][k] * projs[j][l];
+            }
+            if (k == l) {
+                check(g == 16 * e_norm2[k], "15D tight-frame diagonal == 16 * ||E_k||^2");
+            } else {
+                check(g == 0, "15D tight-frame off-diagonal == 0");
+            }
+            h = fnv_mix(h, g);
+        }
+    }
+
+    /* 7. Exact 5-basis counter-vector to 1/4 + sqrt(3/80) (D = 50, max = 22/50 = 11/25) */
+    static const int64_t cbases[5][4] = {
+        { 22, 22, 6, 0 },
+        { 22, 22, 6, 0 },
+        { 22, 22, 6, 0 },
+        { 22, 22, 5, 1 },
+        { 22, 22, 5, 1 }
+    };
+    int64_t sum_sq = 0;
+    int64_t dev_sq = 0;
+    for (int bi = 0; bi < 5; ++bi) {
+        int64_t bsum = 0;
+        for (int ai = 0; ai < 4; ++ai) {
+            int64_t x = cbases[bi][ai];
+            check(x >= 0 && x <= 22, "counter-vector entry bounds");
+            bsum += x;
+            sum_sq += x * x;
+            int64_t d = 4 * x - 50;
+            dev_sq += d * d;
+        }
+        check(bsum == 50, "counter-vector basis sum == 50");
+    }
+    check(sum_sq == 2 * 50 * 50, "counter-vector sum x^2 == 2");
+    check(dev_sq == 12 * 50 * 50, "counter-vector sum (x-1/4)^2 == 3/4");
+    int64_t lhs_bound = 5 * (4 * 22 - 50) * (4 * 22 - 50);
+    int64_t rhs_bound = 3 * 50 * 50;
+    check(lhs_bound < rhs_bound, "counter-vector max < 1/4 + sqrt(3/80)");
+    h = fnv_mix(h, sum_sq);
+    h = fnv_mix(h, dev_sq);
+    h = fnv_mix(h, lhs_bound);
+    h = fnv_mix(h, rhs_bound);
+
     printf(
-        "[PASS_V4_2_C11] 20_MUB=OK 16_MUB_B4=1/4 BND_0011_TIES=%d "
-        "DEADZONE_25_52_HITS=%d FS_WALL_GE7=OK PARITY_HASH=0x%016" PRIx64 "\n",
-        eq_half_cnt, hit_25_52, h
+        "[PASS_V4_2_1_C11] 20_MUB=OK 16_MUB_B4=1/4 BND_0011_TIES=%d "
+        "DEADZONE_25_52_HITS=%d FS_WALL_GE7=OK FRAME_15D=16 "
+        "COUNTER_5BASIS=%" PRId64 "<%" PRId64 " PARITY_HASH=0x%016" PRIx64 "\n",
+        eq_half_cnt, hit_25_52, lhs_bound, rhs_bound, h
     );
     return 0;
 }

@@ -9,7 +9,7 @@ if [ ! -x "$LEAN_BIN" ]; then
   LEAN_BIN="lean"
 fi
 
-echo "=== 1. Lean 4.37.1 kernel proofs (8 theorems, 0 Mathlib, 0 sorryAx, 0 ofReduceBool) ==="
+echo "=== 1. Lean 4.37.1 kernel proofs (10 theorems, 0 Mathlib, 0 sorryAx, 0 ofReduceBool) ==="
 LEAN_OUT="$("$LEAN_BIN" BorsukCP2PolarAndMUB20.lean)"
 printf '%s\n' "$LEAN_OUT"
 if printf '%s\n' "$LEAN_OUT" | grep -qE 'sorryAx|ofReduceBool'; then
@@ -49,4 +49,4 @@ fi
 echo "=== 4. SHA-256 manifest check ==="
 sha256sum -c SHA256SUMS.txt
 
-echo "[ADDENDUM_v4_2_GATE=PASS] Lean 4.37.1 (8 theorems, 0 sorryAx), Python + ISO C11 XOR == 0x0 ($PY_HASH, 0 xmm, 0 div), and SHA-256 verified (0.00 V DC)."
+echo "[ADDENDUM_v4_2_1_GATE=PASS] Lean 4.37.1 (10 theorems, 0 sorryAx), Python + ISO C11 XOR == 0x0 ($PY_HASH, 0 xmm, 0 div), and SHA-256 verified (0.00 V DC)."
